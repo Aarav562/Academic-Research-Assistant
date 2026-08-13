@@ -8,7 +8,7 @@ from utils.helpers import load_research_ideas, save_research_idea, delete_resear
 # Set Page Configuration
 st.set_page_config(
     page_title="AURA — Academic Voice Research Assistant",
-    page_icon="🔬",
+    page_icon="",
     layout="wide",
     initial_sidebar_state="expanded"
 )
@@ -66,17 +66,17 @@ if "last_sources" not in st.session_state:
 
 # --- SIDEBAR ---
 with st.sidebar:
-    st.markdown("## 🔬 AURA")
+    st.markdown("## AURA")
     st.markdown("*Academic Voice Research Assistant*")
     st.divider()
 
     # System Status
-    st.markdown("### ⚙️ System Status")
+    st.markdown("### System Status")
     st.success(f"LLM Connected (Ollama: {LLM_MODEL})")
 
     # Vector Store / PDF Section
     st.divider()
-    st.markdown("### 📚 Knowledge Base")
+    st.markdown("### Knowledge Base")
     
     uploaded_files = st.file_uploader(
         "Upload Academic PDFs", 
@@ -96,7 +96,7 @@ with st.sidebar:
     st.info(f"**Indexed Papers:** {stats['distinct_papers']}\n\n**Total Chunks:** {stats['total_chunks']}")
     
     if stats['paper_names']:
-        with st.expander("📄 View Uploaded Papers"):
+        with st.expander("View Uploaded Papers"):
             for paper in stats['paper_names']:
                 st.markdown(f"• `{paper}`")
 
@@ -116,14 +116,14 @@ with st.sidebar:
 
     # Saved Research Ideas Section
     st.divider()
-    st.markdown("### 💡 Saved Research Ideas")
+    st.markdown("### Saved Research Ideas")
     ideas = load_research_ideas()
     
     if not ideas:
         st.caption("No research ideas saved yet.")
     else:
         for idea in ideas:
-            with st.expander(f"📌 {idea['title']}"):
+            with st.expander(f"{idea['title']}"):
                 st.markdown(f"**Description:**\n{idea['description']}")
                 st.markdown(f"**Potential Approach:**\n{idea['potential_approach']}")
                 st.caption(f"Created: {idea['created_at']}")
@@ -132,7 +132,7 @@ with st.sidebar:
                     st.rerun()
 
 # --- MAIN APP AREA ---
-st.markdown("<div class='main-header'>🔬 AURA</div>", unsafe_allow_html=True)
+st.markdown("<div class='main-header'>AURA</div>", unsafe_allow_html=True)
 st.markdown("<div class='sub-header'>Academic Voice Research Assistant — Intelligent Literature Synthesis & RAG</div>", unsafe_allow_html=True)
 
 # 1. Capture user input from the chat bar
@@ -147,9 +147,9 @@ for message in st.session_state.messages:
         
         # Display sources if present in assistant response metadata
         if "sources" in message and message["sources"]:
-            with st.expander("📚 View Grounded Sources"):
+            with st.expander("View Grounded Sources"):
                 for src in message["sources"]:
-                    st.markdown(f"📄 **{src['source']}** — Page {src['page']} *(Relevance: {src['score']})*")
+                    st.markdown(f"**{src['source']}** — Page {src['page']} *(Relevance: {src['score']})*")
 
 # 3. Check if the latest message is a User query waiting for an Assistant response
 if st.session_state.messages and st.session_state.messages[-1]["role"] == "user":
@@ -179,9 +179,9 @@ if st.session_state.messages and st.session_state.messages[-1]["role"] == "user"
             # Display Sources if available
             sources = agent_result.get("sources", [])
             if sources:
-                with st.expander("📚 View Grounded Sources"):
+                with st.expander("View Grounded Sources"):
                     for src in sources:
-                        st.markdown(f"📄 **{src['source']}** — Page {src['page']} *(Relevance: {src['score']})*")
+                        st.markdown(f"**{src['source']}** — Page {src['page']} *(Relevance: {src['score']})*")
                         
             # Save Assistant State & Rerun to lock in UI state
             st.session_state.messages.append({
@@ -192,20 +192,19 @@ if st.session_state.messages and st.session_state.messages[-1]["role"] == "user"
             st.session_state.last_sources = sources
             st.rerun()
 
-# --- RESEARCH ACTION BAR (PHASE 6) ---
 st.divider()
-st.markdown("### ⚡ Quick Research Actions")
+st.markdown("### Quick Research Actions")
 
 col_a1, col_a2 = st.columns(2)
 
 with col_a1:
-    if st.button("💡 Suggest Research Gaps & Directions", use_container_width=True):
+    if st.button("Suggest Research Gaps & Directions", use_container_width=True):
         gap_query = "Based on the uploaded research papers, suggest three potential underexplored research gaps and proposed directions."
         st.session_state.messages.append({"role": "user", "content": gap_query})
         st.rerun()
 
 with col_a2:
-    with st.popover("➕ Save Custom Research Idea", use_container_width=True):
+    with st.popover("Save Custom Research Idea", use_container_width=True):
         st.markdown("#### Save Research Idea")
         title = st.text_input("Idea Title")
         desc = st.text_area("Description")
