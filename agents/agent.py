@@ -92,11 +92,12 @@ def response_generator_node(state: AgentState) -> Dict[str, Any]:
     # Context formulation
     context_str = ""
     if retrieved_docs:
-        context_str = "\n\nRetrieved Context/Tool Output:\n"
+        context_str = "\n\nRetrieved Context Passages:\n"
         for idx, doc in enumerate(retrieved_docs, 1):
             meta = doc.get("metadata", {})
-            src = f" (Source: {meta.get('source', 'N/A')}, Page {meta.get('page', 'N/A')})" if meta.get("source") else ""
-            context_str += f"[{idx}] {doc['content']}{src}\n\n"
+            source = meta.get("source", "Unknown File")
+            page = meta.get("page", "N/A")
+            context_str += f"--- [Passage {idx} | Source File: {source} | Page: {page}] ---\n{doc['content']}\n\n"
             
     # Conversation History formatting (last 6 turns for memory)
     history_str = ""
