@@ -64,7 +64,7 @@ def process_and_index_pdfs(uploaded_files) -> Dict[str, Any]:
     if all_documents:
         vectorstore = get_vectorstore()
         vectorstore.add_documents(all_documents)
-        vectorstore.persist()
+        
         
     return {
         "processed_files": processed_files,

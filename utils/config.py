@@ -15,12 +15,9 @@ RESEARCH_IDEAS_FILE = DATA_DIR / "research_ideas.json"
 DATA_DIR.mkdir(parents=True, exist_ok=True)
 CHROMA_DIR.mkdir(parents=True, exist_ok=True)
 
-
-GOOGLE_API_KEY = os.getenv("GOOGLE_API_KEY", "")
-
-
-GEMINI_MODEL = "gemini-2.5-flash"
-EMBEDDING_MODEL = "models/text-embedding-004"
+LLM_MODEL = "llama3.2:latest"
+EMBEDDING_MODEL = "nomic-embed-text:latest"
+OLLAMA_BASE_URL = "http://localhost:11434"
 
 
 CHUNK_SIZE = 1000

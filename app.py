@@ -3,7 +3,7 @@ import os
 from rag.ingest import process_and_index_pdfs
 from rag.vectorstore import clear_vectorstore, get_indexed_stats
 from agents.agent import run_aura_agent
-from utils.config import GOOGLE_API_KEY
+from utils.config import LLM_MODEL
 from utils.helpers import load_research_ideas, save_research_idea, delete_research_idea
 
 # Set Page Config
@@ -71,10 +71,7 @@ with st.sidebar:
 
     # System Status
     st.markdown("### ⚙️ System Status")
-    if GOOGLE_API_KEY:
-        st.success("LLM Connected (Gemini 2.5 Flash)")
-    else:
-        st.error("Missing GOOGLE_API_KEY in .env")
+    st.success(f"LLM Connected (Ollama: {LLM_MODEL})")
 
     # Vector Store / PDF Section
     st.divider()

@@ -1,19 +1,17 @@
 import json
 from typing import Dict, Any
-from langchain_google_genai import ChatGoogleGenerativeAI
+from langchain_ollama import ChatOllama
 from langgraph.graph import StateGraph, END
 from agents.state import AgentState
 from agents.prompts import AURA_SYSTEM_PROMPT, PLANNER_PROMPT
 from agents.tools import search_research_papers_tool, safe_calculator_tool, web_search_tool
-from utils.config import GOOGLE_API_KEY, GEMINI_MODEL
+from utils.config import LLM_MODEL, OLLAMA_BASE_URL
 
 def get_llm():
-    """Returns configured ChatGoogleGenerativeAI instance."""
-    if not GOOGLE_API_KEY:
-        raise ValueError("GOOGLE_API_KEY is missing!")
-    return ChatGoogleGenerativeAI(
-        model=GEMINI_MODEL,
-        google_api_key=GOOGLE_API_KEY,
+    """Returns configured ChatOllama instance."""
+    return ChatOllama(
+        model=LLM_MODEL,
+        base_url=OLLAMA_BASE_URL,
         temperature=0.2
     )
 

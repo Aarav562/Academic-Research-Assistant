@@ -1,12 +1,9 @@
-from langchain_google_genai import GoogleGenerativeAIEmbeddings
-from utils.config import GOOGLE_API_KEY, EMBEDDING_MODEL
+from langchain_ollama import OllamaEmbeddings
+from utils.config import EMBEDDING_MODEL, OLLAMA_BASE_URL
 
 def get_embedding_function():
-    """Return configured Gemini embeddings instance."""
-    if not GOOGLE_API_KEY:
-        raise ValueError("GOOGLE_API_KEY is missing. Please set it in your .env file.")
-        
-    return GoogleGenerativeAIEmbeddings(
+    """Return configured local Ollama embeddings instance."""
+    return OllamaEmbeddings(
         model=EMBEDDING_MODEL,
-        google_api_key=GOOGLE_API_KEY
+        base_url=OLLAMA_BASE_URL
     )
