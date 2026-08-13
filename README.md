@@ -168,10 +168,53 @@ Contributions welcome. Please open issues or pull requests that are focused and 
 
 ---
 
-## License
-Repo does not contain a license file. Add an appropriate open-source license before publishing.
+
+**Implemented vs Optional / Planned**
+
+- **Currently implemented in this repository:** Streamlit UI (`app.py`), LangGraph-based agent orchestration (`agents/agent.py`), RAG components backed by ChromaDB (`rag/`), PDF ingestion with PyMuPDF (`rag/ingest.py`), basic web-search fallback via DuckDuckGo, and local idea persistence in `data/research_ideas.json`.
+
+## Planned / Recommended Integrations (Roadmap)
+
+This project ships a working RAG-enabled research assistant. The following items are recommended next steps to reach the full feature set described in the project specification. Each item includes a short rationale, rough priority, and minimal implementation notes so contributors can pick them up.
+
+- **Voice Stack (STT & TTS)** — Priority: High
+	- Rationale: Enable voice-first interaction and audio responses using a reliable local or cloud stack.
+	- Components: `audio-recorder-streamlit` (UI recorder), `faster-whisper` or `SpeechRecognition` (STT), and `edge-tts` for neural TTS playback.
+	- Minimal tasks: Add a `voice/` module with `speech_to_text.py`, `text_to_speech.py`, and `audio_utils.py`; integrate recorder widget into `app.py` and add a toggle for voice output.
+	- Env / config: `EDGE_TTS_VOICE`, `EDGE_TTS_RATE`, optional `WHISPER_MODEL_PATH`.
+
+- **Local LLM & Embeddings (Ollama + nomic)** — Priority: High (optional alternative)
+	- Rationale: Support fully local inference for privacy/offline usage using Ollama models (e.g., `llama3.2`) and `nomic-embed-text` embeddings.
+	- Minimal tasks: Add an `embeddings_ollama.py` adapter, a small `llm_ollama.py` wrapper, and a feature flag in `utils/config.py` to select the runtime (`GOOGLE` vs `OLLAMA`).
+	- Commands: `ollama pull llama3.2` and `ollama pull nomic-embed-text` (document in README and add `OLLAMA_BASE_URL` env var).
+
+- **Tavily AI Web Search Integration** — Priority: Medium
+	- Rationale: Replace or augment DuckDuckGo fallback with Tavily AI for more research-focused web results.
+	- Minimal tasks: Add a `tools/tavily.py` connector and a `TAVILY_API_KEY` env var. Keep DuckDuckGo as a resilient fallback when the key or network is unavailable.
+
+- **Document Metadata Extraction & Citation Support** — Priority: Medium
+	- Rationale: Extract title, authors, year, and produce canonical citations (APA/MLA) for answers grounded in uploaded PDFs.
+	- Minimal tasks: Enhance `rag/ingest.py` to attempt metadata scraping, and persist structured metadata into chunk metadata. Add citation formatting helpers in `utils/helpers.py`.
+
+- **Export & Collaboration Features** — Priority: Low → Medium
+	- Rationale: Allow export of saved research ideas and session transcripts (Markdown/CSV). Add optional multi-user persistence via simple auth + SQLite or file-backed store.
+	- Minimal tasks: Add `utils/export.py`, implement `Export` UI action, and document migration steps.
+
+- **Testing, CI, and Packaging** — Priority: High
+	- Rationale: Increase stability and enable reproducible builds and contributions.
+	- Minimal tasks: Add unit tests for `rag/ingest.py`, `rag/retriever.py`, and `agents/tools.py`; add a GitHub Actions workflow to run tests and linting.
+
+- **UX Improvements** — Priority: Low → Medium
+	- Rationale: Improve long-running job UX (indexing progress), source snippet highlighting, and pagination for large KBs.
+	- Minimal tasks: Add progress bars to ingestion, add snippet highlighting in source preview, and lazy-load paper lists in the sidebar.
+
+How to contribute: pick a roadmap item, open an issue with the short plan and preferred approach, branch from `main`, implement, add tests where applicable, and open a PR. Label PRs with the roadmap item (e.g., `feature/voice-stack`).
 
 ---
 
-If you'd like, I can also add a short `README` badge for run instructions or generate a minimal `.env.example` file. 
+## Notes
+
+- This section is a living roadmap; priorities may change depending on user needs and resource constraints. If you want, I can scaffold `voice/` and add a `.env.example` with the recommended variables to accelerate development.
+
+
 
