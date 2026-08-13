@@ -10,7 +10,7 @@ def get_vectorstore() -> Chroma:
     return Chroma(
         persist_directory=str(CHROMA_DIR),
         embedding_function=embeddings,
-        collection_name="aura_research_papers"
+        collection_name="ara_research_papers"
     )
 
 # rag/vectorstore.py

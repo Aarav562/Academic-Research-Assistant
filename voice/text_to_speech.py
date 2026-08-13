@@ -40,7 +40,7 @@ def synthesize_speech(text: str, voice: str = DEFAULT_TTS_VOICE, rate: str = "+0
     Returns the string path to the generated audio file.
     """
     cleanup_old_audio_files()
-    output_path = str(get_temp_audio_path(prefix="aura_speech", extension="mp3"))
+    output_path = str(get_temp_audio_path(prefix="ara_speech", extension="mp3"))
     
     try:
         # Run async function in standard event loop

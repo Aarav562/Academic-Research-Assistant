@@ -3,7 +3,7 @@ from typing import Dict, Any
 from langchain_ollama import ChatOllama
 from langgraph.graph import StateGraph, END
 from agents.state import AgentState
-from agents.prompts import AURA_SYSTEM_PROMPT, PLANNER_PROMPT
+from agents.prompts import ARA_SYSTEM_PROMPT, PLANNER_PROMPT
 from agents.tools import search_research_papers_tool, safe_calculator_tool, web_search_tool
 from utils.config import LLM_MODEL, OLLAMA_BASE_URL
 
@@ -110,7 +110,7 @@ def response_generator_node(state: AgentState) -> Dict[str, Any]:
         for msg in messages[-6:]:
             history_str += f"{msg['role'].capitalize()}: {msg['content']}\n"
             
-    prompt = f"""{AURA_SYSTEM_PROMPT}
+    prompt = f"""{ARA_SYSTEM_PROMPT}
 
 {history_str}
 
@@ -134,7 +134,7 @@ Provide a comprehensive, accurate, and structured answer:"""
 
 # --- LangGraph Workflow Construction ---
 
-def build_aura_graph():
+def build_ara_graph():
     workflow = StateGraph(AgentState)
     
     workflow.add_node("planner", planner_node)
@@ -149,9 +149,9 @@ def build_aura_graph():
     return workflow.compile()
 
 # Instantiated Agent Executable
-aura_agent = build_aura_graph()
+ara_agent = build_ara_graph()
 
-def run_aura_agent(query: str, conversation_history: list) -> Dict[str, Any]:
+def run_ara_agent(query: str, conversation_history: list) -> Dict[str, Any]:
     """Runner wrapper for invocation from Streamlit."""
     initial_state = {
         "messages": conversation_history,
@@ -164,5 +164,5 @@ def run_aura_agent(query: str, conversation_history: list) -> Dict[str, Any]:
         "final_answer": ""
     }
     
-    final_state = aura_agent.invoke(initial_state)
+    final_state = ara_agent.invoke(initial_state)
     return final_state

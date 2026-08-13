@@ -2,12 +2,12 @@
 
 A simple project.
 <!--
-Professional README for AURA — Academic Voice Research Assistant
+Professional README for ARA — Academic Research Assistant
 Generated: 2026-08-13
 Do not add or claim features that aren't implemented in the repository.
 -->
 
-# AURA — Academic Voice Research Assistant
+# ARA — Academic Research Assistant
 
 [![Python](https://img.shields.io/badge/python-3.10%2B-blue)](https://www.python.org/)
 [![Streamlit](https://img.shields.io/badge/streamlit-%3E%3D1.32.0-orange)](https://streamlit.io)

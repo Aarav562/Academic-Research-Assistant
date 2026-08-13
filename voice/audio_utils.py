@@ -4,7 +4,7 @@ import glob
 from pathlib import Path
 from utils.config import AUDIO_DIR
 
-def get_temp_audio_path(prefix: str = "aura", extension: str = "mp3") -> Path:
+def get_temp_audio_path(prefix: str = "ara", extension: str = "mp3") -> Path:
     """Generate a unique timestamped file path in the audio directory."""
     timestamp = int(time.time() * 1000)
     return AUDIO_DIR / f"{prefix}_{timestamp}.{extension}"

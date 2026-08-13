@@ -4,14 +4,14 @@ from audio_recorder_streamlit import audio_recorder
 
 from rag.ingest import process_and_index_pdfs
 from rag.vectorstore import clear_vectorstore, get_indexed_stats
-from agents.agent import run_aura_agent
+from agents.agent import run_ara_agent
 from utils.config import LLM_MODEL, AVAILABLE_VOICES, TAVILY_API_KEY
 from utils.helpers import load_research_ideas, save_research_idea, delete_research_idea
 from voice import transcribe_audio, synthesize_speech
 
 # Set Page Configuration
 st.set_page_config(
-    page_title="AURA — Academic Voice Research Assistant",
+    page_title="ARA — Academic Voice Research Assistant",
     page_icon="🔬",
     layout="wide",
     initial_sidebar_state="expanded"
@@ -80,8 +80,8 @@ if "last_processed_audio" not in st.session_state:
 
 # --- SIDEBAR ---
 with st.sidebar:
-    st.markdown("## 🔬 AURA")
-    st.markdown("*Academic Voice Research Assistant*")
+    st.markdown("## 🔬 ARA")
+    st.markdown("*Academic Research Assistant*")
     st.divider()
 
     # System Status
@@ -96,7 +96,7 @@ with st.sidebar:
     # Voice Settings
     st.divider()
     st.markdown("### 🎙️ Voice Settings")
-    selected_voice_label = st.selectbox("AURA Voice", list(AVAILABLE_VOICES.keys()))
+    selected_voice_label = st.selectbox("ARA Voice", list(AVAILABLE_VOICES.keys()))
     selected_voice = AVAILABLE_VOICES[selected_voice_label]
     
     speed_option = st.select_slider("Speaking Speed", options=["Slow", "Normal", "Fast"], value="Normal")
@@ -164,12 +164,12 @@ with st.sidebar:
                     st.rerun()
 
 # --- MAIN APP AREA ---
-st.markdown("<div class='main-header'>🔬 AURA</div>", unsafe_allow_html=True)
-st.markdown("<div class='sub-header'>Academic Voice Research Assistant — Intelligent Literature Synthesis & RAG</div>", unsafe_allow_html=True)
+st.markdown("<div class='main-header'>🔬 ARA</div>", unsafe_allow_html=True)
+st.markdown("<div class='sub-header'>Academic Research Assistant — Intelligent Literature Synthesis & RAG</div>", unsafe_allow_html=True)
 
 # --- VOICE INTERFACE CARD ---
 st.markdown("<div class='voice-card'>", unsafe_allow_html=True)
-st.markdown("### 🎙️ Talk to AURA")
+st.markdown("### 🎙️ Talk to ARA")
 st.caption("Click the microphone below, ask your research question, and click again to stop.")
 
 # Audio Recorder Component
@@ -240,14 +240,14 @@ if st.session_state.messages and st.session_state.messages[-1]["role"] == "user"
         activity_container = st.empty()
         response_container = st.empty()
         
-        with st.spinner("🧠 AURA Agent is researching..."):
+        with st.spinner("🧠 ARA Agent is researching..."):
             # Run LangGraph Agent (Routes query, RAG, tools, conversation memory)
-            agent_result = run_aura_agent(latest_user_message, st.session_state.messages[:-1])
+            agent_result = run_ara_agent(latest_user_message, st.session_state.messages[:-1])
             
             # Display Agent Activity Log
             activities = agent_result.get("activities", [])
             if activities:
-                activity_html = "<div class='activity-box'><b>AURA Agent Execution Trail:</b><br>"
+                activity_html = "<div class='activity-box'><b>ARA Agent Execution Trail:</b><br>"
                 for act in activities:
                     activity_html += f"{act}<br>"
                 activity_html += "</div>"
