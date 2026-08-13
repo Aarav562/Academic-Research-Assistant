@@ -13,12 +13,19 @@ def get_vectorstore() -> Chroma:
         collection_name="aura_research_papers"
     )
 
+# rag/vectorstore.py
+
 def clear_vectorstore() -> bool:
-    """Safely clear Chroma vectorstore."""
+    """Safely clear Chroma vectorstore contents without hitting Windows file-locking issues."""
     try:
-        if CHROMA_DIR.exists():
-            shutil.rmtree(CHROMA_DIR)
-            CHROMA_DIR.mkdir(parents=True, exist_ok=True)
+        vs = get_vectorstore()
+        collection = vs._collection
+        
+        # Get all chunk IDs and delete them
+        existing_ids = collection.get()['ids']
+        if existing_ids:
+            collection.delete(ids=existing_ids)
+            
         return True
     except Exception as e:
         print(f"Error clearing vectorstore: {e}")

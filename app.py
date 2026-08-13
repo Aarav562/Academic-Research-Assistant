@@ -1,12 +1,11 @@
 import streamlit as st
-import os
 from rag.ingest import process_and_index_pdfs
 from rag.vectorstore import clear_vectorstore, get_indexed_stats
 from agents.agent import run_aura_agent
 from utils.config import LLM_MODEL
 from utils.helpers import load_research_ideas, save_research_idea, delete_research_idea
 
-# Set Page Config
+# Set Page Configuration
 st.set_page_config(
     page_title="AURA — Academic Voice Research Assistant",
     page_icon="🔬",
@@ -14,7 +13,7 @@ st.set_page_config(
     initial_sidebar_state="expanded"
 )
 
-# Custom Styling (Academic / AI Dark Modern Theme)
+# Custom Styling (Dark & Light Mode Compatible Theme)
 st.markdown("""
 <style>
     .main-header {
@@ -25,16 +24,18 @@ st.markdown("""
     }
     .sub-header {
         font-size: 1.0rem;
-        color: #6c757d;
+        color: #94a3b8;
         margin-bottom: 20px;
     }
     .activity-box {
-        background-color: #f8f9fa;
-        border-left: 4px solid #1E88E5;
-        padding: 10px 15px;
-        border-radius: 4px;
+        background-color: #1e293b;
+        color: #f1f5f9;
+        border-left: 4px solid #3b82f6;
+        padding: 12px 16px;
+        border-radius: 6px;
         margin-bottom: 15px;
-        font-size: 0.9rem;
+        font-size: 0.88rem;
+        line-height: 1.5;
     }
     .source-tag {
         background-color: #e3f2fd;
@@ -46,8 +47,8 @@ st.markdown("""
         margin-right: 5px;
     }
     .idea-card {
-        background-color: #ffffff;
-        border: 1px solid #e0e0e0;
+        background-color: #1e293b;
+        border: 1px solid #334155;
         border-radius: 8px;
         padding: 12px;
         margin-bottom: 10px;
@@ -113,6 +114,7 @@ with st.sidebar:
             st.toast("Knowledge base cleared!")
             st.rerun()
 
+    # Saved Research Ideas Section
     st.divider()
     st.markdown("### 💡 Saved Research Ideas")
     ideas = load_research_ideas()
@@ -129,35 +131,37 @@ with st.sidebar:
                     delete_research_idea(idea['id'])
                     st.rerun()
 
+# --- MAIN APP AREA ---
 st.markdown("<div class='main-header'>🔬 AURA</div>", unsafe_allow_html=True)
 st.markdown("<div class='sub-header'>Academic Voice Research Assistant — Intelligent Literature Synthesis & RAG</div>", unsafe_allow_html=True)
 
-# Display Chat Messages
+# 1. Capture user input from the chat bar
+if user_input := st.chat_input("Ask a research question, compare papers, or request calculations..."):
+    st.session_state.messages.append({"role": "user", "content": user_input})
+    st.rerun()
+
+# 2. Display all historical Chat Messages
 for message in st.session_state.messages:
     with st.chat_message(message["role"]):
         st.markdown(message["content"])
         
+        # Display sources if present in assistant response metadata
         if "sources" in message and message["sources"]:
             with st.expander("📚 View Grounded Sources"):
                 for src in message["sources"]:
                     st.markdown(f"📄 **{src['source']}** — Page {src['page']} *(Relevance: {src['score']})*")
 
-# Chat Input & Processing
-if user_input := st.chat_input("Ask a research question, compare papers, or request calculations..."):
+# 3. Check if the latest message is a User query waiting for an Assistant response
+if st.session_state.messages and st.session_state.messages[-1]["role"] == "user":
+    latest_user_message = st.session_state.messages[-1]["content"]
     
-    # Render User Message
-    st.session_state.messages.append({"role": "user", "content": user_input})
-    with st.chat_message("user"):
-        st.markdown(user_input)
-
-    # Render Assistant Response
     with st.chat_message("assistant"):
         activity_container = st.empty()
         response_container = st.empty()
         
         with st.spinner("AURA Agent is thinking..."):
             # Run LangGraph Agent
-            agent_result = run_aura_agent(user_input, st.session_state.messages[:-1])
+            agent_result = run_aura_agent(latest_user_message, st.session_state.messages[:-1])
             
             # Display Agent Activity Log
             activities = agent_result.get("activities", [])
@@ -179,13 +183,14 @@ if user_input := st.chat_input("Ask a research question, compare papers, or requ
                     for src in sources:
                         st.markdown(f"📄 **{src['source']}** — Page {src['page']} *(Relevance: {src['score']})*")
                         
-            # Save Assistant State
+            # Save Assistant State & Rerun to lock in UI state
             st.session_state.messages.append({
                 "role": "assistant",
                 "content": final_answer,
                 "sources": sources
             })
             st.session_state.last_sources = sources
+            st.rerun()
 
 # --- RESEARCH ACTION BAR (PHASE 6) ---
 st.divider()
@@ -196,8 +201,6 @@ col_a1, col_a2 = st.columns(2)
 with col_a1:
     if st.button("💡 Suggest Research Gaps & Directions", use_container_width=True):
         gap_query = "Based on the uploaded research papers, suggest three potential underexplored research gaps and proposed directions."
-        
-        # Inject user action into chat
         st.session_state.messages.append({"role": "user", "content": gap_query})
         st.rerun()
 
