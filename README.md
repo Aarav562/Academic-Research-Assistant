@@ -14,7 +14,7 @@ Do not add or claim features that aren't implemented in the repository.
 [![LangChain](https://img.shields.io/badge/langchain-yes-4c1)](https://github.com/langchain-ai/langchain)
 [![ChromaDB](https://img.shields.io/badge/ChromaDB-%3E%3D0.4.24-lightgrey)](https://www.trychroma.com)
 
-Short, interactive research assistant focused on academic literature: upload PDF papers, index them into a local vector store (Chroma), and run grounded retrieval-augmented generation (RAG) via a LangChain + Gemini-based LLM pipeline. The app exposes a Streamlit UI for conversational research workflows, document ingestion, quick research actions, and local idea saving.
+Short, interactive research assistant focused on academic literature: upload PDF papers, index them into a local vector store (Chroma), and run grounded retrieval-augmented generation (RAG) via a LangChain + Ollama Llama 3.2 pipeline. The app exposes a Streamlit UI for conversational research workflows, document ingestion, quick research actions, and local idea saving.
 
 ---
 
@@ -32,7 +32,7 @@ Short, interactive research assistant focused on academic literature: upload PDF
 High-level components:
 - Streamlit front-end: `app.py` — main interactive UI, upload, chat and action controls.
 - Agent orchestration: `agents/` — planner, tool router, prompts, and LangGraph state machine.
-- RAG components: `rag/` — PDF ingestion, embedding adapter (Google Generative embeddings), Chroma vectorstore wrapper, and a retriever.
+- RAG components: `rag/` — PDF ingestion, embedding adapter (Ollama embeddings), Chroma vectorstore wrapper, and a retriever.
 - Utilities: `utils/` — configuration and local helpers (research idea persistence).
 - Local storage: `data/chroma/` (Chroma DB persistence) and `data/research_ideas.json` (saved ideas).
 
@@ -43,7 +43,7 @@ Flow (simplified): user query → planner (decides tool) → tool execution (ret
 ## Tech Stack
 - Python 3.10+
 - Streamlit (UI)
-- LangChain, langchain-google-genai (LLM + embeddings)
+- LangChain + Ollama (`langchain_ollama`) for local LLM and embeddings
 - LangGraph (state graph orchestration)
 - ChromaDB (vector store via `langchain_chroma`)
 - PyMuPDF (PDF text extraction)
@@ -75,24 +75,22 @@ pip install -r requirements.txt
 3. Set up environment variables. Create a `.env` file in the project root with at minimum:
 
 ```env
-# Required: Google API key used by Gemini embeddings & LLM calls
-GOOGLE_API_KEY=your_google_api_key_here
-
-# Optional (override defaults)
-# GEMINI_MODEL=gemini-2.5-flash
-# EMBEDDING_MODEL=models/text-embedding-004
+# Local Ollama settings
+OLLAMA_BASE_URL=http://localhost:11434
+LLM_MODEL=llama3.2
+EMBEDDING_MODEL=nomic-embed-text
 ```
 
 Notes:
-- The app uses Google Generative AI embeddings and the `langchain_google_genai` integration; a valid `GOOGLE_API_KEY` is required for embedding generation and LLM calls. If it's missing, the UI will show a system warning and the agent will raise an error when invoked.
+- The app uses Ollama for both the chat model and embedding generation. Make sure the relevant models are pulled locally before running the app, for example: `ollama pull llama3.2` and `ollama pull nomic-embed-text`.
 - Chroma persistence directory is `data/chroma/` and is created automatically on first run.
 
 ---
 
 ## Configuration & Environment Variables
-- `GOOGLE_API_KEY` (required): API key used for Gemini model calls and embeddings.
-- `GEMINI_MODEL` (optional): model string used by the LLM integration (default: `gemini-2.5-flash`).
-- `EMBEDDING_MODEL` (optional): embedding model (default: `models/text-embedding-004`).
+- `OLLAMA_BASE_URL` (optional): Ollama endpoint (default: `http://localhost:11434`).
+- `LLM_MODEL` (optional): local chat model to use (default: `llama3.2`).
+- `EMBEDDING_MODEL` (optional): local embedding model (default: `nomic-embed-text`).
 
 Other configurable parameters live in `utils/config.py`:
 - `CHUNK_SIZE` / `CHUNK_OVERLAP` — controls PDF chunking behavior.
@@ -147,7 +145,7 @@ Typical workflow:
 ---
 
 ## Limitations & Notes
-- The project relies on Google Generative AI (Gemini) via `langchain_google_genai`. Access requires a valid `GOOGLE_API_KEY` and may incur usage costs.
+- The project relies on local Ollama inference via `langchain_ollama` and the `llama3.2` model. Ensure Ollama is running locally and the required models are installed before using the app.
 - The app performs page-level extraction and chunking; citation references are the uploaded filename and page number but do not include canonical bibliographic metadata.
 - The web-search tool uses `duckduckgo-search` for short snippets only; it is intended as a fallback when the planner selects `web_search`.
 - This README documents only implemented features; no extra capabilities are claimed beyond what's present in the repository.
