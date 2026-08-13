@@ -1,14 +1,15 @@
-import streamlit as st
 import os
+import streamlit as st
 from audio_recorder_streamlit import audio_recorder
+
 from rag.ingest import process_and_index_pdfs
 from rag.vectorstore import clear_vectorstore, get_indexed_stats
 from agents.agent import run_aura_agent
-from utils.config import LLM_MODEL, AVAILABLE_VOICES, DEFAULT_TTS_VOICE
+from utils.config import LLM_MODEL, AVAILABLE_VOICES, TAVILY_API_KEY
 from utils.helpers import load_research_ideas, save_research_idea, delete_research_idea
 from voice import transcribe_audio, synthesize_speech
 
-
+# Set Page Configuration
 st.set_page_config(
     page_title="AURA — Academic Voice Research Assistant",
     page_icon="🔬",
@@ -16,6 +17,7 @@ st.set_page_config(
     initial_sidebar_state="expanded"
 )
 
+# Custom Styling (Dark & Light Mode Compatible Theme)
 st.markdown("""
 <style>
     .main-header {
@@ -47,9 +49,26 @@ st.markdown("""
         font-size: 0.88rem;
         line-height: 1.5;
     }
+    .source-tag {
+        background-color: #e3f2fd;
+        color: #0d47a1;
+        padding: 3px 8px;
+        border-radius: 12px;
+        font-size: 0.8rem;
+        font-weight: 500;
+        margin-right: 5px;
+    }
+    .idea-card {
+        background-color: #1e293b;
+        border: 1px solid #334155;
+        border-radius: 8px;
+        padding: 12px;
+        margin-bottom: 10px;
+    }
 </style>
 """, unsafe_allow_html=True)
 
+# Session State Initialization
 if "messages" not in st.session_state:
     st.session_state.messages = []
 if "activities" not in st.session_state:
@@ -59,14 +78,20 @@ if "last_sources" not in st.session_state:
 if "last_processed_audio" not in st.session_state:
     st.session_state.last_processed_audio = None
 
+# --- SIDEBAR ---
 with st.sidebar:
-    st.markdown("## AURA")
+    st.markdown("## 🔬 AURA")
     st.markdown("*Academic Voice Research Assistant*")
     st.divider()
 
     # System Status
-    st.markdown("### System Status")
+    st.markdown("### ⚙️ System Status")
     st.success(f"LLM Connected (Ollama: {LLM_MODEL})")
+    
+    if TAVILY_API_KEY:
+        st.info("🌐 Web Search: **Tavily AI Active**")
+    else:
+        st.caption("🌐 Web Search: DuckDuckGo Fallback")
 
     # Voice Settings (Phase 16)
     st.divider()
@@ -80,8 +105,9 @@ with st.sidebar:
     
     auto_play_audio = st.checkbox("Automatically Play Speech Responses", value=True)
 
+    # Vector Store / PDF Section
     st.divider()
-    st.markdown("### Knowledge Base")
+    st.markdown("### 📚 Knowledge Base")
     
     uploaded_files = st.file_uploader(
         "Upload Academic PDFs", 
@@ -96,11 +122,12 @@ with st.sidebar:
                 st.toast(f"Successfully indexed {res['total_chunks']} chunks from {len(res['processed_files'])} papers!")
                 st.rerun()
 
+    # Stats Display
     stats = get_indexed_stats()
     st.info(f"**Indexed Papers:** {stats['distinct_papers']}\n\n**Total Chunks:** {stats['total_chunks']}")
     
     if stats['paper_names']:
-        with st.expander("View Uploaded Papers"):
+        with st.expander("📄 View Uploaded Papers"):
             for paper in stats['paper_names']:
                 st.markdown(f"• `{paper}`")
 
@@ -121,14 +148,14 @@ with st.sidebar:
 
     # Saved Research Ideas Section
     st.divider()
-    st.markdown("###Saved Research Ideas")
+    st.markdown("### 💡 Saved Research Ideas")
     ideas = load_research_ideas()
     
     if not ideas:
         st.caption("No research ideas saved yet.")
     else:
         for idea in ideas:
-            with st.expander(f"{idea['title']}"):
+            with st.expander(f"📌 {idea['title']}"):
                 st.markdown(f"**Description:**\n{idea['description']}")
                 st.markdown(f"**Potential Approach:**\n{idea['potential_approach']}")
                 st.caption(f"Created: {idea['created_at']}")
@@ -136,9 +163,11 @@ with st.sidebar:
                     delete_research_idea(idea['id'])
                     st.rerun()
 
-
-st.markdown("<div class='main-header'>AURA</div>", unsafe_allow_html=True)
+# --- MAIN APP AREA ---
+st.markdown("<div class='main-header'>🔬 AURA</div>", unsafe_allow_html=True)
 st.markdown("<div class='sub-header'>Academic Voice Research Assistant — Intelligent Literature Synthesis & RAG</div>", unsafe_allow_html=True)
+
+# --- VOICE INTERFACE CARD ---
 st.markdown("<div class='voice-card'>", unsafe_allow_html=True)
 st.markdown("### 🎙️ Talk to AURA")
 st.caption("Click the microphone below, ask your research question, and click again to stop.")
@@ -173,7 +202,7 @@ if audio_bytes and audio_bytes != st.session_state.last_processed_audio:
             })
             st.rerun()
         else:
-            status.update(label="Couldn't understand audio. Please try speaking again.", state="error")
+            status.update(label="❌ Couldn't understand audio. Please try speaking again.", state="error")
 
 # Capture Keyboard Input
 if user_input := st.chat_input("Ask a research question, compare papers, or request calculations..."):
@@ -184,6 +213,7 @@ if user_input := st.chat_input("Ask a research question, compare papers, or requ
     })
     st.rerun()
 
+# --- DISPLAY CHAT MESSAGES & RESPONSES ---
 for message in st.session_state.messages:
     with st.chat_message(message["role"]):
         st.markdown(message["content"])
@@ -194,10 +224,11 @@ for message in st.session_state.messages:
 
         # Sources expander
         if "sources" in message and message["sources"]:
-            with st.expander("View Grounded Sources"):
+            with st.expander("📚 View Grounded Sources"):
                 for src in message["sources"]:
-                    st.markdown(f"**{src['source']}** — Page {src['page']} *(Relevance: {src['score']})*")
+                    st.markdown(f"📄 **{src['source']}** — Page {src['page']} *(Relevance: {src['score']})*")
 
+# --- AGENT EXECUTION LOOP (SINGLE AGENT FOR BOTH VOICE & TEXT) ---
 if st.session_state.messages and st.session_state.messages[-1]["role"] == "user":
     latest_user_message = st.session_state.messages[-1]["content"]
     was_voice_query = st.session_state.messages[-1].get("is_voice", False)
@@ -209,7 +240,8 @@ if st.session_state.messages and st.session_state.messages[-1]["role"] == "user"
         with st.spinner("🧠 AURA Agent is researching..."):
             # Run LangGraph Agent (Routes query, RAG, tools, conversation memory)
             agent_result = run_aura_agent(latest_user_message, st.session_state.messages[:-1])
-
+            
+            # Display Agent Activity Log
             activities = agent_result.get("activities", [])
             if activities:
                 activity_html = "<div class='activity-box'><b>AURA Agent Execution Trail:</b><br>"
@@ -217,12 +249,15 @@ if st.session_state.messages and st.session_state.messages[-1]["role"] == "user"
                     activity_html += f"{act}<br>"
                 activity_html += "</div>"
                 activity_container.markdown(activity_html, unsafe_allow_html=True)
-
+            
+            # Display Final Answer Text
             final_answer = agent_result.get("final_answer", "")
             response_container.markdown(final_answer)
+            
+            # Synthesize Speech Response (TTS)
             audio_path = ""
             if auto_play_audio or was_voice_query:
-                with st.spinner("Synthesizing speech response..."):
+                with st.spinner("🔊 Synthesizing speech response..."):
                     audio_path = synthesize_speech(
                         final_answer, 
                         voice=selected_voice, 
@@ -230,12 +265,15 @@ if st.session_state.messages and st.session_state.messages[-1]["role"] == "user"
                     )
                     if audio_path and os.path.exists(audio_path):
                         st.audio(audio_path, format="audio/mp3", autoplay=True)
-
+            
+            # Display Sources
             sources = agent_result.get("sources", [])
             if sources:
                 with st.expander("📚 View Grounded Sources"):
                     for src in sources:
-                        st.markdown(f"**{src['source']}** — Page {src['page']} *(Relevance: {src['score']})*")
+                        st.markdown(f"📄 **{src['source']}** — Page {src['page']} *(Relevance: {src['score']})*")
+                        
+            # Save Assistant State & Rerun
             st.session_state.messages.append({
                 "role": "assistant",
                 "content": final_answer,
@@ -245,8 +283,9 @@ if st.session_state.messages and st.session_state.messages[-1]["role"] == "user"
             st.session_state.last_sources = sources
             st.rerun()
 
+# --- RESEARCH ACTION BAR ---
 st.divider()
-st.markdown("### Quick Research Actions")
+st.markdown("### ⚡ Quick Research Actions")
 
 col_a1, col_a2 = st.columns(2)
 
@@ -257,7 +296,7 @@ with col_a1:
         st.rerun()
 
 with col_a2:
-    with st.popover("Save Custom Research Idea", use_container_width=True):
+    with st.popover("➕ Save Custom Research Idea", use_container_width=True):
         st.markdown("#### Save Research Idea")
         title = st.text_input("Idea Title")
         desc = st.text_area("Description")

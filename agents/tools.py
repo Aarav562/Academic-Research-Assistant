@@ -2,6 +2,7 @@ import ast
 import operator
 from typing import Dict, Any
 from rag.retriever import retrieve_documents
+from utils.config import TAVILY_API_KEY
 
 def search_research_papers_tool(query: str) -> Dict[str, Any]:
     """RAG tool for ChromaDB research paper retrieval."""
@@ -54,18 +55,45 @@ def safe_calculator_tool(expression: str) -> Dict[str, Any]:
         }
 
 def web_search_tool(query: str) -> Dict[str, Any]:
-    """Web search tool using DuckDuckGo search."""
+    """Web search tool using Tavily API with DuckDuckGo fallback."""
+    
+    # 1. Try Tavily AI Search (High Quality for Research)
+    if TAVILY_API_KEY:
+        try:
+            from tavily import TavilyClient
+            tavily = TavilyClient(api_key=TAVILY_API_KEY)
+            
+            # Execute advanced search
+            response = tavily.search(query=query, search_depth="advanced", max_results=4)
+            results = response.get("results", [])
+            
+            formatted_snippets = []
+            for r in results:
+                title = r.get("title", "Web Source")
+                content = r.get("content", "")
+                url = r.get("url", "")
+                formatted_snippets.append(f"• **{title}**: {content} ({url})")
+                
+            return {
+                "tool_name": "web_search (Tavily AI)",
+                "result": "\n".join(formatted_snippets) if formatted_snippets else "No web results found via Tavily.",
+                "success": True
+            }
+        except Exception as e:
+            print(f"[Tavily Search Error] {e}. Falling back to DuckDuckGo...")
+
+    # 2. Fallback to DuckDuckGo Search
     try:
         from duckduckgo_search import DDGS
         ddgs = DDGS()
-        results = list(ddgs.text(query, max_results=3))
+        results = list(ddgs.text(query, max_results=4))
         
         formatted_snippets = []
         for r in results:
             formatted_snippets.append(f"• **{r.get('title')}**: {r.get('body')} ({r.get('href')})")
             
         return {
-            "tool_name": "web_search",
+            "tool_name": "web_search (DuckDuckGo)",
             "result": "\n".join(formatted_snippets) if formatted_snippets else "No web results found.",
             "success": True
         }
