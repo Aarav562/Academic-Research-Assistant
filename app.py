@@ -1,19 +1,21 @@
 import streamlit as st
+import os
+from audio_recorder_streamlit import audio_recorder
 from rag.ingest import process_and_index_pdfs
 from rag.vectorstore import clear_vectorstore, get_indexed_stats
 from agents.agent import run_aura_agent
-from utils.config import LLM_MODEL
+from utils.config import LLM_MODEL, AVAILABLE_VOICES, DEFAULT_TTS_VOICE
 from utils.helpers import load_research_ideas, save_research_idea, delete_research_idea
+from voice import transcribe_audio, synthesize_speech
 
-# Set Page Configuration
+
 st.set_page_config(
     page_title="AURA — Academic Voice Research Assistant",
-    page_icon="",
+    page_icon="🔬",
     layout="wide",
     initial_sidebar_state="expanded"
 )
 
-# Custom Styling (Dark & Light Mode Compatible Theme)
 st.markdown("""
 <style>
     .main-header {
@@ -27,6 +29,14 @@ st.markdown("""
         color: #94a3b8;
         margin-bottom: 20px;
     }
+    .voice-card {
+        background-color: #1e293b;
+        border: 1px solid #334155;
+        border-radius: 12px;
+        padding: 18px;
+        text-align: center;
+        margin-bottom: 20px;
+    }
     .activity-box {
         background-color: #1e293b;
         color: #f1f5f9;
@@ -37,34 +47,18 @@ st.markdown("""
         font-size: 0.88rem;
         line-height: 1.5;
     }
-    .source-tag {
-        background-color: #e3f2fd;
-        color: #0d47a1;
-        padding: 3px 8px;
-        border-radius: 12px;
-        font-size: 0.8rem;
-        font-weight: 500;
-        margin-right: 5px;
-    }
-    .idea-card {
-        background-color: #1e293b;
-        border: 1px solid #334155;
-        border-radius: 8px;
-        padding: 12px;
-        margin-bottom: 10px;
-    }
 </style>
 """, unsafe_allow_html=True)
 
-# Session State Initialization
 if "messages" not in st.session_state:
     st.session_state.messages = []
 if "activities" not in st.session_state:
     st.session_state.activities = []
 if "last_sources" not in st.session_state:
     st.session_state.last_sources = []
+if "last_processed_audio" not in st.session_state:
+    st.session_state.last_processed_audio = None
 
-# --- SIDEBAR ---
 with st.sidebar:
     st.markdown("## AURA")
     st.markdown("*Academic Voice Research Assistant*")
@@ -74,7 +68,18 @@ with st.sidebar:
     st.markdown("### System Status")
     st.success(f"LLM Connected (Ollama: {LLM_MODEL})")
 
-    # Vector Store / PDF Section
+    # Voice Settings (Phase 16)
+    st.divider()
+    st.markdown("### 🎙️ Voice Settings")
+    selected_voice_label = st.selectbox("AURA Voice", list(AVAILABLE_VOICES.keys()))
+    selected_voice = AVAILABLE_VOICES[selected_voice_label]
+    
+    speed_option = st.select_slider("Speaking Speed", options=["Slow", "Normal", "Fast"], value="Normal")
+    speed_map = {"Slow": "-15%", "Normal": "+0%", "Fast": "+20%"}
+    selected_rate = speed_map[speed_option]
+    
+    auto_play_audio = st.checkbox("Automatically Play Speech Responses", value=True)
+
     st.divider()
     st.markdown("### Knowledge Base")
     
@@ -91,7 +96,6 @@ with st.sidebar:
                 st.toast(f"Successfully indexed {res['total_chunks']} chunks from {len(res['processed_files'])} papers!")
                 st.rerun()
 
-    # Stats Display
     stats = get_indexed_stats()
     st.info(f"**Indexed Papers:** {stats['distinct_papers']}\n\n**Total Chunks:** {stats['total_chunks']}")
     
@@ -107,6 +111,7 @@ with st.sidebar:
             st.session_state.messages = []
             st.session_state.activities = []
             st.session_state.last_sources = []
+            st.session_state.last_processed_audio = None
             st.rerun()
     with col_c2:
         if st.button("Clear KB", use_container_width=True):
@@ -116,7 +121,7 @@ with st.sidebar:
 
     # Saved Research Ideas Section
     st.divider()
-    st.markdown("### Saved Research Ideas")
+    st.markdown("###Saved Research Ideas")
     ideas = load_research_ideas()
     
     if not ideas:
@@ -131,39 +136,80 @@ with st.sidebar:
                     delete_research_idea(idea['id'])
                     st.rerun()
 
-# --- MAIN APP AREA ---
+
 st.markdown("<div class='main-header'>AURA</div>", unsafe_allow_html=True)
 st.markdown("<div class='sub-header'>Academic Voice Research Assistant — Intelligent Literature Synthesis & RAG</div>", unsafe_allow_html=True)
+st.markdown("<div class='voice-card'>", unsafe_allow_html=True)
+st.markdown("### 🎙️ Talk to AURA")
+st.caption("Click the microphone below, ask your research question, and click again to stop.")
 
-# 1. Capture user input from the chat bar
+# Audio Recorder Component
+audio_bytes = audio_recorder(
+    text="",
+    recording_color="#e11d48",
+    neutral_color="#3b82f6",
+    icon_name="microphone",
+    icon_size="2x"
+)
+st.markdown("</div>", unsafe_allow_html=True)
+
+# Process Voice Input
+if audio_bytes and audio_bytes != st.session_state.last_processed_audio:
+    st.session_state.last_processed_audio = audio_bytes
+    
+    with st.status("🎙️ Processing voice input...", expanded=True) as status:
+        st.write("📝 Transcribing speech to text...")
+        transcript = transcribe_audio(audio_bytes)
+        
+        if transcript:
+            st.write(f"**Transcript:** *\"{transcript}\"*")
+            status.update(label="✓ Voice input transcribed!", state="complete", expanded=False)
+            
+            # Append transcribed voice query to chat
+            st.session_state.messages.append({
+                "role": "user", 
+                "content": transcript,
+                "is_voice": True
+            })
+            st.rerun()
+        else:
+            status.update(label="Couldn't understand audio. Please try speaking again.", state="error")
+
+# Capture Keyboard Input
 if user_input := st.chat_input("Ask a research question, compare papers, or request calculations..."):
-    st.session_state.messages.append({"role": "user", "content": user_input})
+    st.session_state.messages.append({
+        "role": "user", 
+        "content": user_input,
+        "is_voice": False
+    })
     st.rerun()
 
-# 2. Display all historical Chat Messages
 for message in st.session_state.messages:
     with st.chat_message(message["role"]):
         st.markdown(message["content"])
         
-        # Display sources if present in assistant response metadata
+        # Audio Player for Assistant Voice Responses
+        if message.get("audio_path") and os.path.exists(message["audio_path"]):
+            st.audio(message["audio_path"], format="audio/mp3")
+
+        # Sources expander
         if "sources" in message and message["sources"]:
             with st.expander("View Grounded Sources"):
                 for src in message["sources"]:
                     st.markdown(f"**{src['source']}** — Page {src['page']} *(Relevance: {src['score']})*")
 
-# 3. Check if the latest message is a User query waiting for an Assistant response
 if st.session_state.messages and st.session_state.messages[-1]["role"] == "user":
     latest_user_message = st.session_state.messages[-1]["content"]
+    was_voice_query = st.session_state.messages[-1].get("is_voice", False)
     
     with st.chat_message("assistant"):
         activity_container = st.empty()
         response_container = st.empty()
         
-        with st.spinner("AURA Agent is thinking..."):
-            # Run LangGraph Agent
+        with st.spinner("🧠 AURA Agent is researching..."):
+            # Run LangGraph Agent (Routes query, RAG, tools, conversation memory)
             agent_result = run_aura_agent(latest_user_message, st.session_state.messages[:-1])
-            
-            # Display Agent Activity Log
+
             activities = agent_result.get("activities", [])
             if activities:
                 activity_html = "<div class='activity-box'><b>AURA Agent Execution Trail:</b><br>"
@@ -171,23 +217,30 @@ if st.session_state.messages and st.session_state.messages[-1]["role"] == "user"
                     activity_html += f"{act}<br>"
                 activity_html += "</div>"
                 activity_container.markdown(activity_html, unsafe_allow_html=True)
-            
-            # Display Final Answer
+
             final_answer = agent_result.get("final_answer", "")
             response_container.markdown(final_answer)
-            
-            # Display Sources if available
+            audio_path = ""
+            if auto_play_audio or was_voice_query:
+                with st.spinner("Synthesizing speech response..."):
+                    audio_path = synthesize_speech(
+                        final_answer, 
+                        voice=selected_voice, 
+                        rate=selected_rate
+                    )
+                    if audio_path and os.path.exists(audio_path):
+                        st.audio(audio_path, format="audio/mp3", autoplay=True)
+
             sources = agent_result.get("sources", [])
             if sources:
-                with st.expander("View Grounded Sources"):
+                with st.expander("📚 View Grounded Sources"):
                     for src in sources:
                         st.markdown(f"**{src['source']}** — Page {src['page']} *(Relevance: {src['score']})*")
-                        
-            # Save Assistant State & Rerun to lock in UI state
             st.session_state.messages.append({
                 "role": "assistant",
                 "content": final_answer,
-                "sources": sources
+                "sources": sources,
+                "audio_path": audio_path
             })
             st.session_state.last_sources = sources
             st.rerun()
@@ -198,9 +251,9 @@ st.markdown("### Quick Research Actions")
 col_a1, col_a2 = st.columns(2)
 
 with col_a1:
-    if st.button("Suggest Research Gaps & Directions", use_container_width=True):
+    if st.button("💡 Suggest Research Gaps & Directions", use_container_width=True):
         gap_query = "Based on the uploaded research papers, suggest three potential underexplored research gaps and proposed directions."
-        st.session_state.messages.append({"role": "user", "content": gap_query})
+        st.session_state.messages.append({"role": "user", "content": gap_query, "is_voice": True})
         st.rerun()
 
 with col_a2:
