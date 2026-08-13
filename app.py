@@ -93,7 +93,7 @@ with st.sidebar:
     else:
         st.caption("🌐 Web Search: DuckDuckGo Fallback")
 
-    # Voice Settings (Phase 16)
+    # Voice Settings
     st.divider()
     st.markdown("### 🎙️ Voice Settings")
     selected_voice_label = st.selectbox("AURA Voice", list(AVAILABLE_VOICES.keys()))
@@ -222,11 +222,14 @@ for message in st.session_state.messages:
         if message.get("audio_path") and os.path.exists(message["audio_path"]):
             st.audio(message["audio_path"], format="audio/mp3")
 
-        # Sources expander
+        # Sources expander (Supports both Web URLs & PDF page citations)
         if "sources" in message and message["sources"]:
             with st.expander("📚 View Grounded Sources"):
                 for src in message["sources"]:
-                    st.markdown(f"📄 **{src['source']}** — Page {src['page']} *(Relevance: {src['score']})*")
+                    if src.get("url"):
+                        st.markdown(f"🌐 **[{src['source']}]({src['url']})** *(Web Source)*")
+                    else:
+                        st.markdown(f"📄 **{src['source']}** — Page {src['page']} *(Relevance: {src['score']})*")
 
 # --- AGENT EXECUTION LOOP (SINGLE AGENT FOR BOTH VOICE & TEXT) ---
 if st.session_state.messages and st.session_state.messages[-1]["role"] == "user":
@@ -271,7 +274,10 @@ if st.session_state.messages and st.session_state.messages[-1]["role"] == "user"
             if sources:
                 with st.expander("📚 View Grounded Sources"):
                     for src in sources:
-                        st.markdown(f"📄 **{src['source']}** — Page {src['page']} *(Relevance: {src['score']})*")
+                        if src.get("url"):
+                            st.markdown(f"🌐 **[{src['source']}]({src['url']})** *(Web Source)*")
+                        else:
+                            st.markdown(f"📄 **{src['source']}** — Page {src['page']} *(Relevance: {src['score']})*")
                         
             # Save Assistant State & Rerun
             st.session_state.messages.append({

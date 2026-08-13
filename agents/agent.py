@@ -46,8 +46,10 @@ def planner_node(state: AgentState) -> Dict[str, Any]:
         "activities": [f"✓ Understood question: Classified task as `{selected_tool}`"]
     }
 
+# agents/agent.py (inside tool_execution_node)
+
 def tool_execution_node(state: AgentState) -> Dict[str, Any]:
-    """Executes the chosen agent tool."""
+    """Executes the chosen agent tool and captures sources."""
     tool = state["selected_tool"]
     query = state["query"]
     
@@ -64,12 +66,14 @@ def tool_execution_node(state: AgentState) -> Dict[str, Any]:
     elif tool == "calculator":
         res = safe_calculator_tool(query)
         retrieved_docs = [{"content": res["result"], "metadata": {}}]
+        sources = []
         activity_msg = "✓ Executed mathematical calculation tool"
         
     elif tool == "web_search":
         res = web_search_tool(query)
         retrieved_docs = [{"content": res["result"], "metadata": {}}]
-        activity_msg = "✓ Executed web search tool"
+        sources = res.get("sources", [])
+        activity_msg = f"✓ Executed web search tool: Retrieved {len(sources)} web sources"
         
     else:
         activity_msg = "✓ Formulating direct response"
