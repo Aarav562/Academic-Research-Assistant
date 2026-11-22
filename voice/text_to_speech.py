@@ -9,19 +9,12 @@ def clean_text_for_speech(text: str) -> str:
     Strips markdown symbols, code blocks, and source citations 
     so the speech synthesizer reads clean prose.
     """
-    # Remove code blocks
     text = re.sub(r'```[\s\S]*?```', '', text)
-    # Remove inline code
     text = re.sub(r'`[^`]*`', '', text)
-    # Remove headings (# Header)
     text = re.sub(r'#+\s*', '', text)
-    # Remove bold/italic formatting
     text = re.sub(r'[*_]{1,3}([^*_]+)[*_]{1,3}', r'\1', text)
-    # Remove markdown links
     text = re.sub(r'\[([^\]]+)\]\([^\)]+\)', r'\1', text)
-    # Remove bullet points symbols at start of line
     text = re.sub(r'^\s*[-*+]\s+', '', text, flags=re.MULTILINE)
-    # Remove duplicate newlines
     text = re.sub(r'\n+', ' ', text)
     return text.strip()
 

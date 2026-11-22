@@ -1,5 +1,3 @@
-# agents/prompts.py
-
 ARA_SYSTEM_PROMPT = """You are ARA (Academic Research Assistant), an advanced AI academic research assistant.
 
 CRITICAL CONSTRAINTS:

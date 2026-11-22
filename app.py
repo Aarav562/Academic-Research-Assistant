@@ -9,7 +9,6 @@ from utils.config import LLM_MODEL, AVAILABLE_VOICES, TAVILY_API_KEY
 from utils.helpers import load_research_ideas, save_research_idea, delete_research_idea
 from voice import transcribe_audio, synthesize_speech
 
-# Set Page Configuration
 st.set_page_config(
     page_title="ARA — Academic Voice Research Assistant",
     page_icon="🔬",
@@ -17,7 +16,7 @@ st.set_page_config(
     initial_sidebar_state="expanded"
 )
 
-# Custom Styling (Dark & Light Mode Compatible Theme)
+
 st.markdown("""
 <style>
     .main-header {

@@ -1,5 +1,3 @@
-# rag/retriever.py
-
 from typing import List, Dict, Any
 from rag.vectorstore import get_vectorstore
 
@@ -7,9 +5,6 @@ def retrieve_documents(query: str, top_k: int = 8) -> Dict[str, Any]:
     """Retrieve relevant chunks using MMR or higher top_k for paper diversity."""
     try:
         vectorstore = get_vectorstore()
-        
-        # Use maximal_marginal_relevance_search if supported to diversify documents,
-        # or fall back to similarity search with a higher top_k (e.g. 8)
         try:
             docs = vectorstore.max_marginal_relevance_search(query, k=top_k, fetch_k=20)
             results = [(doc, 1.0) for doc in docs]

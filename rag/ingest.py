@@ -1,4 +1,4 @@
-import fitz  # PyMuPDF
+import fitz 
 from typing import List, Dict, Any
 from langchain_core.documents import Document
 from langchain_text_splitters import RecursiveCharacterTextSplitter
@@ -8,7 +8,6 @@ from utils.config import CHUNK_SIZE, CHUNK_OVERLAP
 def extract_text_from_pdf(pdf_file) -> List[Dict[str, Any]]:
     """Extract text page by page using PyMuPDF."""
     pages_data = []
-    # Read file stream
     doc = fitz.open(stream=pdf_file.read(), filetype="pdf")
     filename = getattr(pdf_file, "name", "uploaded_document.pdf")
     

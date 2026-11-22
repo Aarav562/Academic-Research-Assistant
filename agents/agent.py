@@ -15,7 +15,6 @@ def get_llm():
         temperature=0.2
     )
 
-# --- Agent Nodes ---
 
 def planner_node(state: AgentState) -> Dict[str, Any]:
     """Analyzes query and selects the best tool."""
@@ -45,8 +44,6 @@ def planner_node(state: AgentState) -> Dict[str, Any]:
         "tool_reasoning": reasoning,
         "activities": [f"✓ Understood question: Classified task as `{selected_tool}`"]
     }
-
-# agents/agent.py (inside tool_execution_node)
 
 def tool_execution_node(state: AgentState) -> Dict[str, Any]:
     """Executes the chosen agent tool and captures sources."""
@@ -122,8 +119,6 @@ Provide a comprehensive, accurate, and structured answer:"""
 
     response = llm.invoke(prompt)
     answer = response.content.strip()
-    
-    # Notice if RAG was requested but no documents were found
     if tool == "search_research_papers" and not retrieved_docs:
         answer = "I searched your uploaded research papers, but couldn't find enough relevant information on this specific topic.\n\n" + answer
         
@@ -132,7 +127,6 @@ Provide a comprehensive, accurate, and structured answer:"""
         "activities": ["✓ Generated grounded answer"]
     }
 
-# --- LangGraph Workflow Construction ---
 
 def build_ara_graph():
     workflow = StateGraph(AgentState)
@@ -148,7 +142,6 @@ def build_ara_graph():
     
     return workflow.compile()
 
-# Instantiated Agent Executable
 ara_agent = build_ara_graph()
 
 def run_ara_agent(query: str, conversation_history: list) -> Dict[str, Any]:

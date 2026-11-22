@@ -1,5 +1,3 @@
-# agents/tools.py
-
 from typing import Dict, Any
 from utils.config import TAVILY_API_KEY
 from rag.retriever import retrieve_documents

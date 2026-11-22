@@ -10,14 +10,12 @@ def transcribe_audio(audio_bytes: bytes) -> Optional[str]:
     if not audio_bytes:
         return None
 
-    # Save audio bytes to a temporary WAV file
     with tempfile.NamedTemporaryFile(delete=False, suffix=".wav") as temp_audio:
         temp_audio.write(audio_bytes)
         temp_path = temp_audio.name
 
     transcript = None
 
-    # Strategy 1: Instant online recognition via SpeechRecognition (Fast & no HF model download required)
     try:
         import speech_recognition as sr
         recognizer = sr.Recognizer()
@@ -29,7 +27,6 @@ def transcribe_audio(audio_bytes: bytes) -> Optional[str]:
     except Exception as e:
         print(f"[STT] SpeechRecognition pass skipped or failed: {e}")
 
-    # Strategy 2: Fallback to local Faster-Whisper
     if not transcript:
         try:
             from faster_whisper import WhisperModel
@@ -42,7 +39,6 @@ def transcribe_audio(audio_bytes: bytes) -> Optional[str]:
         except Exception as e:
             print(f"[STT] Faster-Whisper unavailable: {e}")
 
-    # Clean up temporary WAV file
     if os.path.exists(temp_path):
         try:
             os.remove(temp_path)

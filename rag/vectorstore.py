@@ -13,7 +13,6 @@ def get_vectorstore() -> Chroma:
         collection_name="ara_research_papers"
     )
 
-# rag/vectorstore.py
 
 def clear_vectorstore() -> bool:
     """Safely clear Chroma vectorstore contents without hitting Windows file-locking issues."""
