@@ -28,6 +28,9 @@ CHUNK_OVERLAP = 150
 CLEAN_TEXT = True           # block-aware extraction, de-hyphenation, drop references/headers
 EMBED_PREFIXES = False      # model-specific query/document task prefixes
 CONTEXTUAL_HEADERS = True   # prepend "Paper: <title> | Section: <heading>" to each chunk
+# SEARCH_TYPE / MMR_LAMBDA only apply on the dense-only path (USE_HYBRID = False and
+# USE_RERANKER = False). With hybrid on, BM25 + dense are fused with RRF and MMR is not
+# used, so these two settings have no effect on the shipped pipeline.
 SEARCH_TYPE = "mmr"         # "similarity" | "mmr"
 MMR_LAMBDA = 0.7
 TOP_K = 8

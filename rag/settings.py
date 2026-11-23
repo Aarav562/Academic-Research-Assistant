@@ -34,7 +34,7 @@ class RAGSettings:
     embed_prefixes: bool = False      # model-specific query/document task prefixes
     contextual_headers: bool = False  # prepend "Paper: <title> | Section: <heading>" to chunks
     # --- retrieval ---
-    search_type: SearchType = "mmr"
+    search_type: SearchType = "mmr"   # only used when hybrid=False and rerank=False
     mmr_lambda: float = 0.5
     top_k: int = 8
     fetch_k: int = 20                 # candidate pool for MMR / hybrid fusion

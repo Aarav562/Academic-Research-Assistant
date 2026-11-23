@@ -342,7 +342,7 @@ ARA's retrieval pipeline was benchmarked and tuned with the `eval/` package. The
 **What changed**
 1. Cleaned PDF text: references, running headers and hyphenation are removed.
 2. Embeddings switched to `bge-m3`.
-3. MMR with λ = 0.7.
+3. MMR with λ = 0.7 (adopted at step E5). Once hybrid retrieval was added in E6, the fused path stopped using MMR, so it has no effect on the shipped pipeline. It only applies if you turn off both hybrid and the reranker.
 4. Hybrid BM25 + dense retrieval with Reciprocal Rank Fusion.
 5. `bge-reranker-base` cross-encoder reranking.
 6. A "Paper: … | Section: …" header on every chunk.

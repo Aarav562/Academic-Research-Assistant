@@ -17,8 +17,24 @@ Available Tools:
 Respond in JSON format:
 {
   "tool": "search_research_papers" | "calculator" | "web_search" | "direct_llm",
-  "reasoning": "Brief 1-sentence explanation of why this tool was chosen."
+  "reasoning": "Brief 1-sentence explanation of why this tool was chosen.",
+  "expression": "Only when tool is calculator: the bare arithmetic expression built from the numbers in the user's question, using + - * / ** ( ). Write \\"p% of n\\" as \\"p / 100 * n\\". Otherwise an empty string."
 }"""
+
+CONDENSE_QUESTION_PROMPT = """Rewrite the user's latest message as a standalone question that can be understood \
+without the conversation, for searching a library of research papers.
+
+- Replace pronouns and vague references ("it", "its", "they", "this method", "the second one") with the \
+specific paper, model or method they refer to in the conversation.
+- Keep the user's intent, wording and level of detail. Do not answer the question or add new topics.
+- If the latest message is already self-contained, return it unchanged.
+
+Conversation:
+{history}
+
+Latest message: {query}
+
+Return ONLY the standalone question, nothing else."""
 
 ARA_CITED_SYSTEM_PROMPT = """You are ARA (Academic Research Assistant), an expert assistant that answers questions about the user's uploaded research papers.
 

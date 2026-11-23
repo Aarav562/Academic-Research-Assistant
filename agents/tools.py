@@ -1,3 +1,6 @@
+import ast
+import operator
+import re
 from typing import Dict, Any
 from utils.config import TAVILY_API_KEY
 from rag.retriever import retrieve_documents
@@ -11,33 +14,78 @@ def search_research_papers_tool(query: str) -> Dict[str, Any]:
         "sources": res["sources"]
     }
 
-def safe_calculator_tool(expression: str) -> Dict[str, Any]:
-    """Safely evaluate mathematical expressions without eval()."""
-    import ast
-    import operator
+_WORD_OPS = [
+    (r"\bto the power of\b", "**"), (r"\braised to\b", "**"), (r"\bsquared\b", "**2"), (r"\bcubed\b", "**3"),
+    (r"\bmultiplied by\b", "*"), (r"\btimes\b", "*"), (r"\bdivided by\b", "/"),
+    (r"\bplus\b", "+"), (r"\bminus\b", "-"),
+]
+_MATH_RUN = re.compile(r"[\d.\s+\-*/()]+")
+_MAX_EXPONENT = 1000
 
+
+def extract_expression(text: str) -> str:
+    """Pull the arithmetic expression out of a natural-language request.
+
+    "What is 25 x 4 plus 3?" -> "25 * 4 + 3". Only digits, + - * / ** and
+    parentheses survive, so words containing an "x" are never mangled.
+    """
+    expr = (text or "").lower()
+    expr = expr.replace("×", "*").replace("÷", "/").replace("−", "-").replace("^", "**")
+    for pattern, op in _WORD_OPS:
+        expr = re.sub(pattern, f" {op} ", expr)
+    expr = re.sub(r"(?<=[\d)])\s*x\s*(?=[\d(])", " * ", expr)  # "25 x 4" / "25x4", not "explain"
+    expr = re.sub(r"(?<=\d),(?=\d{3}\b)", "", expr)              # thousands separators: 1,000 -> 1000
+
+    # Only runs that contain a real operation count: a lone number ("25" from "25% of 80")
+    # would otherwise be reported as the answer.
+    runs = [re.sub(r"\s+", " ", r).strip(" .") for r in _MATH_RUN.findall(expr)]
+    runs = [r for r in runs if re.search(r"[\d)]\s*(\*\*|//|[+\-*/])\s*[-\d(.]", r)]
+    return max(runs, key=len) if runs else ""
+
+
+def _evaluate(expression: str):
     operators = {
         ast.Add: operator.add, ast.Sub: operator.sub,
         ast.Mult: operator.mul, ast.Div: operator.truediv,
-        ast.Pow: operator.pow, ast.USub: operator.neg
+        ast.FloorDiv: operator.floordiv, ast.Mod: operator.mod,
+        ast.Pow: operator.pow, ast.USub: operator.neg, ast.UAdd: operator.pos,
     }
 
-    def eval_expr(node):
-        if isinstance(node, (ast.Num, ast.Constant)):
-            return node.n if hasattr(node, 'n') else node.value
-        elif isinstance(node, ast.BinOp):
-            return operators[type(node.op)](eval_expr(node.left), eval_expr(node.right))
-        elif isinstance(node, ast.UnaryOp):
-            return operators[type(node.op)](eval_expr(node.operand))
-        raise TypeError(f"Unsupported node: {type(node)}")
+    def eval_node(node):
+        if isinstance(node, ast.Constant) and type(node.value) in (int, float):
+            return node.value
+        if isinstance(node, ast.BinOp) and type(node.op) in operators:
+            left, right = eval_node(node.left), eval_node(node.right)
+            if isinstance(node.op, ast.Pow) and abs(right) > _MAX_EXPONENT:
+                raise ValueError("exponent too large")
+            return operators[type(node.op)](left, right)
+        if isinstance(node, ast.UnaryOp) and type(node.op) in operators:
+            return operators[type(node.op)](eval_node(node.operand))
+        raise TypeError(f"Unsupported expression element: {type(node).__name__}")
 
+    return eval_node(ast.parse(expression, mode="eval").body)
+
+
+def _format_number(value) -> str:
+    if isinstance(value, float):
+        if value.is_integer():
+            return str(int(value))
+        if abs(value) >= 1e15 or abs(value) < 1e-6:
+            return f"{value:.6g}"
+        return f"{round(value, 10):,}"
+    return f"{value:,}" if abs(value) < 10 ** 30 else str(value)
+
+
+def safe_calculator_tool(expression: str) -> Dict[str, Any]:
+    """Safely evaluate a math expression (or a question containing one) without eval()."""
+    clean_expr = extract_expression(expression)
     try:
-        clean_expr = expression.replace("=", "").replace("x", "*").replace("÷", "/").strip()
-        parsed = ast.parse(clean_expr, mode='eval')
-        result = eval_expr(parsed.body)
+        if not clean_expr:
+            raise ValueError("no arithmetic expression found")
+        result = _evaluate(clean_expr)
         return {
             "tool_name": "calculator",
-            "result": f"Result of `{clean_expr}` = **{result}**",
+            "result": f"Result of `{clean_expr}` = **{_format_number(result)}**",
             "sources": [],
             "success": True
         }
