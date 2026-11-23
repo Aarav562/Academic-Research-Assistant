@@ -117,7 +117,6 @@ ARA/
 │
 ├── app.py                        # Main Streamlit web UI & event controller
 ├── requirements.txt              # Python dependencies
-├── .env.example                  # Template for environment variables
 ├── .gitignore                    # Git exclusion configuration
 ├── README.md                     # Project documentation
 │
@@ -143,9 +142,7 @@ ARA/
 │   ├── text_to_speech.py         # Edge-TTS synthesizer & text cleaner
 │   └── audio_utils.py            # Temporary audio file pathing & auto-cleanup
 │
-├── data/                         # Local Storage (Excluded from Git)
-│   ├── chroma/                   # ChromaDB persistent store
-│   ├── audio/                    # Temporary generated audio files
+├── data/                         
 │   └── research_ideas.json       # Saved research ideas database
 │
 └── utils/                        # Helper Utilities
