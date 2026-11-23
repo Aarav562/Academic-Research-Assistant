@@ -335,6 +335,10 @@ ARA's retrieval pipeline was benchmarked and tuned with the `eval/` package. The
 | Answer correctness (judge) | 57.2% | 60.6% | +3.4 pts (not significant) |
 | End-to-end latency | 20.2 s | 34.2 s | +14 s (mostly the reranker) |
 
+![Evaluation results: per-metric change with 95% confidence intervals, and cumulative retrieval gain by step](eval/results/improvement.png)
+
+*Top: change in each metric from the original pipeline (E0) to the shipped config (E8). The dot is the mean change and the line is its 95% bootstrap confidence interval. Blue means a statistically significant gain; grey means not significant. Bottom: how much each adopted step added to the primary retrieval score (0.5·Recall@8 + 0.5·MRR@8).*
+
 **What changed**
 1. Cleaned PDF text: references, running headers and hyphenation are removed.
 2. Embeddings switched to `bge-m3`.
