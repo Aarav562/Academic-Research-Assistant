@@ -1,0 +1,6799 @@
+{
+ "name": "E4a",
+ "stage": "retrieval",
+ "settings": {
+  "chunk_size": 1000,
+  "chunk_overlap": 150,
+  "clean_text": true,
+  "embedding_model": "mxbai-embed-large",
+  "embed_prefixes": false,
+  "contextual_headers": false,
+  "search_type": "mmr",
+  "mmr_lambda": 0.5,
+  "top_k": 8,
+  "fetch_k": 20,
+  "hybrid": false,
+  "rerank": false,
+  "rerank_model": "BAAI/bge-reranker-base",
+  "rerank_fetch": 30,
+  "query_transform": "none",
+  "paper_aware": false,
+  "prompt_style": "baseline"
+ },
+ "testset_hash": "b0704dc7f7",
+ "aggregate": {
+  "hit@1": 0.3142857142857143,
+  "recall@1": 0.2642857142857143,
+  "precision@1": 0.42857142857142855,
+  "ndcg@1": 0.3142857142857143,
+  "paper_coverage@1": 0.8571428571428571,
+  "hit@3": 0.44285714285714284,
+  "recall@3": 0.37857142857142856,
+  "precision@3": 0.22857142857142856,
+  "ndcg@3": 0.33899333856160563,
+  "paper_coverage@3": 0.9571428571428572,
+  "hit@5": 0.5428571428571428,
+  "recall@5": 0.45714285714285713,
+  "precision@5": 0.2057142857142857,
+  "ndcg@5": 0.3745352715163828,
+  "paper_coverage@5": 0.9785714285714285,
+  "hit@8": 0.6142857142857143,
+  "recall@8": 0.5214285714285715,
+  "precision@8": 0.175,
+  "ndcg@8": 0.3979809468195944,
+  "paper_coverage@8": 0.9857142857142858,
+  "hit@10": 0.6714285714285714,
+  "recall@10": 0.5642857142857143,
+  "precision@10": 0.15714285714285714,
+  "ndcg@10": 0.4125528211544607,
+  "paper_coverage@10": 0.9857142857142858,
+  "mrr@8": 0.39530612244897956,
+  "retrieval_latency": 0.04811532999987581,
+  "by_type": {
+   "factual": {
+    "hit@1": 0.4,
+    "recall@1": 0.4,
+    "precision@1": 0.45714285714285713,
+    "ndcg@1": 0.4,
+    "paper_coverage@1": 0.9714285714285714,
+    "hit@3": 0.5714285714285714,
+    "recall@3": 0.5714285714285714,
+    "precision@3": 0.2476190476190476,
+    "ndcg@3": 0.4894551358163274,
+    "paper_coverage@3": 0.9714285714285714,
+    "hit@5": 0.6571428571428571,
+    "recall@5": 0.6571428571428571,
+    "precision@5": 0.21714285714285717,
+    "ndcg@5": 0.525118162198651,
+    "paper_coverage@5": 1.0,
+    "hit@8": 0.7428571428571429,
+    "recall@8": 0.7428571428571429,
+    "precision@8": 0.18214285714285713,
+    "ndcg@8": 0.5536895907700796,
+    "paper_coverage@8": 1.0,
+    "hit@10": 0.7714285714285715,
+    "recall@10": 0.7714285714285715,
+    "precision@10": 0.1542857142857143,
+    "ndcg@10": 0.5619485858077334,
+    "paper_coverage@10": 1.0,
+    "mrr@8": 0.49414965986394555,
+    "retrieval_latency": 0.04617192285617681,
+    "n": 35
+   },
+   "conceptual": {
+    "hit@1": 0.3,
+    "recall@1": 0.175,
+    "precision@1": 0.45,
+    "ndcg@1": 0.3,
+    "paper_coverage@1": 1.0,
+    "hit@3": 0.4,
+    "recall@3": 0.25,
+    "precision@3": 0.21666666666666665,
+    "ndcg@3": 0.24927283764877398,
+    "paper_coverage@3": 1.0,
+    "hit@5": 0.5,
+    "recall@5": 0.325,
+    "precision@5": 0.22000000000000003,
+    "ndcg@5": 0.2861960150543331,
+    "paper_coverage@5": 1.0,
+    "hit@8": 0.55,
+    "recall@8": 0.375,
+    "precision@8": 0.2,
+    "ndcg@8": 0.30803675873614955,
+    "paper_coverage@8": 1.0,
+    "hit@10": 0.65,
+    "recall@10": 0.45,
+    "precision@10": 0.19,
+    "ndcg@10": 0.33535629275330875,
+    "paper_coverage@10": 1.0,
+    "mrr@8": 0.36416666666666664,
+    "retrieval_latency": 0.04922667000209913,
+    "n": 20
+   },
+   "comparison": {
+    "hit@1": 0.13333333333333333,
+    "recall@1": 0.06666666666666667,
+    "precision@1": 0.3333333333333333,
+    "ndcg@1": 0.13333333333333333,
+    "paper_coverage@1": 0.4,
+    "hit@3": 0.2,
+    "recall@3": 0.1,
+    "precision@3": 0.2,
+    "ndcg@3": 0.10754314618436389,
+    "paper_coverage@3": 0.8666666666666667,
+    "hit@5": 0.3333333333333333,
+    "recall@5": 0.16666666666666666,
+    "precision@5": 0.16,
+    "ndcg@5": 0.1409608685404897,
+    "paper_coverage@5": 0.9,
+    "hit@8": 0.4,
+    "recall@8": 0.2,
+    "precision@8": 0.125,
+    "ndcg@8": 0.15458636171305545,
+    "paper_coverage@8": 0.9333333333333333,
+    "hit@10": 0.4666666666666667,
+    "recall@10": 0.23333333333333334,
+    "precision@10": 0.12000000000000001,
+    "ndcg@10": 0.16689140816502665,
+    "paper_coverage@10": 0.9333333333333333,
+    "mrr@8": 0.2061904761904762,
+    "retrieval_latency": 0.05116815999887573,
+    "n": 15
+   }
+  },
+  "primary": 0.4583673469387755
+ },
+ "per_question": [
+  {
+   "id": "q001",
+   "type": "factual",
+   "retrieved": [
+    {
+     "source": "BERT_2018.pdf",
+     "page": 6,
+     "chunk_id": "BERT_2018.pdf_p6_c2",
+     "score": 0.8499
+    },
+    {
+     "source": "ColBERT_2020.pdf",
+     "page": 8,
+     "chunk_id": "ColBERT_2020.pdf_p8_c0",
+     "score": 0.7464
+    },
+    {
+     "source": "BERT_2018.pdf",
+     "page": 5,
+     "chunk_id": "BERT_2018.pdf_p5_c4",
+     "score": 0.8384
+    },
+    {
+     "source": "BERT_2018.pdf",
+     "page": 6,
+     "chunk_id": "BERT_2018.pdf_p6_c0",
+     "score": 0.8252
+    },
+    {
+     "source": "BERT_2018.pdf",
+     "page": 6,
+     "chunk_id": "BERT_2018.pdf_p6_c5",
+     "score": 0.7893
+    },
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 7,
+     "chunk_id": "LoRA_2021.pdf_p7_c4",
+     "score": 0.7425
+    },
+    {
+     "source": "ColBERT_2020.pdf",
+     "page": 8,
+     "chunk_id": "ColBERT_2020.pdf_p8_c2",
+     "score": 0.7555
+    },
+    {
+     "source": "BERT_2018.pdf",
+     "page": 6,
+     "chunk_id": "BERT_2018.pdf_p6_c3",
+     "score": 0.763
+    },
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 7,
+     "chunk_id": "LoRA_2021.pdf_p7_c2",
+     "score": 0.753
+    },
+    {
+     "source": "SentenceBERT_2019.pdf",
+     "page": 1,
+     "chunk_id": "SentenceBERT_2019.pdf_p1_c3",
+     "score": 0.7615
+    }
+   ],
+   "metrics": {
+    "hit@1": 0.0,
+    "recall@1": 0.0,
+    "precision@1": 1.0,
+    "ndcg@1": 0.0,
+    "paper_coverage@1": 1.0,
+    "hit@3": 0.0,
+    "recall@3": 0.0,
+    "precision@3": 0.3333333333333333,
+    "ndcg@3": 0.0,
+    "paper_coverage@3": 1.0,
+    "hit@5": 1.0,
+    "recall@5": 1.0,
+    "precision@5": 0.6,
+    "ndcg@5": 0.43067655807339306,
+    "paper_coverage@5": 1.0,
+    "hit@8": 1.0,
+    "recall@8": 1.0,
+    "precision@8": 0.5,
+    "ndcg@8": 0.43067655807339306,
+    "paper_coverage@8": 1.0,
+    "hit@10": 1.0,
+    "recall@10": 1.0,
+    "precision@10": 0.4,
+    "ndcg@10": 0.43067655807339306,
+    "paper_coverage@10": 1.0,
+    "mrr@8": 0.25,
+    "retrieval_latency": 0.07312760001514107
+   }
+  },
+  {
+   "id": "q002",
+   "type": "factual",
+   "retrieved": [
+    {
+     "source": "BERT_2018.pdf",
+     "page": 6,
+     "chunk_id": "BERT_2018.pdf_p6_c3",
+     "score": 0.8045
+    },
+    {
+     "source": "BERT_2018.pdf",
+     "page": 12,
+     "chunk_id": "BERT_2018.pdf_p12_c1",
+     "score": 0.6991
+    },
+    {
+     "source": "DPR_DensePassageRetrieval_2020.pdf",
+     "page": 7,
+     "chunk_id": "DPR_DensePassageRetrieval_2020.pdf_p7_c4",
+     "score": 0.7391
+    },
+    {
+     "source": "BERT_2018.pdf",
+     "page": 4,
+     "chunk_id": "BERT_2018.pdf_p4_c0",
+     "score": 0.7065
+    },
+    {
+     "source": "BERT_2018.pdf",
+     "page": 7,
+     "chunk_id": "BERT_2018.pdf_p7_c1",
+     "score": 0.7665
+    },
+    {
+     "source": "RAG_RetrievalAugmentedGeneration_2020.pdf",
+     "page": 6,
+     "chunk_id": "RAG_RetrievalAugmentedGeneration_2020.pdf_p6_c4",
+     "score": 0.7059
+    },
+    {
+     "source": "BERT_2018.pdf",
+     "page": 15,
+     "chunk_id": "BERT_2018.pdf_p15_c0",
+     "score": 0.7067
+    },
+    {
+     "source": "ColBERT_2020.pdf",
+     "page": 6,
+     "chunk_id": "ColBERT_2020.pdf_p6_c7",
+     "score": 0.6837
+    },
+    {
+     "source": "BERT_2018.pdf",
+     "page": 4,
+     "chunk_id": "BERT_2018.pdf_p4_c1",
+     "score": 0.7204
+    },
+    {
+     "source": "DPR_DensePassageRetrieval_2020.pdf",
+     "page": 7,
+     "chunk_id": "DPR_DensePassageRetrieval_2020.pdf_p7_c3",
+     "score": 0.7027
+    }
+   ],
+   "metrics": {
+    "hit@1": 1.0,
+    "recall@1": 1.0,
+    "precision@1": 1.0,
+    "ndcg@1": 1.0,
+    "paper_coverage@1": 1.0,
+    "hit@3": 1.0,
+    "recall@3": 1.0,
+    "precision@3": 0.3333333333333333,
+    "ndcg@3": 1.0,
+    "paper_coverage@3": 1.0,
+    "hit@5": 1.0,
+    "recall@5": 1.0,
+    "precision@5": 0.2,
+    "ndcg@5": 1.0,
+    "paper_coverage@5": 1.0,
+    "hit@8": 1.0,
+    "recall@8": 1.0,
+    "precision@8": 0.125,
+    "ndcg@8": 1.0,
+    "paper_coverage@8": 1.0,
+    "hit@10": 1.0,
+    "recall@10": 1.0,
+    "precision@10": 0.1,
+    "ndcg@10": 1.0,
+    "paper_coverage@10": 1.0,
+    "mrr@8": 1.0,
+    "retrieval_latency": 0.0492173999955412
+   }
+  },
+  {
+   "id": "q003",
+   "type": "factual",
+   "retrieved": [
+    {
+     "source": "BERT_2018.pdf",
+     "page": 12,
+     "chunk_id": "BERT_2018.pdf_p12_c1",
+     "score": 0.7662
+    },
+    {
+     "source": "BERT_2018.pdf",
+     "page": 13,
+     "chunk_id": "BERT_2018.pdf_p13_c3",
+     "score": 0.7368
+    },
+    {
+     "source": "BERT_2018.pdf",
+     "page": 16,
+     "chunk_id": "BERT_2018.pdf_p16_c3",
+     "score": 0.6994
+    },
+    {
+     "source": "BERT_2018.pdf",
+     "page": 14,
+     "chunk_id": "BERT_2018.pdf_p14_c3",
+     "score": 0.7102
+    },
+    {
+     "source": "BERT_2018.pdf",
+     "page": 12,
+     "chunk_id": "BERT_2018.pdf_p12_c0",
+     "score": 0.7231
+    },
+    {
+     "source": "BERT_2018.pdf",
+     "page": 5,
+     "chunk_id": "BERT_2018.pdf_p5_c1",
+     "score": 0.6964
+    },
+    {
+     "source": "SentenceBERT_2019.pdf",
+     "page": 2,
+     "chunk_id": "SentenceBERT_2019.pdf_p2_c3",
+     "score": 0.6982
+    },
+    {
+     "source": "RAG_RetrievalAugmentedGeneration_2020.pdf",
+     "page": 4,
+     "chunk_id": "RAG_RetrievalAugmentedGeneration_2020.pdf_p4_c0",
+     "score": 0.7091
+    },
+    {
+     "source": "BERT_2018.pdf",
+     "page": 2,
+     "chunk_id": "BERT_2018.pdf_p2_c1",
+     "score": 0.715
+    },
+    {
+     "source": "BERT_2018.pdf",
+     "page": 14,
+     "chunk_id": "BERT_2018.pdf_p14_c2",
+     "score": 0.7377
+    }
+   ],
+   "metrics": {
+    "hit@1": 0.0,
+    "recall@1": 0.0,
+    "precision@1": 0.0,
+    "ndcg@1": 0.0,
+    "paper_coverage@1": 1.0,
+    "hit@3": 0.0,
+    "recall@3": 0.0,
+    "precision@3": 0.0,
+    "ndcg@3": 0.0,
+    "paper_coverage@3": 1.0,
+    "hit@5": 0.0,
+    "recall@5": 0.0,
+    "precision@5": 0.0,
+    "ndcg@5": 0.0,
+    "paper_coverage@5": 1.0,
+    "hit@8": 0.0,
+    "recall@8": 0.0,
+    "precision@8": 0.0,
+    "ndcg@8": 0.0,
+    "paper_coverage@8": 1.0,
+    "hit@10": 0.0,
+    "recall@10": 0.0,
+    "precision@10": 0.0,
+    "ndcg@10": 0.0,
+    "paper_coverage@10": 1.0,
+    "mrr@8": 0.0,
+    "retrieval_latency": 0.04680209999787621
+   }
+  },
+  {
+   "id": "q004",
+   "type": "factual",
+   "retrieved": [
+    {
+     "source": "BERT_2018.pdf",
+     "page": 13,
+     "chunk_id": "BERT_2018.pdf_p13_c3",
+     "score": 0.7397
+    },
+    {
+     "source": "ColBERT_2020.pdf",
+     "page": 9,
+     "chunk_id": "ColBERT_2020.pdf_p9_c4",
+     "score": 0.6711
+    },
+    {
+     "source": "BERT_2018.pdf",
+     "page": 6,
+     "chunk_id": "BERT_2018.pdf_p6_c0",
+     "score": 0.6735
+    },
+    {
+     "source": "SentenceBERT_2019.pdf",
+     "page": 2,
+     "chunk_id": "SentenceBERT_2019.pdf_p2_c6",
+     "score": 0.6733
+    },
+    {
+     "source": "ColBERT_2020.pdf",
+     "page": 1,
+     "chunk_id": "ColBERT_2020.pdf_p1_c4",
+     "score": 0.6729
+    },
+    {
+     "source": "SentenceBERT_2019.pdf",
+     "page": 8,
+     "chunk_id": "SentenceBERT_2019.pdf_p8_c5",
+     "score": 0.6815
+    },
+    {
+     "source": "BERT_2018.pdf",
+     "page": 5,
+     "chunk_id": "BERT_2018.pdf_p5_c4",
+     "score": 0.6907
+    },
+    {
+     "source": "RAG_RetrievalAugmentedGeneration_2020.pdf",
+     "page": 17,
+     "chunk_id": "RAG_RetrievalAugmentedGeneration_2020.pdf_p17_c2",
+     "score": 0.6456
+    },
+    {
+     "source": "SentenceBERT_2019.pdf",
+     "page": 1,
+     "chunk_id": "SentenceBERT_2019.pdf_p1_c3",
+     "score": 0.6831
+    },
+    {
+     "source": "BERT_2018.pdf",
+     "page": 13,
+     "chunk_id": "BERT_2018.pdf_p13_c4",
+     "score": 0.6557
+    }
+   ],
+   "metrics": {
+    "hit@1": 0.0,
+    "recall@1": 0.0,
+    "precision@1": 0.0,
+    "ndcg@1": 0.0,
+    "paper_coverage@1": 1.0,
+    "hit@3": 0.0,
+    "recall@3": 0.0,
+    "precision@3": 0.0,
+    "ndcg@3": 0.0,
+    "paper_coverage@3": 1.0,
+    "hit@5": 0.0,
+    "recall@5": 0.0,
+    "precision@5": 0.0,
+    "ndcg@5": 0.0,
+    "paper_coverage@5": 1.0,
+    "hit@8": 0.0,
+    "recall@8": 0.0,
+    "precision@8": 0.125,
+    "ndcg@8": 0.0,
+    "paper_coverage@8": 1.0,
+    "hit@10": 0.0,
+    "recall@10": 0.0,
+    "precision@10": 0.1,
+    "ndcg@10": 0.0,
+    "paper_coverage@10": 1.0,
+    "mrr@8": 0.0,
+    "retrieval_latency": 0.04059029999189079
+   }
+  },
+  {
+   "id": "q005",
+   "type": "factual",
+   "retrieved": [
+    {
+     "source": "BERT_2018.pdf",
+     "page": 3,
+     "chunk_id": "BERT_2018.pdf_p3_c3",
+     "score": 0.7322
+    },
+    {
+     "source": "SentenceBERT_2019.pdf",
+     "page": 5,
+     "chunk_id": "SentenceBERT_2019.pdf_p5_c4",
+     "score": 0.6887
+    },
+    {
+     "source": "BERT_2018.pdf",
+     "page": 14,
+     "chunk_id": "BERT_2018.pdf_p14_c0",
+     "score": 0.7165
+    },
+    {
+     "source": "BERT_2018.pdf",
+     "page": 9,
+     "chunk_id": "BERT_2018.pdf_p9_c1",
+     "score": 0.6967
+    },
+    {
+     "source": "BERT_2018.pdf",
+     "page": 14,
+     "chunk_id": "BERT_2018.pdf_p14_c3",
+     "score": 0.7004
+    },
+    {
+     "source": "SentenceBERT_2019.pdf",
+     "page": 2,
+     "chunk_id": "SentenceBERT_2019.pdf_p2_c6",
+     "score": 0.6859
+    },
+    {
+     "source": "BERT_2018.pdf",
+     "page": 4,
+     "chunk_id": "BERT_2018.pdf_p4_c2",
+     "score": 0.6847
+    },
+    {
+     "source": "BERT_2018.pdf",
+     "page": 8,
+     "chunk_id": "BERT_2018.pdf_p8_c3",
+     "score": 0.6953
+    },
+    {
+     "source": "BERT_2018.pdf",
+     "page": 9,
+     "chunk_id": "BERT_2018.pdf_p9_c2",
+     "score": 0.6833
+    },
+    {
+     "source": "BERT_2018.pdf",
+     "page": 1,
+     "chunk_id": "BERT_2018.pdf_p1_c0",
+     "score": 0.7136
+    }
+   ],
+   "metrics": {
+    "hit@1": 0.0,
+    "recall@1": 0.0,
+    "precision@1": 0.0,
+    "ndcg@1": 0.0,
+    "paper_coverage@1": 1.0,
+    "hit@3": 0.0,
+    "recall@3": 0.0,
+    "precision@3": 0.0,
+    "ndcg@3": 0.0,
+    "paper_coverage@3": 1.0,
+    "hit@5": 0.0,
+    "recall@5": 0.0,
+    "precision@5": 0.0,
+    "ndcg@5": 0.0,
+    "paper_coverage@5": 1.0,
+    "hit@8": 1.0,
+    "recall@8": 1.0,
+    "precision@8": 0.125,
+    "ndcg@8": 0.3333333333333333,
+    "paper_coverage@8": 1.0,
+    "hit@10": 1.0,
+    "recall@10": 1.0,
+    "precision@10": 0.1,
+    "ndcg@10": 0.3333333333333333,
+    "paper_coverage@10": 1.0,
+    "mrr@8": 0.14285714285714285,
+    "retrieval_latency": 0.04904139999416657
+   }
+  },
+  {
+   "id": "q006",
+   "type": "factual",
+   "retrieved": [
+    {
+     "source": "BERT_2018.pdf",
+     "page": 14,
+     "chunk_id": "BERT_2018.pdf_p14_c4",
+     "score": 0.7733
+    },
+    {
+     "source": "BERT_2018.pdf",
+     "page": 12,
+     "chunk_id": "BERT_2018.pdf_p12_c0",
+     "score": 0.725
+    },
+    {
+     "source": "BERT_2018.pdf",
+     "page": 6,
+     "chunk_id": "BERT_2018.pdf_p6_c0",
+     "score": 0.7249
+    },
+    {
+     "source": "ColBERT_2020.pdf",
+     "page": 4,
+     "chunk_id": "ColBERT_2020.pdf_p4_c3",
+     "score": 0.7387
+    },
+    {
+     "source": "ColBERT_2020.pdf",
+     "page": 3,
+     "chunk_id": "ColBERT_2020.pdf_p3_c2",
+     "score": 0.741
+    },
+    {
+     "source": "BERT_2018.pdf",
+     "page": 1,
+     "chunk_id": "BERT_2018.pdf_p1_c1",
+     "score": 0.7486
+    },
+    {
+     "source": "BERT_2018.pdf",
+     "page": 5,
+     "chunk_id": "BERT_2018.pdf_p5_c0",
+     "score": 0.7521
+    },
+    {
+     "source": "BERT_2018.pdf",
+     "page": 9,
+     "chunk_id": "BERT_2018.pdf_p9_c2",
+     "score": 0.7247
+    },
+    {
+     "source": "BERT_2018.pdf",
+     "page": 14,
+     "chunk_id": "BERT_2018.pdf_p14_c3",
+     "score": 0.741
+    },
+    {
+     "source": "BERT_2018.pdf",
+     "page": 1,
+     "chunk_id": "BERT_2018.pdf_p1_c0",
+     "score": 0.7329
+    }
+   ],
+   "metrics": {
+    "hit@1": 1.0,
+    "recall@1": 1.0,
+    "precision@1": 1.0,
+    "ndcg@1": 1.0,
+    "paper_coverage@1": 1.0,
+    "hit@3": 1.0,
+    "recall@3": 1.0,
+    "precision@3": 0.3333333333333333,
+    "ndcg@3": 1.0,
+    "paper_coverage@3": 1.0,
+    "hit@5": 1.0,
+    "recall@5": 1.0,
+    "precision@5": 0.2,
+    "ndcg@5": 1.0,
+    "paper_coverage@5": 1.0,
+    "hit@8": 1.0,
+    "recall@8": 1.0,
+    "precision@8": 0.125,
+    "ndcg@8": 1.0,
+    "paper_coverage@8": 1.0,
+    "hit@10": 1.0,
+    "recall@10": 1.0,
+    "precision@10": 0.2,
+    "ndcg@10": 1.0,
+    "paper_coverage@10": 1.0,
+    "mrr@8": 1.0,
+    "retrieval_latency": 0.04570909999893047
+   }
+  },
+  {
+   "id": "q007",
+   "type": "factual",
+   "retrieved": [
+    {
+     "source": "ColBERT_2020.pdf",
+     "page": 1,
+     "chunk_id": "ColBERT_2020.pdf_p1_c2",
+     "score": 0.7923
+    },
+    {
+     "source": "ColBERT_2020.pdf",
+     "page": 6,
+     "chunk_id": "ColBERT_2020.pdf_p6_c5",
+     "score": 0.7433
+    },
+    {
+     "source": "ColBERT_2020.pdf",
+     "page": 3,
+     "chunk_id": "ColBERT_2020.pdf_p3_c5",
+     "score": 0.7524
+    },
+    {
+     "source": "RAG_RetrievalAugmentedGeneration_2020.pdf",
+     "page": 2,
+     "chunk_id": "RAG_RetrievalAugmentedGeneration_2020.pdf_p2_c2",
+     "score": 0.7261
+    },
+    {
+     "source": "ColBERT_2020.pdf",
+     "page": 1,
+     "chunk_id": "ColBERT_2020.pdf_p1_c5",
+     "score": 0.7417
+    },
+    {
+     "source": "ColBERT_2020.pdf",
+     "page": 6,
+     "chunk_id": "ColBERT_2020.pdf_p6_c6",
+     "score": 0.7262
+    },
+    {
+     "source": "ColBERT_2020.pdf",
+     "page": 4,
+     "chunk_id": "ColBERT_2020.pdf_p4_c3",
+     "score": 0.7385
+    },
+    {
+     "source": "ColBERT_2020.pdf",
+     "page": 9,
+     "chunk_id": "ColBERT_2020.pdf_p9_c4",
+     "score": 0.7371
+    },
+    {
+     "source": "ColBERT_2020.pdf",
+     "page": 6,
+     "chunk_id": "ColBERT_2020.pdf_p6_c2",
+     "score": 0.7482
+    },
+    {
+     "source": "ColBERT_2020.pdf",
+     "page": 3,
+     "chunk_id": "ColBERT_2020.pdf_p3_c6",
+     "score": 0.7285
+    }
+   ],
+   "metrics": {
+    "hit@1": 0.0,
+    "recall@1": 0.0,
+    "precision@1": 0.0,
+    "ndcg@1": 0.0,
+    "paper_coverage@1": 1.0,
+    "hit@3": 1.0,
+    "recall@3": 1.0,
+    "precision@3": 0.3333333333333333,
+    "ndcg@3": 0.5,
+    "paper_coverage@3": 1.0,
+    "hit@5": 1.0,
+    "recall@5": 1.0,
+    "precision@5": 0.2,
+    "ndcg@5": 0.5,
+    "paper_coverage@5": 1.0,
+    "hit@8": 1.0,
+    "recall@8": 1.0,
+    "precision@8": 0.125,
+    "ndcg@8": 0.5,
+    "paper_coverage@8": 1.0,
+    "hit@10": 1.0,
+    "recall@10": 1.0,
+    "precision@10": 0.2,
+    "ndcg@10": 0.5,
+    "paper_coverage@10": 1.0,
+    "mrr@8": 0.3333333333333333,
+    "retrieval_latency": 0.0475449999794364
+   }
+  },
+  {
+   "id": "q008",
+   "type": "factual",
+   "retrieved": [
+    {
+     "source": "ColBERT_2020.pdf",
+     "page": 1,
+     "chunk_id": "ColBERT_2020.pdf_p1_c2",
+     "score": 0.7192
+    },
+    {
+     "source": "DPR_DensePassageRetrieval_2020.pdf",
+     "page": 4,
+     "chunk_id": "DPR_DensePassageRetrieval_2020.pdf_p4_c5",
+     "score": 0.6523
+    },
+    {
+     "source": "RAG_RetrievalAugmentedGeneration_2020.pdf",
+     "page": 5,
+     "chunk_id": "RAG_RetrievalAugmentedGeneration_2020.pdf_p5_c2",
+     "score": 0.6437
+    },
+    {
+     "source": "ColBERT_2020.pdf",
+     "page": 1,
+     "chunk_id": "ColBERT_2020.pdf_p1_c0",
+     "score": 0.7149
+    },
+    {
+     "source": "ColBERT_2020.pdf",
+     "page": 5,
+     "chunk_id": "ColBERT_2020.pdf_p5_c8",
+     "score": 0.6593
+    },
+    {
+     "source": "ColBERT_2020.pdf",
+     "page": 6,
+     "chunk_id": "ColBERT_2020.pdf_p6_c2",
+     "score": 0.7033
+    },
+    {
+     "source": "ColBERT_2020.pdf",
+     "page": 1,
+     "chunk_id": "ColBERT_2020.pdf_p1_c3",
+     "score": 0.684
+    },
+    {
+     "source": "ColBERT_2020.pdf",
+     "page": 5,
+     "chunk_id": "ColBERT_2020.pdf_p5_c6",
+     "score": 0.6935
+    },
+    {
+     "source": "ColBERT_2020.pdf",
+     "page": 8,
+     "chunk_id": "ColBERT_2020.pdf_p8_c3",
+     "score": 0.6408
+    },
+    {
+     "source": "ColBERT_2020.pdf",
+     "page": 9,
+     "chunk_id": "ColBERT_2020.pdf_p9_c4",
+     "score": 0.6538
+    }
+   ],
+   "metrics": {
+    "hit@1": 0.0,
+    "recall@1": 0.0,
+    "precision@1": 0.0,
+    "ndcg@1": 0.0,
+    "paper_coverage@1": 1.0,
+    "hit@3": 0.0,
+    "recall@3": 0.0,
+    "precision@3": 0.0,
+    "ndcg@3": 0.0,
+    "paper_coverage@3": 1.0,
+    "hit@5": 0.0,
+    "recall@5": 0.0,
+    "precision@5": 0.0,
+    "ndcg@5": 0.0,
+    "paper_coverage@5": 1.0,
+    "hit@8": 0.0,
+    "recall@8": 0.0,
+    "precision@8": 0.0,
+    "ndcg@8": 0.0,
+    "paper_coverage@8": 1.0,
+    "hit@10": 0.0,
+    "recall@10": 0.0,
+    "precision@10": 0.0,
+    "ndcg@10": 0.0,
+    "paper_coverage@10": 1.0,
+    "mrr@8": 0.0,
+    "retrieval_latency": 0.03925850000814535
+   }
+  },
+  {
+   "id": "q009",
+   "type": "factual",
+   "retrieved": [
+    {
+     "source": "ColBERT_2020.pdf",
+     "page": 7,
+     "chunk_id": "ColBERT_2020.pdf_p7_c6",
+     "score": 0.7226
+    },
+    {
+     "source": "ColBERT_2020.pdf",
+     "page": 6,
+     "chunk_id": "ColBERT_2020.pdf_p6_c4",
+     "score": 0.6343
+    },
+    {
+     "source": "ColBERT_2020.pdf",
+     "page": 2,
+     "chunk_id": "ColBERT_2020.pdf_p2_c1",
+     "score": 0.6122
+    },
+    {
+     "source": "ColBERT_2020.pdf",
+     "page": 5,
+     "chunk_id": "ColBERT_2020.pdf_p5_c8",
+     "score": 0.6239
+    },
+    {
+     "source": "ColBERT_2020.pdf",
+     "page": 6,
+     "chunk_id": "ColBERT_2020.pdf_p6_c3",
+     "score": 0.6287
+    },
+    {
+     "source": "ColBERT_2020.pdf",
+     "page": 1,
+     "chunk_id": "ColBERT_2020.pdf_p1_c5",
+     "score": 0.6225
+    },
+    {
+     "source": "ColBERT_2020.pdf",
+     "page": 5,
+     "chunk_id": "ColBERT_2020.pdf_p5_c6",
+     "score": 0.6427
+    },
+    {
+     "source": "ColBERT_2020.pdf",
+     "page": 6,
+     "chunk_id": "ColBERT_2020.pdf_p6_c2",
+     "score": 0.6651
+    },
+    {
+     "source": "ColBERT_2020.pdf",
+     "page": 9,
+     "chunk_id": "ColBERT_2020.pdf_p9_c4",
+     "score": 0.6722
+    },
+    {
+     "source": "ColBERT_2020.pdf",
+     "page": 9,
+     "chunk_id": "ColBERT_2020.pdf_p9_c3",
+     "score": 0.673
+    }
+   ],
+   "metrics": {
+    "hit@1": 0.0,
+    "recall@1": 0.0,
+    "precision@1": 0.0,
+    "ndcg@1": 0.0,
+    "paper_coverage@1": 1.0,
+    "hit@3": 1.0,
+    "recall@3": 1.0,
+    "precision@3": 0.3333333333333333,
+    "ndcg@3": 0.5,
+    "paper_coverage@3": 1.0,
+    "hit@5": 1.0,
+    "recall@5": 1.0,
+    "precision@5": 0.2,
+    "ndcg@5": 0.5,
+    "paper_coverage@5": 1.0,
+    "hit@8": 1.0,
+    "recall@8": 1.0,
+    "precision@8": 0.125,
+    "ndcg@8": 0.5,
+    "paper_coverage@8": 1.0,
+    "hit@10": 1.0,
+    "recall@10": 1.0,
+    "precision@10": 0.1,
+    "ndcg@10": 0.5,
+    "paper_coverage@10": 1.0,
+    "mrr@8": 0.3333333333333333,
+    "retrieval_latency": 0.038949400011915714
+   }
+  },
+  {
+   "id": "q010",
+   "type": "factual",
+   "retrieved": [
+    {
+     "source": "ColBERT_2020.pdf",
+     "page": 4,
+     "chunk_id": "ColBERT_2020.pdf_p4_c1",
+     "score": 0.836
+    },
+    {
+     "source": "ColBERT_2020.pdf",
+     "page": 9,
+     "chunk_id": "ColBERT_2020.pdf_p9_c4",
+     "score": 0.7675
+    },
+    {
+     "source": "ColBERT_2020.pdf",
+     "page": 5,
+     "chunk_id": "ColBERT_2020.pdf_p5_c6",
+     "score": 0.7913
+    },
+    {
+     "source": "ColBERT_2020.pdf",
+     "page": 3,
+     "chunk_id": "ColBERT_2020.pdf_p3_c0",
+     "score": 0.781
+    },
+    {
+     "source": "ColBERT_2020.pdf",
+     "page": 5,
+     "chunk_id": "ColBERT_2020.pdf_p5_c8",
+     "score": 0.7994
+    },
+    {
+     "source": "ColBERT_2020.pdf",
+     "page": 6,
+     "chunk_id": "ColBERT_2020.pdf_p6_c2",
+     "score": 0.7928
+    },
+    {
+     "source": "ColBERT_2020.pdf",
+     "page": 5,
+     "chunk_id": "ColBERT_2020.pdf_p5_c0",
+     "score": 0.7841
+    },
+    {
+     "source": "ColBERT_2020.pdf",
+     "page": 5,
+     "chunk_id": "ColBERT_2020.pdf_p5_c3",
+     "score": 0.825
+    },
+    {
+     "source": "ColBERT_2020.pdf",
+     "page": 2,
+     "chunk_id": "ColBERT_2020.pdf_p2_c2",
+     "score": 0.7863
+    },
+    {
+     "source": "ColBERT_2020.pdf",
+     "page": 9,
+     "chunk_id": "ColBERT_2020.pdf_p9_c3",
+     "score": 0.7853
+    }
+   ],
+   "metrics": {
+    "hit@1": 1.0,
+    "recall@1": 1.0,
+    "precision@1": 1.0,
+    "ndcg@1": 1.0,
+    "paper_coverage@1": 1.0,
+    "hit@3": 1.0,
+    "recall@3": 1.0,
+    "precision@3": 0.3333333333333333,
+    "ndcg@3": 1.0,
+    "paper_coverage@3": 1.0,
+    "hit@5": 1.0,
+    "recall@5": 1.0,
+    "precision@5": 0.2,
+    "ndcg@5": 1.0,
+    "paper_coverage@5": 1.0,
+    "hit@8": 1.0,
+    "recall@8": 1.0,
+    "precision@8": 0.125,
+    "ndcg@8": 1.0,
+    "paper_coverage@8": 1.0,
+    "hit@10": 1.0,
+    "recall@10": 1.0,
+    "precision@10": 0.1,
+    "ndcg@10": 1.0,
+    "paper_coverage@10": 1.0,
+    "mrr@8": 1.0,
+    "retrieval_latency": 0.06465040001785383
+   }
+  },
+  {
+   "id": "q011",
+   "type": "factual",
+   "retrieved": [
+    {
+     "source": "ColBERT_2020.pdf",
+     "page": 9,
+     "chunk_id": "ColBERT_2020.pdf_p9_c4",
+     "score": 0.7905
+    },
+    {
+     "source": "ColBERT_2020.pdf",
+     "page": 7,
+     "chunk_id": "ColBERT_2020.pdf_p7_c6",
+     "score": 0.7717
+    },
+    {
+     "source": "ColBERT_2020.pdf",
+     "page": 5,
+     "chunk_id": "ColBERT_2020.pdf_p5_c2",
+     "score": 0.7415
+    },
+    {
+     "source": "DPR_DensePassageRetrieval_2020.pdf",
+     "page": 7,
+     "chunk_id": "DPR_DensePassageRetrieval_2020.pdf_p7_c1",
+     "score": 0.6787
+    },
+    {
+     "source": "ColBERT_2020.pdf",
+     "page": 5,
+     "chunk_id": "ColBERT_2020.pdf_p5_c6",
+     "score": 0.6795
+    },
+    {
+     "source": "ColBERT_2020.pdf",
+     "page": 5,
+     "chunk_id": "ColBERT_2020.pdf_p5_c1",
+     "score": 0.7419
+    },
+    {
+     "source": "ColBERT_2020.pdf",
+     "page": 8,
+     "chunk_id": "ColBERT_2020.pdf_p8_c5",
+     "score": 0.6912
+    },
+    {
+     "source": "ColBERT_2020.pdf",
+     "page": 9,
+     "chunk_id": "ColBERT_2020.pdf_p9_c3",
+     "score": 0.755
+    },
+    {
+     "source": "ColBERT_2020.pdf",
+     "page": 7,
+     "chunk_id": "ColBERT_2020.pdf_p7_c1",
+     "score": 0.6666
+    },
+    {
+     "source": "ColBERT_2020.pdf",
+     "page": 8,
+     "chunk_id": "ColBERT_2020.pdf_p8_c2",
+     "score": 0.7097
+    }
+   ],
+   "metrics": {
+    "hit@1": 0.0,
+    "recall@1": 0.0,
+    "precision@1": 0.0,
+    "ndcg@1": 0.0,
+    "paper_coverage@1": 1.0,
+    "hit@3": 1.0,
+    "recall@3": 1.0,
+    "precision@3": 0.3333333333333333,
+    "ndcg@3": 0.5,
+    "paper_coverage@3": 1.0,
+    "hit@5": 1.0,
+    "recall@5": 1.0,
+    "precision@5": 0.4,
+    "ndcg@5": 0.5,
+    "paper_coverage@5": 1.0,
+    "hit@8": 1.0,
+    "recall@8": 1.0,
+    "precision@8": 0.375,
+    "ndcg@8": 0.5,
+    "paper_coverage@8": 1.0,
+    "hit@10": 1.0,
+    "recall@10": 1.0,
+    "precision@10": 0.3,
+    "ndcg@10": 0.5,
+    "paper_coverage@10": 1.0,
+    "mrr@8": 0.3333333333333333,
+    "retrieval_latency": 0.04392809999990277
+   }
+  },
+  {
+   "id": "q012",
+   "type": "factual",
+   "retrieved": [
+    {
+     "source": "ColBERT_2020.pdf",
+     "page": 9,
+     "chunk_id": "ColBERT_2020.pdf_p9_c6",
+     "score": 0.8253
+    },
+    {
+     "source": "ColBERT_2020.pdf",
+     "page": 1,
+     "chunk_id": "ColBERT_2020.pdf_p1_c5",
+     "score": 0.8199
+    },
+    {
+     "source": "ColBERT_2020.pdf",
+     "page": 3,
+     "chunk_id": "ColBERT_2020.pdf_p3_c0",
+     "score": 0.815
+    },
+    {
+     "source": "ColBERT_2020.pdf",
+     "page": 6,
+     "chunk_id": "ColBERT_2020.pdf_p6_c6",
+     "score": 0.7567
+    },
+    {
+     "source": "ColBERT_2020.pdf",
+     "page": 6,
+     "chunk_id": "ColBERT_2020.pdf_p6_c2",
+     "score": 0.7944
+    },
+    {
+     "source": "ColBERT_2020.pdf",
+     "page": 1,
+     "chunk_id": "ColBERT_2020.pdf_p1_c3",
+     "score": 0.7732
+    },
+    {
+     "source": "ColBERT_2020.pdf",
+     "page": 9,
+     "chunk_id": "ColBERT_2020.pdf_p9_c0",
+     "score": 0.7535
+    },
+    {
+     "source": "ColBERT_2020.pdf",
+     "page": 3,
+     "chunk_id": "ColBERT_2020.pdf_p3_c4",
+     "score": 0.7474
+    },
+    {
+     "source": "ColBERT_2020.pdf",
+     "page": 9,
+     "chunk_id": "ColBERT_2020.pdf_p9_c1",
+     "score": 0.7594
+    },
+    {
+     "source": "ColBERT_2020.pdf",
+     "page": 5,
+     "chunk_id": "ColBERT_2020.pdf_p5_c0",
+     "score": 0.7613
+    }
+   ],
+   "metrics": {
+    "hit@1": 0.0,
+    "recall@1": 0.0,
+    "precision@1": 0.0,
+    "ndcg@1": 0.0,
+    "paper_coverage@1": 1.0,
+    "hit@3": 0.0,
+    "recall@3": 0.0,
+    "precision@3": 0.3333333333333333,
+    "ndcg@3": 0.0,
+    "paper_coverage@3": 1.0,
+    "hit@5": 0.0,
+    "recall@5": 0.0,
+    "precision@5": 0.2,
+    "ndcg@5": 0.0,
+    "paper_coverage@5": 1.0,
+    "hit@8": 0.0,
+    "recall@8": 0.0,
+    "precision@8": 0.25,
+    "ndcg@8": 0.0,
+    "paper_coverage@8": 1.0,
+    "hit@10": 0.0,
+    "recall@10": 0.0,
+    "precision@10": 0.2,
+    "ndcg@10": 0.0,
+    "paper_coverage@10": 1.0,
+    "mrr@8": 0.0,
+    "retrieval_latency": 0.059078200021758676
+   }
+  },
+  {
+   "id": "q013",
+   "type": "factual",
+   "retrieved": [
+    {
+     "source": "DPR_DensePassageRetrieval_2020.pdf",
+     "page": 12,
+     "chunk_id": "DPR_DensePassageRetrieval_2020.pdf_p12_c2",
+     "score": 0.8187
+    },
+    {
+     "source": "DPR_DensePassageRetrieval_2020.pdf",
+     "page": 6,
+     "chunk_id": "DPR_DensePassageRetrieval_2020.pdf_p6_c6",
+     "score": 0.7142
+    },
+    {
+     "source": "DPR_DensePassageRetrieval_2020.pdf",
+     "page": 2,
+     "chunk_id": "DPR_DensePassageRetrieval_2020.pdf_p2_c3",
+     "score": 0.6822
+    },
+    {
+     "source": "DPR_DensePassageRetrieval_2020.pdf",
+     "page": 5,
+     "chunk_id": "DPR_DensePassageRetrieval_2020.pdf_p5_c4",
+     "score": 0.8123
+    },
+    {
+     "source": "DPR_DensePassageRetrieval_2020.pdf",
+     "page": 5,
+     "chunk_id": "DPR_DensePassageRetrieval_2020.pdf_p5_c5",
+     "score": 0.6804
+    },
+    {
+     "source": "RAG_RetrievalAugmentedGeneration_2020.pdf",
+     "page": 7,
+     "chunk_id": "RAG_RetrievalAugmentedGeneration_2020.pdf_p7_c4",
+     "score": 0.6784
+    },
+    {
+     "source": "DPR_DensePassageRetrieval_2020.pdf",
+     "page": 12,
+     "chunk_id": "DPR_DensePassageRetrieval_2020.pdf_p12_c0",
+     "score": 0.7075
+    },
+    {
+     "source": "DPR_DensePassageRetrieval_2020.pdf",
+     "page": 3,
+     "chunk_id": "DPR_DensePassageRetrieval_2020.pdf_p3_c0",
+     "score": 0.6731
+    },
+    {
+     "source": "DPR_DensePassageRetrieval_2020.pdf",
+     "page": 8,
+     "chunk_id": "DPR_DensePassageRetrieval_2020.pdf_p8_c2",
+     "score": 0.7348
+    },
+    {
+     "source": "DPR_DensePassageRetrieval_2020.pdf",
+     "page": 5,
+     "chunk_id": "DPR_DensePassageRetrieval_2020.pdf_p5_c3",
+     "score": 0.7679
+    }
+   ],
+   "metrics": {
+    "hit@1": 0.0,
+    "recall@1": 0.0,
+    "precision@1": 0.0,
+    "ndcg@1": 0.0,
+    "paper_coverage@1": 1.0,
+    "hit@3": 0.0,
+    "recall@3": 0.0,
+    "precision@3": 0.0,
+    "ndcg@3": 0.0,
+    "paper_coverage@3": 1.0,
+    "hit@5": 0.0,
+    "recall@5": 0.0,
+    "precision@5": 0.4,
+    "ndcg@5": 0.0,
+    "paper_coverage@5": 1.0,
+    "hit@8": 0.0,
+    "recall@8": 0.0,
+    "precision@8": 0.25,
+    "ndcg@8": 0.0,
+    "paper_coverage@8": 1.0,
+    "hit@10": 1.0,
+    "recall@10": 1.0,
+    "precision@10": 0.3,
+    "ndcg@10": 0.2890648263178879,
+    "paper_coverage@10": 1.0,
+    "mrr@8": 0.0,
+    "retrieval_latency": 0.041376199980732054
+   }
+  },
+  {
+   "id": "q014",
+   "type": "factual",
+   "retrieved": [
+    {
+     "source": "DPR_DensePassageRetrieval_2020.pdf",
+     "page": 5,
+     "chunk_id": "DPR_DensePassageRetrieval_2020.pdf_p5_c4",
+     "score": 0.846
+    },
+    {
+     "source": "ColBERT_2020.pdf",
+     "page": 8,
+     "chunk_id": "ColBERT_2020.pdf_p8_c6",
+     "score": 0.7123
+    },
+    {
+     "source": "DPR_DensePassageRetrieval_2020.pdf",
+     "page": 8,
+     "chunk_id": "DPR_DensePassageRetrieval_2020.pdf_p8_c5",
+     "score": 0.7216
+    },
+    {
+     "source": "DPR_DensePassageRetrieval_2020.pdf",
+     "page": 7,
+     "chunk_id": "DPR_DensePassageRetrieval_2020.pdf_p7_c0",
+     "score": 0.8037
+    },
+    {
+     "source": "DPR_DensePassageRetrieval_2020.pdf",
+     "page": 2,
+     "chunk_id": "DPR_DensePassageRetrieval_2020.pdf_p2_c6",
+     "score": 0.7798
+    },
+    {
+     "source": "RAG_RetrievalAugmentedGeneration_2020.pdf",
+     "page": 7,
+     "chunk_id": "RAG_RetrievalAugmentedGeneration_2020.pdf_p7_c4",
+     "score": 0.7047
+    },
+    {
+     "source": "DPR_DensePassageRetrieval_2020.pdf",
+     "page": 5,
+     "chunk_id": "DPR_DensePassageRetrieval_2020.pdf_p5_c2",
+     "score": 0.7689
+    },
+    {
+     "source": "DPR_DensePassageRetrieval_2020.pdf",
+     "page": 12,
+     "chunk_id": "DPR_DensePassageRetrieval_2020.pdf_p12_c2",
+     "score": 0.8049
+    },
+    {
+     "source": "DPR_DensePassageRetrieval_2020.pdf",
+     "page": 8,
+     "chunk_id": "DPR_DensePassageRetrieval_2020.pdf_p8_c1",
+     "score": 0.7399
+    },
+    {
+     "source": "DPR_DensePassageRetrieval_2020.pdf",
+     "page": 5,
+     "chunk_id": "DPR_DensePassageRetrieval_2020.pdf_p5_c3",
+     "score": 0.7786
+    }
+   ],
+   "metrics": {
+    "hit@1": 0.0,
+    "recall@1": 0.0,
+    "precision@1": 0.0,
+    "ndcg@1": 0.0,
+    "paper_coverage@1": 1.0,
+    "hit@3": 0.0,
+    "recall@3": 0.0,
+    "precision@3": 0.0,
+    "ndcg@3": 0.0,
+    "paper_coverage@3": 1.0,
+    "hit@5": 0.0,
+    "recall@5": 0.0,
+    "precision@5": 0.2,
+    "ndcg@5": 0.0,
+    "paper_coverage@5": 1.0,
+    "hit@8": 0.0,
+    "recall@8": 0.0,
+    "precision@8": 0.125,
+    "ndcg@8": 0.0,
+    "paper_coverage@8": 1.0,
+    "hit@10": 0.0,
+    "recall@10": 0.0,
+    "precision@10": 0.1,
+    "ndcg@10": 0.0,
+    "paper_coverage@10": 1.0,
+    "mrr@8": 0.0,
+    "retrieval_latency": 0.0493793000059668
+   }
+  },
+  {
+   "id": "q015",
+   "type": "factual",
+   "retrieved": [
+    {
+     "source": "DPR_DensePassageRetrieval_2020.pdf",
+     "page": 8,
+     "chunk_id": "DPR_DensePassageRetrieval_2020.pdf_p8_c2",
+     "score": 0.7565
+    },
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 6,
+     "chunk_id": "LoRA_2021.pdf_p6_c2",
+     "score": 0.6927
+    },
+    {
+     "source": "RAG_RetrievalAugmentedGeneration_2020.pdf",
+     "page": 6,
+     "chunk_id": "RAG_RetrievalAugmentedGeneration_2020.pdf_p6_c6",
+     "score": 0.6538
+    },
+    {
+     "source": "DPR_DensePassageRetrieval_2020.pdf",
+     "page": 12,
+     "chunk_id": "DPR_DensePassageRetrieval_2020.pdf_p12_c1",
+     "score": 0.6622
+    },
+    {
+     "source": "DPR_DensePassageRetrieval_2020.pdf",
+     "page": 6,
+     "chunk_id": "DPR_DensePassageRetrieval_2020.pdf_p6_c6",
+     "score": 0.7176
+    },
+    {
+     "source": "RAG_RetrievalAugmentedGeneration_2020.pdf",
+     "page": 7,
+     "chunk_id": "RAG_RetrievalAugmentedGeneration_2020.pdf_p7_c4",
+     "score": 0.658
+    },
+    {
+     "source": "BERT_2018.pdf",
+     "page": 8,
+     "chunk_id": "BERT_2018.pdf_p8_c4",
+     "score": 0.6552
+    },
+    {
+     "source": "DPR_DensePassageRetrieval_2020.pdf",
+     "page": 9,
+     "chunk_id": "DPR_DensePassageRetrieval_2020.pdf_p9_c4",
+     "score": 0.6881
+    },
+    {
+     "source": "RAG_RetrievalAugmentedGeneration_2020.pdf",
+     "page": 6,
+     "chunk_id": "RAG_RetrievalAugmentedGeneration_2020.pdf_p6_c1",
+     "score": 0.6542
+    },
+    {
+     "source": "DPR_DensePassageRetrieval_2020.pdf",
+     "page": 7,
+     "chunk_id": "DPR_DensePassageRetrieval_2020.pdf_p7_c0",
+     "score": 0.6654
+    }
+   ],
+   "metrics": {
+    "hit@1": 1.0,
+    "recall@1": 1.0,
+    "precision@1": 1.0,
+    "ndcg@1": 1.0,
+    "paper_coverage@1": 1.0,
+    "hit@3": 1.0,
+    "recall@3": 1.0,
+    "precision@3": 0.3333333333333333,
+    "ndcg@3": 1.0,
+    "paper_coverage@3": 1.0,
+    "hit@5": 1.0,
+    "recall@5": 1.0,
+    "precision@5": 0.2,
+    "ndcg@5": 1.0,
+    "paper_coverage@5": 1.0,
+    "hit@8": 1.0,
+    "recall@8": 1.0,
+    "precision@8": 0.125,
+    "ndcg@8": 1.0,
+    "paper_coverage@8": 1.0,
+    "hit@10": 1.0,
+    "recall@10": 1.0,
+    "precision@10": 0.1,
+    "ndcg@10": 1.0,
+    "paper_coverage@10": 1.0,
+    "mrr@8": 1.0,
+    "retrieval_latency": 0.04267659998731688
+   }
+  },
+  {
+   "id": "q016",
+   "type": "factual",
+   "retrieved": [
+    {
+     "source": "ColBERT_2020.pdf",
+     "page": 6,
+     "chunk_id": "ColBERT_2020.pdf_p6_c1",
+     "score": 0.6335
+    },
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 12,
+     "chunk_id": "LoRA_2021.pdf_p12_c1",
+     "score": 0.5573
+    },
+    {
+     "source": "RAG_RetrievalAugmentedGeneration_2020.pdf",
+     "page": 8,
+     "chunk_id": "RAG_RetrievalAugmentedGeneration_2020.pdf_p8_c1",
+     "score": 0.5695
+    },
+    {
+     "source": "DPR_DensePassageRetrieval_2020.pdf",
+     "page": 12,
+     "chunk_id": "DPR_DensePassageRetrieval_2020.pdf_p12_c2",
+     "score": 0.5519
+    },
+    {
+     "source": "RAG_RetrievalAugmentedGeneration_2020.pdf",
+     "page": 7,
+     "chunk_id": "RAG_RetrievalAugmentedGeneration_2020.pdf_p7_c4",
+     "score": 0.5909
+    },
+    {
+     "source": "RAG_RetrievalAugmentedGeneration_2020.pdf",
+     "page": 3,
+     "chunk_id": "RAG_RetrievalAugmentedGeneration_2020.pdf_p3_c2",
+     "score": 0.5675
+    },
+    {
+     "source": "RAG_RetrievalAugmentedGeneration_2020.pdf",
+     "page": 17,
+     "chunk_id": "RAG_RetrievalAugmentedGeneration_2020.pdf_p17_c2",
+     "score": 0.5726
+    },
+    {
+     "source": "DPR_DensePassageRetrieval_2020.pdf",
+     "page": 7,
+     "chunk_id": "DPR_DensePassageRetrieval_2020.pdf_p7_c1",
+     "score": 0.6295
+    },
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 11,
+     "chunk_id": "LoRA_2021.pdf_p11_c1",
+     "score": 0.5726
+    },
+    {
+     "source": "DPR_DensePassageRetrieval_2020.pdf",
+     "page": 8,
+     "chunk_id": "DPR_DensePassageRetrieval_2020.pdf_p8_c1",
+     "score": 0.5524
+    }
+   ],
+   "metrics": {
+    "hit@1": 0.0,
+    "recall@1": 0.0,
+    "precision@1": 0.0,
+    "ndcg@1": 0.0,
+    "paper_coverage@1": 0.0,
+    "hit@3": 0.0,
+    "recall@3": 0.0,
+    "precision@3": 0.0,
+    "ndcg@3": 0.0,
+    "paper_coverage@3": 0.0,
+    "hit@5": 0.0,
+    "recall@5": 0.0,
+    "precision@5": 0.0,
+    "ndcg@5": 0.0,
+    "paper_coverage@5": 1.0,
+    "hit@8": 0.0,
+    "recall@8": 0.0,
+    "precision@8": 0.125,
+    "ndcg@8": 0.0,
+    "paper_coverage@8": 1.0,
+    "hit@10": 0.0,
+    "recall@10": 0.0,
+    "precision@10": 0.1,
+    "ndcg@10": 0.0,
+    "paper_coverage@10": 1.0,
+    "mrr@8": 0.0,
+    "retrieval_latency": 0.04279040000983514
+   }
+  },
+  {
+   "id": "q017",
+   "type": "factual",
+   "retrieved": [
+    {
+     "source": "DPR_DensePassageRetrieval_2020.pdf",
+     "page": 2,
+     "chunk_id": "DPR_DensePassageRetrieval_2020.pdf_p2_c5",
+     "score": 0.8338
+    },
+    {
+     "source": "DPR_DensePassageRetrieval_2020.pdf",
+     "page": 9,
+     "chunk_id": "DPR_DensePassageRetrieval_2020.pdf_p9_c4",
+     "score": 0.7659
+    },
+    {
+     "source": "DPR_DensePassageRetrieval_2020.pdf",
+     "page": 1,
+     "chunk_id": "DPR_DensePassageRetrieval_2020.pdf_p1_c0",
+     "score": 0.8009
+    },
+    {
+     "source": "RAG_RetrievalAugmentedGeneration_2020.pdf",
+     "page": 5,
+     "chunk_id": "RAG_RetrievalAugmentedGeneration_2020.pdf_p5_c5",
+     "score": 0.7973
+    },
+    {
+     "source": "RAG_RetrievalAugmentedGeneration_2020.pdf",
+     "page": 3,
+     "chunk_id": "RAG_RetrievalAugmentedGeneration_2020.pdf_p3_c3",
+     "score": 0.8133
+    },
+    {
+     "source": "DPR_DensePassageRetrieval_2020.pdf",
+     "page": 8,
+     "chunk_id": "DPR_DensePassageRetrieval_2020.pdf_p8_c1",
+     "score": 0.7702
+    },
+    {
+     "source": "DPR_DensePassageRetrieval_2020.pdf",
+     "page": 1,
+     "chunk_id": "DPR_DensePassageRetrieval_2020.pdf_p1_c2",
+     "score": 0.7807
+    },
+    {
+     "source": "DPR_DensePassageRetrieval_2020.pdf",
+     "page": 9,
+     "chunk_id": "DPR_DensePassageRetrieval_2020.pdf_p9_c5",
+     "score": 0.8099
+    },
+    {
+     "source": "DPR_DensePassageRetrieval_2020.pdf",
+     "page": 4,
+     "chunk_id": "DPR_DensePassageRetrieval_2020.pdf_p4_c5",
+     "score": 0.8058
+    },
+    {
+     "source": "RAG_RetrievalAugmentedGeneration_2020.pdf",
+     "page": 2,
+     "chunk_id": "RAG_RetrievalAugmentedGeneration_2020.pdf_p2_c1",
+     "score": 0.7612
+    }
+   ],
+   "metrics": {
+    "hit@1": 0.0,
+    "recall@1": 0.0,
+    "precision@1": 0.0,
+    "ndcg@1": 0.0,
+    "paper_coverage@1": 1.0,
+    "hit@3": 1.0,
+    "recall@3": 1.0,
+    "precision@3": 0.3333333333333333,
+    "ndcg@3": 0.5,
+    "paper_coverage@3": 1.0,
+    "hit@5": 1.0,
+    "recall@5": 1.0,
+    "precision@5": 0.2,
+    "ndcg@5": 0.5,
+    "paper_coverage@5": 1.0,
+    "hit@8": 1.0,
+    "recall@8": 1.0,
+    "precision@8": 0.25,
+    "ndcg@8": 0.5,
+    "paper_coverage@8": 1.0,
+    "hit@10": 1.0,
+    "recall@10": 1.0,
+    "precision@10": 0.2,
+    "ndcg@10": 0.5,
+    "paper_coverage@10": 1.0,
+    "mrr@8": 0.3333333333333333,
+    "retrieval_latency": 0.04137239998090081
+   }
+  },
+  {
+   "id": "q018",
+   "type": "factual",
+   "retrieved": [
+    {
+     "source": "DPR_DensePassageRetrieval_2020.pdf",
+     "page": 3,
+     "chunk_id": "DPR_DensePassageRetrieval_2020.pdf_p3_c5",
+     "score": 0.7039
+    },
+    {
+     "source": "DPR_DensePassageRetrieval_2020.pdf",
+     "page": 2,
+     "chunk_id": "DPR_DensePassageRetrieval_2020.pdf_p2_c6",
+     "score": 0.571
+    },
+    {
+     "source": "DPR_DensePassageRetrieval_2020.pdf",
+     "page": 4,
+     "chunk_id": "DPR_DensePassageRetrieval_2020.pdf_p4_c0",
+     "score": 0.5643
+    },
+    {
+     "source": "DPR_DensePassageRetrieval_2020.pdf",
+     "page": 9,
+     "chunk_id": "DPR_DensePassageRetrieval_2020.pdf_p9_c4",
+     "score": 0.5669
+    },
+    {
+     "source": "DPR_DensePassageRetrieval_2020.pdf",
+     "page": 12,
+     "chunk_id": "DPR_DensePassageRetrieval_2020.pdf_p12_c2",
+     "score": 0.5963
+    },
+    {
+     "source": "DPR_DensePassageRetrieval_2020.pdf",
+     "page": 8,
+     "chunk_id": "DPR_DensePassageRetrieval_2020.pdf_p8_c5",
+     "score": 0.5832
+    },
+    {
+     "source": "RAG_RetrievalAugmentedGeneration_2020.pdf",
+     "page": 3,
+     "chunk_id": "RAG_RetrievalAugmentedGeneration_2020.pdf_p3_c2",
+     "score": 0.5477
+    },
+    {
+     "source": "DPR_DensePassageRetrieval_2020.pdf",
+     "page": 3,
+     "chunk_id": "DPR_DensePassageRetrieval_2020.pdf_p3_c4",
+     "score": 0.5699
+    },
+    {
+     "source": "DPR_DensePassageRetrieval_2020.pdf",
+     "page": 12,
+     "chunk_id": "DPR_DensePassageRetrieval_2020.pdf_p12_c0",
+     "score": 0.5329
+    },
+    {
+     "source": "DPR_DensePassageRetrieval_2020.pdf",
+     "page": 6,
+     "chunk_id": "DPR_DensePassageRetrieval_2020.pdf_p6_c3",
+     "score": 0.6158
+    }
+   ],
+   "metrics": {
+    "hit@1": 1.0,
+    "recall@1": 1.0,
+    "precision@1": 1.0,
+    "ndcg@1": 1.0,
+    "paper_coverage@1": 1.0,
+    "hit@3": 1.0,
+    "recall@3": 1.0,
+    "precision@3": 0.3333333333333333,
+    "ndcg@3": 1.0,
+    "paper_coverage@3": 1.0,
+    "hit@5": 1.0,
+    "recall@5": 1.0,
+    "precision@5": 0.2,
+    "ndcg@5": 1.0,
+    "paper_coverage@5": 1.0,
+    "hit@8": 1.0,
+    "recall@8": 1.0,
+    "precision@8": 0.25,
+    "ndcg@8": 1.0,
+    "paper_coverage@8": 1.0,
+    "hit@10": 1.0,
+    "recall@10": 1.0,
+    "precision@10": 0.2,
+    "ndcg@10": 1.0,
+    "paper_coverage@10": 1.0,
+    "mrr@8": 1.0,
+    "retrieval_latency": 0.050936700019519776
+   }
+  },
+  {
+   "id": "q019",
+   "type": "factual",
+   "retrieved": [
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 5,
+     "chunk_id": "LoRA_2021.pdf_p5_c0",
+     "score": 0.7598
+    },
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 18,
+     "chunk_id": "LoRA_2021.pdf_p18_c4",
+     "score": 0.6715
+    },
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 20,
+     "chunk_id": "LoRA_2021.pdf_p20_c2",
+     "score": 0.6514
+    },
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 6,
+     "chunk_id": "LoRA_2021.pdf_p6_c4",
+     "score": 0.6605
+    },
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 5,
+     "chunk_id": "LoRA_2021.pdf_p5_c1",
+     "score": 0.6522
+    },
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 2,
+     "chunk_id": "LoRA_2021.pdf_p2_c2",
+     "score": 0.7281
+    },
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 7,
+     "chunk_id": "LoRA_2021.pdf_p7_c2",
+     "score": 0.6492
+    },
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 2,
+     "chunk_id": "LoRA_2021.pdf_p2_c3",
+     "score": 0.7286
+    },
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 8,
+     "chunk_id": "LoRA_2021.pdf_p8_c3",
+     "score": 0.6512
+    },
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 12,
+     "chunk_id": "LoRA_2021.pdf_p12_c3",
+     "score": 0.6867
+    }
+   ],
+   "metrics": {
+    "hit@1": 1.0,
+    "recall@1": 1.0,
+    "precision@1": 1.0,
+    "ndcg@1": 1.0,
+    "paper_coverage@1": 1.0,
+    "hit@3": 1.0,
+    "recall@3": 1.0,
+    "precision@3": 0.3333333333333333,
+    "ndcg@3": 1.0,
+    "paper_coverage@3": 1.0,
+    "hit@5": 1.0,
+    "recall@5": 1.0,
+    "precision@5": 0.4,
+    "ndcg@5": 1.0,
+    "paper_coverage@5": 1.0,
+    "hit@8": 1.0,
+    "recall@8": 1.0,
+    "precision@8": 0.25,
+    "ndcg@8": 1.0,
+    "paper_coverage@8": 1.0,
+    "hit@10": 1.0,
+    "recall@10": 1.0,
+    "precision@10": 0.2,
+    "ndcg@10": 1.0,
+    "paper_coverage@10": 1.0,
+    "mrr@8": 1.0,
+    "retrieval_latency": 0.040821499977028
+   }
+  },
+  {
+   "id": "q020",
+   "type": "factual",
+   "retrieved": [
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 12,
+     "chunk_id": "LoRA_2021.pdf_p12_c3",
+     "score": 0.8282
+    },
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 20,
+     "chunk_id": "LoRA_2021.pdf_p20_c2",
+     "score": 0.7493
+    },
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 7,
+     "chunk_id": "LoRA_2021.pdf_p7_c1",
+     "score": 0.7632
+    },
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 12,
+     "chunk_id": "LoRA_2021.pdf_p12_c4",
+     "score": 0.8045
+    },
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 10,
+     "chunk_id": "LoRA_2021.pdf_p10_c0",
+     "score": 0.7657
+    },
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 8,
+     "chunk_id": "LoRA_2021.pdf_p8_c3",
+     "score": 0.7632
+    },
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 3,
+     "chunk_id": "LoRA_2021.pdf_p3_c2",
+     "score": 0.7633
+    },
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 9,
+     "chunk_id": "LoRA_2021.pdf_p9_c3",
+     "score": 0.7539
+    },
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 7,
+     "chunk_id": "LoRA_2021.pdf_p7_c2",
+     "score": 0.7658
+    },
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 1,
+     "chunk_id": "LoRA_2021.pdf_p1_c2",
+     "score": 0.7936
+    }
+   ],
+   "metrics": {
+    "hit@1": 0.0,
+    "recall@1": 0.0,
+    "precision@1": 0.0,
+    "ndcg@1": 0.0,
+    "paper_coverage@1": 1.0,
+    "hit@3": 0.0,
+    "recall@3": 0.0,
+    "precision@3": 0.0,
+    "ndcg@3": 0.0,
+    "paper_coverage@3": 1.0,
+    "hit@5": 0.0,
+    "recall@5": 0.0,
+    "precision@5": 0.0,
+    "ndcg@5": 0.0,
+    "paper_coverage@5": 1.0,
+    "hit@8": 1.0,
+    "recall@8": 1.0,
+    "precision@8": 0.125,
+    "ndcg@8": 0.3333333333333333,
+    "paper_coverage@8": 1.0,
+    "hit@10": 1.0,
+    "recall@10": 1.0,
+    "precision@10": 0.1,
+    "ndcg@10": 0.3333333333333333,
+    "paper_coverage@10": 1.0,
+    "mrr@8": 0.14285714285714285,
+    "retrieval_latency": 0.03931699998793192
+   }
+  },
+  {
+   "id": "q021",
+   "type": "factual",
+   "retrieved": [
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 23,
+     "chunk_id": "LoRA_2021.pdf_p23_c2",
+     "score": 0.8712
+    },
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 5,
+     "chunk_id": "LoRA_2021.pdf_p5_c4",
+     "score": 0.7612
+    },
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 8,
+     "chunk_id": "LoRA_2021.pdf_p8_c0",
+     "score": 0.7691
+    },
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 8,
+     "chunk_id": "LoRA_2021.pdf_p8_c1",
+     "score": 0.732
+    },
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 17,
+     "chunk_id": "LoRA_2021.pdf_p17_c0",
+     "score": 0.7424
+    },
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 10,
+     "chunk_id": "LoRA_2021.pdf_p10_c1",
+     "score": 0.7538
+    },
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 19,
+     "chunk_id": "LoRA_2021.pdf_p19_c2",
+     "score": 0.7599
+    },
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 22,
+     "chunk_id": "LoRA_2021.pdf_p22_c2",
+     "score": 0.7944
+    },
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 26,
+     "chunk_id": "LoRA_2021.pdf_p26_c2",
+     "score": 0.7683
+    },
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 21,
+     "chunk_id": "LoRA_2021.pdf_p21_c2",
+     "score": 0.7731
+    }
+   ],
+   "metrics": {
+    "hit@1": 0.0,
+    "recall@1": 0.0,
+    "precision@1": 0.0,
+    "ndcg@1": 0.0,
+    "paper_coverage@1": 1.0,
+    "hit@3": 0.0,
+    "recall@3": 0.0,
+    "precision@3": 0.0,
+    "ndcg@3": 0.0,
+    "paper_coverage@3": 1.0,
+    "hit@5": 1.0,
+    "recall@5": 1.0,
+    "precision@5": 0.2,
+    "ndcg@5": 0.38685280723454163,
+    "paper_coverage@5": 1.0,
+    "hit@8": 1.0,
+    "recall@8": 1.0,
+    "precision@8": 0.125,
+    "ndcg@8": 0.38685280723454163,
+    "paper_coverage@8": 1.0,
+    "hit@10": 1.0,
+    "recall@10": 1.0,
+    "precision@10": 0.1,
+    "ndcg@10": 0.38685280723454163,
+    "paper_coverage@10": 1.0,
+    "mrr@8": 0.2,
+    "retrieval_latency": 0.05436560002272017
+   }
+  },
+  {
+   "id": "q022",
+   "type": "factual",
+   "retrieved": [
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 10,
+     "chunk_id": "LoRA_2021.pdf_p10_c3",
+     "score": 0.8224
+    },
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 25,
+     "chunk_id": "LoRA_2021.pdf_p25_c0",
+     "score": 0.7157
+    },
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 23,
+     "chunk_id": "LoRA_2021.pdf_p23_c1",
+     "score": 0.7242
+    },
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 12,
+     "chunk_id": "LoRA_2021.pdf_p12_c2",
+     "score": 0.7927
+    },
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 6,
+     "chunk_id": "LoRA_2021.pdf_p6_c6",
+     "score": 0.7504
+    },
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 24,
+     "chunk_id": "LoRA_2021.pdf_p24_c0",
+     "score": 0.7497
+    },
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 13,
+     "chunk_id": "LoRA_2021.pdf_p13_c0",
+     "score": 0.7363
+    },
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 4,
+     "chunk_id": "LoRA_2021.pdf_p4_c1",
+     "score": 0.7183
+    },
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 2,
+     "chunk_id": "LoRA_2021.pdf_p2_c3",
+     "score": 0.7238
+    },
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 4,
+     "chunk_id": "LoRA_2021.pdf_p4_c3",
+     "score": 0.7582
+    }
+   ],
+   "metrics": {
+    "hit@1": 0.0,
+    "recall@1": 0.0,
+    "precision@1": 0.0,
+    "ndcg@1": 0.0,
+    "paper_coverage@1": 1.0,
+    "hit@3": 0.0,
+    "recall@3": 0.0,
+    "precision@3": 0.0,
+    "ndcg@3": 0.0,
+    "paper_coverage@3": 1.0,
+    "hit@5": 1.0,
+    "recall@5": 1.0,
+    "precision@5": 0.2,
+    "ndcg@5": 0.43067655807339306,
+    "paper_coverage@5": 1.0,
+    "hit@8": 1.0,
+    "recall@8": 1.0,
+    "precision@8": 0.125,
+    "ndcg@8": 0.43067655807339306,
+    "paper_coverage@8": 1.0,
+    "hit@10": 1.0,
+    "recall@10": 1.0,
+    "precision@10": 0.1,
+    "ndcg@10": 0.43067655807339306,
+    "paper_coverage@10": 1.0,
+    "mrr@8": 0.25,
+    "retrieval_latency": 0.04615929999272339
+   }
+  },
+  {
+   "id": "q023",
+   "type": "factual",
+   "retrieved": [
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 2,
+     "chunk_id": "LoRA_2021.pdf_p2_c3",
+     "score": 0.7303
+    },
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 18,
+     "chunk_id": "LoRA_2021.pdf_p18_c4",
+     "score": 0.7092
+    },
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 5,
+     "chunk_id": "LoRA_2021.pdf_p5_c4",
+     "score": 0.6759
+    },
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 2,
+     "chunk_id": "LoRA_2021.pdf_p2_c2",
+     "score": 0.7263
+    },
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 23,
+     "chunk_id": "LoRA_2021.pdf_p23_c1",
+     "score": 0.7106
+    },
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 6,
+     "chunk_id": "LoRA_2021.pdf_p6_c6",
+     "score": 0.6923
+    },
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 19,
+     "chunk_id": "LoRA_2021.pdf_p19_c0",
+     "score": 0.6909
+    },
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 12,
+     "chunk_id": "LoRA_2021.pdf_p12_c4",
+     "score": 0.7287
+    },
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 1,
+     "chunk_id": "LoRA_2021.pdf_p1_c2",
+     "score": 0.7012
+    },
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 5,
+     "chunk_id": "LoRA_2021.pdf_p5_c3",
+     "score": 0.6827
+    }
+   ],
+   "metrics": {
+    "hit@1": 0.0,
+    "recall@1": 0.0,
+    "precision@1": 0.0,
+    "ndcg@1": 0.0,
+    "paper_coverage@1": 1.0,
+    "hit@3": 1.0,
+    "recall@3": 1.0,
+    "precision@3": 0.3333333333333333,
+    "ndcg@3": 0.6309297535714575,
+    "paper_coverage@3": 1.0,
+    "hit@5": 1.0,
+    "recall@5": 1.0,
+    "precision@5": 0.2,
+    "ndcg@5": 0.6309297535714575,
+    "paper_coverage@5": 1.0,
+    "hit@8": 1.0,
+    "recall@8": 1.0,
+    "precision@8": 0.125,
+    "ndcg@8": 0.6309297535714575,
+    "paper_coverage@8": 1.0,
+    "hit@10": 1.0,
+    "recall@10": 1.0,
+    "precision@10": 0.1,
+    "ndcg@10": 0.6309297535714575,
+    "paper_coverage@10": 1.0,
+    "mrr@8": 0.5,
+    "retrieval_latency": 0.04750799998873845
+   }
+  },
+  {
+   "id": "q024",
+   "type": "factual",
+   "retrieved": [
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 20,
+     "chunk_id": "LoRA_2021.pdf_p20_c1",
+     "score": 0.7533
+    },
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 6,
+     "chunk_id": "LoRA_2021.pdf_p6_c6",
+     "score": 0.7098
+    },
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 8,
+     "chunk_id": "LoRA_2021.pdf_p8_c0",
+     "score": 0.6932
+    },
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 19,
+     "chunk_id": "LoRA_2021.pdf_p19_c0",
+     "score": 0.7248
+    },
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 5,
+     "chunk_id": "LoRA_2021.pdf_p5_c4",
+     "score": 0.7088
+    },
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 8,
+     "chunk_id": "LoRA_2021.pdf_p8_c1",
+     "score": 0.7039
+    },
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 4,
+     "chunk_id": "LoRA_2021.pdf_p4_c3",
+     "score": 0.6739
+    },
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 18,
+     "chunk_id": "LoRA_2021.pdf_p18_c4",
+     "score": 0.6784
+    },
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 21,
+     "chunk_id": "LoRA_2021.pdf_p21_c1",
+     "score": 0.6983
+    },
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 22,
+     "chunk_id": "LoRA_2021.pdf_p22_c2",
+     "score": 0.6946
+    }
+   ],
+   "metrics": {
+    "hit@1": 0.0,
+    "recall@1": 0.0,
+    "precision@1": 0.0,
+    "ndcg@1": 0.0,
+    "paper_coverage@1": 1.0,
+    "hit@3": 0.0,
+    "recall@3": 0.0,
+    "precision@3": 0.0,
+    "ndcg@3": 0.0,
+    "paper_coverage@3": 1.0,
+    "hit@5": 0.0,
+    "recall@5": 0.0,
+    "precision@5": 0.0,
+    "ndcg@5": 0.0,
+    "paper_coverage@5": 1.0,
+    "hit@8": 0.0,
+    "recall@8": 0.0,
+    "precision@8": 0.125,
+    "ndcg@8": 0.0,
+    "paper_coverage@8": 1.0,
+    "hit@10": 0.0,
+    "recall@10": 0.0,
+    "precision@10": 0.1,
+    "ndcg@10": 0.0,
+    "paper_coverage@10": 1.0,
+    "mrr@8": 0.0,
+    "retrieval_latency": 0.04532420000759885
+   }
+  },
+  {
+   "id": "q025",
+   "type": "factual",
+   "retrieved": [
+    {
+     "source": "RAG_RetrievalAugmentedGeneration_2020.pdf",
+     "page": 5,
+     "chunk_id": "RAG_RetrievalAugmentedGeneration_2020.pdf_p5_c5",
+     "score": 0.819
+    },
+    {
+     "source": "DPR_DensePassageRetrieval_2020.pdf",
+     "page": 9,
+     "chunk_id": "DPR_DensePassageRetrieval_2020.pdf_p9_c0",
+     "score": 0.706
+    },
+    {
+     "source": "RAG_RetrievalAugmentedGeneration_2020.pdf",
+     "page": 5,
+     "chunk_id": "RAG_RetrievalAugmentedGeneration_2020.pdf_p5_c1",
+     "score": 0.7382
+    },
+    {
+     "source": "RAG_RetrievalAugmentedGeneration_2020.pdf",
+     "page": 4,
+     "chunk_id": "RAG_RetrievalAugmentedGeneration_2020.pdf_p4_c6",
+     "score": 0.7616
+    },
+    {
+     "source": "RAG_RetrievalAugmentedGeneration_2020.pdf",
+     "page": 18,
+     "chunk_id": "RAG_RetrievalAugmentedGeneration_2020.pdf_p18_c2",
+     "score": 0.7265
+    },
+    {
+     "source": "RAG_RetrievalAugmentedGeneration_2020.pdf",
+     "page": 18,
+     "chunk_id": "RAG_RetrievalAugmentedGeneration_2020.pdf_p18_c0",
+     "score": 0.7765
+    },
+    {
+     "source": "DPR_DensePassageRetrieval_2020.pdf",
+     "page": 4,
+     "chunk_id": "DPR_DensePassageRetrieval_2020.pdf_p4_c3",
+     "score": 0.7112
+    },
+    {
+     "source": "RAG_RetrievalAugmentedGeneration_2020.pdf",
+     "page": 17,
+     "chunk_id": "RAG_RetrievalAugmentedGeneration_2020.pdf_p17_c0",
+     "score": 0.7983
+    },
+    {
+     "source": "DPR_DensePassageRetrieval_2020.pdf",
+     "page": 2,
+     "chunk_id": "DPR_DensePassageRetrieval_2020.pdf_p2_c4",
+     "score": 0.7211
+    },
+    {
+     "source": "RAG_RetrievalAugmentedGeneration_2020.pdf",
+     "page": 9,
+     "chunk_id": "RAG_RetrievalAugmentedGeneration_2020.pdf_p9_c3",
+     "score": 0.7049
+    }
+   ],
+   "metrics": {
+    "hit@1": 0.0,
+    "recall@1": 0.0,
+    "precision@1": 1.0,
+    "ndcg@1": 0.0,
+    "paper_coverage@1": 1.0,
+    "hit@3": 1.0,
+    "recall@3": 1.0,
+    "precision@3": 0.6666666666666666,
+    "ndcg@3": 0.5,
+    "paper_coverage@3": 1.0,
+    "hit@5": 1.0,
+    "recall@5": 1.0,
+    "precision@5": 0.4,
+    "ndcg@5": 0.5,
+    "paper_coverage@5": 1.0,
+    "hit@8": 1.0,
+    "recall@8": 1.0,
+    "precision@8": 0.25,
+    "ndcg@8": 0.5,
+    "paper_coverage@8": 1.0,
+    "hit@10": 1.0,
+    "recall@10": 1.0,
+    "precision@10": 0.2,
+    "ndcg@10": 0.5,
+    "paper_coverage@10": 1.0,
+    "mrr@8": 0.3333333333333333,
+    "retrieval_latency": 0.04369540000334382
+   }
+  },
+  {
+   "id": "q026",
+   "type": "factual",
+   "retrieved": [
+    {
+     "source": "RAG_RetrievalAugmentedGeneration_2020.pdf",
+     "page": 8,
+     "chunk_id": "RAG_RetrievalAugmentedGeneration_2020.pdf_p8_c1",
+     "score": 0.7988
+    },
+    {
+     "source": "RAG_RetrievalAugmentedGeneration_2020.pdf",
+     "page": 10,
+     "chunk_id": "RAG_RetrievalAugmentedGeneration_2020.pdf_p10_c2",
+     "score": 0.5796
+    },
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 10,
+     "chunk_id": "LoRA_2021.pdf_p10_c2",
+     "score": 0.6089
+    },
+    {
+     "source": "RAG_RetrievalAugmentedGeneration_2020.pdf",
+     "page": 6,
+     "chunk_id": "RAG_RetrievalAugmentedGeneration_2020.pdf_p6_c6",
+     "score": 0.5813
+    },
+    {
+     "source": "RAG_RetrievalAugmentedGeneration_2020.pdf",
+     "page": 3,
+     "chunk_id": "RAG_RetrievalAugmentedGeneration_2020.pdf_p3_c1",
+     "score": 0.5782
+    },
+    {
+     "source": "RAG_RetrievalAugmentedGeneration_2020.pdf",
+     "page": 10,
+     "chunk_id": "RAG_RetrievalAugmentedGeneration_2020.pdf_p10_c0",
+     "score": 0.5427
+    },
+    {
+     "source": "RAG_RetrievalAugmentedGeneration_2020.pdf",
+     "page": 7,
+     "chunk_id": "RAG_RetrievalAugmentedGeneration_2020.pdf_p7_c4",
+     "score": 0.6016
+    },
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 6,
+     "chunk_id": "LoRA_2021.pdf_p6_c0",
+     "score": 0.5383
+    },
+    {
+     "source": "ColBERT_2020.pdf",
+     "page": 8,
+     "chunk_id": "ColBERT_2020.pdf_p8_c1",
+     "score": 0.5387
+    },
+    {
+     "source": "RAG_RetrievalAugmentedGeneration_2020.pdf",
+     "page": 18,
+     "chunk_id": "RAG_RetrievalAugmentedGeneration_2020.pdf_p18_c5",
+     "score": 0.542
+    }
+   ],
+   "metrics": {
+    "hit@1": 1.0,
+    "recall@1": 1.0,
+    "precision@1": 1.0,
+    "ndcg@1": 1.0,
+    "paper_coverage@1": 1.0,
+    "hit@3": 1.0,
+    "recall@3": 1.0,
+    "precision@3": 0.3333333333333333,
+    "ndcg@3": 1.0,
+    "paper_coverage@3": 1.0,
+    "hit@5": 1.0,
+    "recall@5": 1.0,
+    "precision@5": 0.2,
+    "ndcg@5": 1.0,
+    "paper_coverage@5": 1.0,
+    "hit@8": 1.0,
+    "recall@8": 1.0,
+    "precision@8": 0.125,
+    "ndcg@8": 1.0,
+    "paper_coverage@8": 1.0,
+    "hit@10": 1.0,
+    "recall@10": 1.0,
+    "precision@10": 0.1,
+    "ndcg@10": 1.0,
+    "paper_coverage@10": 1.0,
+    "mrr@8": 1.0,
+    "retrieval_latency": 0.043380699993576854
+   }
+  },
+  {
+   "id": "q027",
+   "type": "factual",
+   "retrieved": [
+    {
+     "source": "RAG_RetrievalAugmentedGeneration_2020.pdf",
+     "page": 8,
+     "chunk_id": "RAG_RetrievalAugmentedGeneration_2020.pdf_p8_c1",
+     "score": 0.5053
+    },
+    {
+     "source": "ReAct_2022.pdf",
+     "page": 18,
+     "chunk_id": "ReAct_2022.pdf_p18_c6",
+     "score": 0.4366
+    },
+    {
+     "source": "ReAct_2022.pdf",
+     "page": 2,
+     "chunk_id": "ReAct_2022.pdf_p2_c0",
+     "score": 0.4462
+    },
+    {
+     "source": "RAG_RetrievalAugmentedGeneration_2020.pdf",
+     "page": 10,
+     "chunk_id": "RAG_RetrievalAugmentedGeneration_2020.pdf_p10_c2",
+     "score": 0.4466
+    },
+    {
+     "source": "RAG_RetrievalAugmentedGeneration_2020.pdf",
+     "page": 7,
+     "chunk_id": "RAG_RetrievalAugmentedGeneration_2020.pdf_p7_c2",
+     "score": 0.4632
+    },
+    {
+     "source": "RAG_RetrievalAugmentedGeneration_2020.pdf",
+     "page": 18,
+     "chunk_id": "RAG_RetrievalAugmentedGeneration_2020.pdf_p18_c5",
+     "score": 0.4376
+    },
+    {
+     "source": "RAG_RetrievalAugmentedGeneration_2020.pdf",
+     "page": 3,
+     "chunk_id": "RAG_RetrievalAugmentedGeneration_2020.pdf_p3_c1",
+     "score": 0.4695
+    },
+    {
+     "source": "RAG_RetrievalAugmentedGeneration_2020.pdf",
+     "page": 6,
+     "chunk_id": "RAG_RetrievalAugmentedGeneration_2020.pdf_p6_c4",
+     "score": 0.4356
+    },
+    {
+     "source": "RAG_RetrievalAugmentedGeneration_2020.pdf",
+     "page": 17,
+     "chunk_id": "RAG_RetrievalAugmentedGeneration_2020.pdf_p17_c2",
+     "score": 0.4664
+    },
+    {
+     "source": "RAG_RetrievalAugmentedGeneration_2020.pdf",
+     "page": 18,
+     "chunk_id": "RAG_RetrievalAugmentedGeneration_2020.pdf_p18_c4",
+     "score": 0.4504
+    }
+   ],
+   "metrics": {
+    "hit@1": 0.0,
+    "recall@1": 0.0,
+    "precision@1": 0.0,
+    "ndcg@1": 0.0,
+    "paper_coverage@1": 1.0,
+    "hit@3": 0.0,
+    "recall@3": 0.0,
+    "precision@3": 0.0,
+    "ndcg@3": 0.0,
+    "paper_coverage@3": 1.0,
+    "hit@5": 0.0,
+    "recall@5": 0.0,
+    "precision@5": 0.2,
+    "ndcg@5": 0.0,
+    "paper_coverage@5": 1.0,
+    "hit@8": 0.0,
+    "recall@8": 0.0,
+    "precision@8": 0.125,
+    "ndcg@8": 0.0,
+    "paper_coverage@8": 1.0,
+    "hit@10": 0.0,
+    "recall@10": 0.0,
+    "precision@10": 0.1,
+    "ndcg@10": 0.0,
+    "paper_coverage@10": 1.0,
+    "mrr@8": 0.0,
+    "retrieval_latency": 0.04756880001514219
+   }
+  },
+  {
+   "id": "q028",
+   "type": "factual",
+   "retrieved": [
+    {
+     "source": "RAG_RetrievalAugmentedGeneration_2020.pdf",
+     "page": 2,
+     "chunk_id": "RAG_RetrievalAugmentedGeneration_2020.pdf_p2_c4",
+     "score": 0.7503
+    },
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 17,
+     "chunk_id": "LoRA_2021.pdf_p17_c1",
+     "score": 0.6191
+    },
+    {
+     "source": "RAG_RetrievalAugmentedGeneration_2020.pdf",
+     "page": 17,
+     "chunk_id": "RAG_RetrievalAugmentedGeneration_2020.pdf_p17_c2",
+     "score": 0.6632
+    },
+    {
+     "source": "RAG_RetrievalAugmentedGeneration_2020.pdf",
+     "page": 7,
+     "chunk_id": "RAG_RetrievalAugmentedGeneration_2020.pdf_p7_c4",
+     "score": 0.6866
+    },
+    {
+     "source": "RAG_RetrievalAugmentedGeneration_2020.pdf",
+     "page": 6,
+     "chunk_id": "RAG_RetrievalAugmentedGeneration_2020.pdf_p6_c5",
+     "score": 0.6389
+    },
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 4,
+     "chunk_id": "LoRA_2021.pdf_p4_c4",
+     "score": 0.6166
+    },
+    {
+     "source": "RAG_RetrievalAugmentedGeneration_2020.pdf",
+     "page": 10,
+     "chunk_id": "RAG_RetrievalAugmentedGeneration_2020.pdf_p10_c2",
+     "score": 0.64
+    },
+    {
+     "source": "RAG_RetrievalAugmentedGeneration_2020.pdf",
+     "page": 9,
+     "chunk_id": "RAG_RetrievalAugmentedGeneration_2020.pdf_p9_c4",
+     "score": 0.7075
+    },
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 5,
+     "chunk_id": "LoRA_2021.pdf_p5_c1",
+     "score": 0.6352
+    },
+    {
+     "source": "ColBERT_2020.pdf",
+     "page": 6,
+     "chunk_id": "ColBERT_2020.pdf_p6_c9",
+     "score": 0.6334
+    }
+   ],
+   "metrics": {
+    "hit@1": 1.0,
+    "recall@1": 1.0,
+    "precision@1": 1.0,
+    "ndcg@1": 1.0,
+    "paper_coverage@1": 1.0,
+    "hit@3": 1.0,
+    "recall@3": 1.0,
+    "precision@3": 0.3333333333333333,
+    "ndcg@3": 1.0,
+    "paper_coverage@3": 1.0,
+    "hit@5": 1.0,
+    "recall@5": 1.0,
+    "precision@5": 0.2,
+    "ndcg@5": 1.0,
+    "paper_coverage@5": 1.0,
+    "hit@8": 1.0,
+    "recall@8": 1.0,
+    "precision@8": 0.125,
+    "ndcg@8": 1.0,
+    "paper_coverage@8": 1.0,
+    "hit@10": 1.0,
+    "recall@10": 1.0,
+    "precision@10": 0.1,
+    "ndcg@10": 1.0,
+    "paper_coverage@10": 1.0,
+    "mrr@8": 1.0,
+    "retrieval_latency": 0.04460049999761395
+   }
+  },
+  {
+   "id": "q029",
+   "type": "factual",
+   "retrieved": [
+    {
+     "source": "RAG_RetrievalAugmentedGeneration_2020.pdf",
+     "page": 18,
+     "chunk_id": "RAG_RetrievalAugmentedGeneration_2020.pdf_p18_c1",
+     "score": 0.826
+    },
+    {
+     "source": "RAG_RetrievalAugmentedGeneration_2020.pdf",
+     "page": 3,
+     "chunk_id": "RAG_RetrievalAugmentedGeneration_2020.pdf_p3_c1",
+     "score": 0.6987
+    },
+    {
+     "source": "RAG_RetrievalAugmentedGeneration_2020.pdf",
+     "page": 4,
+     "chunk_id": "RAG_RetrievalAugmentedGeneration_2020.pdf_p4_c6",
+     "score": 0.7027
+    },
+    {
+     "source": "RAG_RetrievalAugmentedGeneration_2020.pdf",
+     "page": 17,
+     "chunk_id": "RAG_RetrievalAugmentedGeneration_2020.pdf_p17_c2",
+     "score": 0.7021
+    },
+    {
+     "source": "ColBERT_2020.pdf",
+     "page": 6,
+     "chunk_id": "ColBERT_2020.pdf_p6_c5",
+     "score": 0.6874
+    },
+    {
+     "source": "RAG_RetrievalAugmentedGeneration_2020.pdf",
+     "page": 9,
+     "chunk_id": "RAG_RetrievalAugmentedGeneration_2020.pdf_p9_c3",
+     "score": 0.6998
+    },
+    {
+     "source": "DPR_DensePassageRetrieval_2020.pdf",
+     "page": 4,
+     "chunk_id": "DPR_DensePassageRetrieval_2020.pdf_p4_c2",
+     "score": 0.7132
+    },
+    {
+     "source": "RAG_RetrievalAugmentedGeneration_2020.pdf",
+     "page": 5,
+     "chunk_id": "RAG_RetrievalAugmentedGeneration_2020.pdf_p5_c5",
+     "score": 0.7322
+    },
+    {
+     "source": "RAG_RetrievalAugmentedGeneration_2020.pdf",
+     "page": 6,
+     "chunk_id": "RAG_RetrievalAugmentedGeneration_2020.pdf_p6_c4",
+     "score": 0.6835
+    },
+    {
+     "source": "RAG_RetrievalAugmentedGeneration_2020.pdf",
+     "page": 6,
+     "chunk_id": "RAG_RetrievalAugmentedGeneration_2020.pdf_p6_c1",
+     "score": 0.7314
+    }
+   ],
+   "metrics": {
+    "hit@1": 1.0,
+    "recall@1": 1.0,
+    "precision@1": 1.0,
+    "ndcg@1": 1.0,
+    "paper_coverage@1": 1.0,
+    "hit@3": 1.0,
+    "recall@3": 1.0,
+    "precision@3": 0.3333333333333333,
+    "ndcg@3": 1.0,
+    "paper_coverage@3": 1.0,
+    "hit@5": 1.0,
+    "recall@5": 1.0,
+    "precision@5": 0.2,
+    "ndcg@5": 1.0,
+    "paper_coverage@5": 1.0,
+    "hit@8": 1.0,
+    "recall@8": 1.0,
+    "precision@8": 0.125,
+    "ndcg@8": 1.0,
+    "paper_coverage@8": 1.0,
+    "hit@10": 1.0,
+    "recall@10": 1.0,
+    "precision@10": 0.1,
+    "ndcg@10": 1.0,
+    "paper_coverage@10": 1.0,
+    "mrr@8": 1.0,
+    "retrieval_latency": 0.03132839998579584
+   }
+  },
+  {
+   "id": "q030",
+   "type": "factual",
+   "retrieved": [
+    {
+     "source": "RAG_RetrievalAugmentedGeneration_2020.pdf",
+     "page": 6,
+     "chunk_id": "RAG_RetrievalAugmentedGeneration_2020.pdf_p6_c4",
+     "score": 0.7546
+    },
+    {
+     "source": "RAG_RetrievalAugmentedGeneration_2020.pdf",
+     "page": 6,
+     "chunk_id": "RAG_RetrievalAugmentedGeneration_2020.pdf_p6_c6",
+     "score": 0.6454
+    },
+    {
+     "source": "RAG_RetrievalAugmentedGeneration_2020.pdf",
+     "page": 10,
+     "chunk_id": "RAG_RetrievalAugmentedGeneration_2020.pdf_p10_c0",
+     "score": 0.6439
+    },
+    {
+     "source": "RAG_RetrievalAugmentedGeneration_2020.pdf",
+     "page": 3,
+     "chunk_id": "RAG_RetrievalAugmentedGeneration_2020.pdf_p3_c1",
+     "score": 0.6894
+    },
+    {
+     "source": "RAG_RetrievalAugmentedGeneration_2020.pdf",
+     "page": 5,
+     "chunk_id": "RAG_RetrievalAugmentedGeneration_2020.pdf_p5_c0",
+     "score": 0.6464
+    },
+    {
+     "source": "RAG_RetrievalAugmentedGeneration_2020.pdf",
+     "page": 18,
+     "chunk_id": "RAG_RetrievalAugmentedGeneration_2020.pdf_p18_c4",
+     "score": 0.6799
+    },
+    {
+     "source": "RAG_RetrievalAugmentedGeneration_2020.pdf",
+     "page": 9,
+     "chunk_id": "RAG_RetrievalAugmentedGeneration_2020.pdf_p9_c3",
+     "score": 0.673
+    },
+    {
+     "source": "RAG_RetrievalAugmentedGeneration_2020.pdf",
+     "page": 6,
+     "chunk_id": "RAG_RetrievalAugmentedGeneration_2020.pdf_p6_c1",
+     "score": 0.685
+    },
+    {
+     "source": "RAG_RetrievalAugmentedGeneration_2020.pdf",
+     "page": 19,
+     "chunk_id": "RAG_RetrievalAugmentedGeneration_2020.pdf_p19_c2",
+     "score": 0.7069
+    },
+    {
+     "source": "RAG_RetrievalAugmentedGeneration_2020.pdf",
+     "page": 4,
+     "chunk_id": "RAG_RetrievalAugmentedGeneration_2020.pdf_p4_c3",
+     "score": 0.6866
+    }
+   ],
+   "metrics": {
+    "hit@1": 1.0,
+    "recall@1": 1.0,
+    "precision@1": 1.0,
+    "ndcg@1": 1.0,
+    "paper_coverage@1": 1.0,
+    "hit@3": 1.0,
+    "recall@3": 1.0,
+    "precision@3": 0.6666666666666666,
+    "ndcg@3": 1.0,
+    "paper_coverage@3": 1.0,
+    "hit@5": 1.0,
+    "recall@5": 1.0,
+    "precision@5": 0.4,
+    "ndcg@5": 1.0,
+    "paper_coverage@5": 1.0,
+    "hit@8": 1.0,
+    "recall@8": 1.0,
+    "precision@8": 0.375,
+    "ndcg@8": 1.0,
+    "paper_coverage@8": 1.0,
+    "hit@10": 1.0,
+    "recall@10": 1.0,
+    "precision@10": 0.3,
+    "ndcg@10": 1.0,
+    "paper_coverage@10": 1.0,
+    "mrr@8": 1.0,
+    "retrieval_latency": 0.04161200000089593
+   }
+  },
+  {
+   "id": "q031",
+   "type": "factual",
+   "retrieved": [
+    {
+     "source": "ReAct_2022.pdf",
+     "page": 26,
+     "chunk_id": "ReAct_2022.pdf_p26_c2",
+     "score": 0.819
+    },
+    {
+     "source": "ColBERT_2020.pdf",
+     "page": 9,
+     "chunk_id": "ColBERT_2020.pdf_p9_c7",
+     "score": 0.4982
+    },
+    {
+     "source": "ReAct_2022.pdf",
+     "page": 6,
+     "chunk_id": "ReAct_2022.pdf_p6_c0",
+     "score": 0.5034
+    },
+    {
+     "source": "ReAct_2022.pdf",
+     "page": 26,
+     "chunk_id": "ReAct_2022.pdf_p26_c3",
+     "score": 0.7585
+    },
+    {
+     "source": "ReAct_2022.pdf",
+     "page": 32,
+     "chunk_id": "ReAct_2022.pdf_p32_c1",
+     "score": 0.4967
+    },
+    {
+     "source": "ReAct_2022.pdf",
+     "page": 27,
+     "chunk_id": "ReAct_2022.pdf_p27_c0",
+     "score": 0.5503
+    },
+    {
+     "source": "ReAct_2022.pdf",
+     "page": 33,
+     "chunk_id": "ReAct_2022.pdf_p33_c1",
+     "score": 0.5087
+    },
+    {
+     "source": "ReAct_2022.pdf",
+     "page": 8,
+     "chunk_id": "ReAct_2022.pdf_p8_c3",
+     "score": 0.4934
+    },
+    {
+     "source": "ColBERT_2020.pdf",
+     "page": 10,
+     "chunk_id": "ColBERT_2020.pdf_p10_c0",
+     "score": 0.5128
+    },
+    {
+     "source": "ReAct_2022.pdf",
+     "page": 10,
+     "chunk_id": "ReAct_2022.pdf_p10_c1",
+     "score": 0.5156
+    }
+   ],
+   "metrics": {
+    "hit@1": 1.0,
+    "recall@1": 1.0,
+    "precision@1": 1.0,
+    "ndcg@1": 1.0,
+    "paper_coverage@1": 1.0,
+    "hit@3": 1.0,
+    "recall@3": 1.0,
+    "precision@3": 0.3333333333333333,
+    "ndcg@3": 1.0,
+    "paper_coverage@3": 1.0,
+    "hit@5": 1.0,
+    "recall@5": 1.0,
+    "precision@5": 0.4,
+    "ndcg@5": 1.0,
+    "paper_coverage@5": 1.0,
+    "hit@8": 1.0,
+    "recall@8": 1.0,
+    "precision@8": 0.25,
+    "ndcg@8": 1.0,
+    "paper_coverage@8": 1.0,
+    "hit@10": 1.0,
+    "recall@10": 1.0,
+    "precision@10": 0.2,
+    "ndcg@10": 1.0,
+    "paper_coverage@10": 1.0,
+    "mrr@8": 1.0,
+    "retrieval_latency": 0.039122500020312145
+   }
+  },
+  {
+   "id": "q032",
+   "type": "factual",
+   "retrieved": [
+    {
+     "source": "ReAct_2022.pdf",
+     "page": 6,
+     "chunk_id": "ReAct_2022.pdf_p6_c2",
+     "score": 0.7746
+    },
+    {
+     "source": "ReAct_2022.pdf",
+     "page": 6,
+     "chunk_id": "ReAct_2022.pdf_p6_c5",
+     "score": 0.6559
+    },
+    {
+     "source": "ReAct_2022.pdf",
+     "page": 6,
+     "chunk_id": "ReAct_2022.pdf_p6_c0",
+     "score": 0.6591
+    },
+    {
+     "source": "ReAct_2022.pdf",
+     "page": 14,
+     "chunk_id": "ReAct_2022.pdf_p14_c3",
+     "score": 0.6708
+    },
+    {
+     "source": "ReAct_2022.pdf",
+     "page": 7,
+     "chunk_id": "ReAct_2022.pdf_p7_c4",
+     "score": 0.6577
+    },
+    {
+     "source": "ReAct_2022.pdf",
+     "page": 6,
+     "chunk_id": "ReAct_2022.pdf_p6_c4",
+     "score": 0.6719
+    },
+    {
+     "source": "ReAct_2022.pdf",
+     "page": 10,
+     "chunk_id": "ReAct_2022.pdf_p10_c2",
+     "score": 0.6917
+    },
+    {
+     "source": "ReAct_2022.pdf",
+     "page": 14,
+     "chunk_id": "ReAct_2022.pdf_p14_c4",
+     "score": 0.656
+    },
+    {
+     "source": "ReAct_2022.pdf",
+     "page": 8,
+     "chunk_id": "ReAct_2022.pdf_p8_c2",
+     "score": 0.6904
+    },
+    {
+     "source": "ReAct_2022.pdf",
+     "page": 4,
+     "chunk_id": "ReAct_2022.pdf_p4_c1",
+     "score": 0.6859
+    }
+   ],
+   "metrics": {
+    "hit@1": 1.0,
+    "recall@1": 1.0,
+    "precision@1": 1.0,
+    "ndcg@1": 1.0,
+    "paper_coverage@1": 1.0,
+    "hit@3": 1.0,
+    "recall@3": 1.0,
+    "precision@3": 1.0,
+    "ndcg@3": 1.0,
+    "paper_coverage@3": 1.0,
+    "hit@5": 1.0,
+    "recall@5": 1.0,
+    "precision@5": 0.6,
+    "ndcg@5": 1.0,
+    "paper_coverage@5": 1.0,
+    "hit@8": 1.0,
+    "recall@8": 1.0,
+    "precision@8": 0.5,
+    "ndcg@8": 1.0,
+    "paper_coverage@8": 1.0,
+    "hit@10": 1.0,
+    "recall@10": 1.0,
+    "precision@10": 0.4,
+    "ndcg@10": 1.0,
+    "paper_coverage@10": 1.0,
+    "mrr@8": 1.0,
+    "retrieval_latency": 0.04069949997938238
+   }
+  },
+  {
+   "id": "q033",
+   "type": "factual",
+   "retrieved": [
+    {
+     "source": "ReAct_2022.pdf",
+     "page": 14,
+     "chunk_id": "ReAct_2022.pdf_p14_c0",
+     "score": 0.8115
+    },
+    {
+     "source": "ReAct_2022.pdf",
+     "page": 28,
+     "chunk_id": "ReAct_2022.pdf_p28_c0",
+     "score": 0.6954
+    },
+    {
+     "source": "ReAct_2022.pdf",
+     "page": 24,
+     "chunk_id": "ReAct_2022.pdf_p24_c0",
+     "score": 0.7679
+    },
+    {
+     "source": "ReAct_2022.pdf",
+     "page": 7,
+     "chunk_id": "ReAct_2022.pdf_p7_c1",
+     "score": 0.7289
+    },
+    {
+     "source": "ReAct_2022.pdf",
+     "page": 8,
+     "chunk_id": "ReAct_2022.pdf_p8_c1",
+     "score": 0.7284
+    },
+    {
+     "source": "ReAct_2022.pdf",
+     "page": 15,
+     "chunk_id": "ReAct_2022.pdf_p15_c3",
+     "score": 0.7122
+    },
+    {
+     "source": "ReAct_2022.pdf",
+     "page": 8,
+     "chunk_id": "ReAct_2022.pdf_p8_c0",
+     "score": 0.7538
+    },
+    {
+     "source": "ReAct_2022.pdf",
+     "page": 7,
+     "chunk_id": "ReAct_2022.pdf_p7_c0",
+     "score": 0.7353
+    },
+    {
+     "source": "ReAct_2022.pdf",
+     "page": 10,
+     "chunk_id": "ReAct_2022.pdf_p10_c1",
+     "score": 0.7136
+    },
+    {
+     "source": "ReAct_2022.pdf",
+     "page": 7,
+     "chunk_id": "ReAct_2022.pdf_p7_c2",
+     "score": 0.7253
+    }
+   ],
+   "metrics": {
+    "hit@1": 1.0,
+    "recall@1": 1.0,
+    "precision@1": 1.0,
+    "ndcg@1": 1.0,
+    "paper_coverage@1": 1.0,
+    "hit@3": 1.0,
+    "recall@3": 1.0,
+    "precision@3": 0.3333333333333333,
+    "ndcg@3": 1.0,
+    "paper_coverage@3": 1.0,
+    "hit@5": 1.0,
+    "recall@5": 1.0,
+    "precision@5": 0.2,
+    "ndcg@5": 1.0,
+    "paper_coverage@5": 1.0,
+    "hit@8": 1.0,
+    "recall@8": 1.0,
+    "precision@8": 0.125,
+    "ndcg@8": 1.0,
+    "paper_coverage@8": 1.0,
+    "hit@10": 1.0,
+    "recall@10": 1.0,
+    "precision@10": 0.1,
+    "ndcg@10": 1.0,
+    "paper_coverage@10": 1.0,
+    "mrr@8": 1.0,
+    "retrieval_latency": 0.050381100008962676
+   }
+  },
+  {
+   "id": "q034",
+   "type": "factual",
+   "retrieved": [
+    {
+     "source": "ReAct_2022.pdf",
+     "page": 21,
+     "chunk_id": "ReAct_2022.pdf_p21_c5",
+     "score": 0.6869
+    },
+    {
+     "source": "ReAct_2022.pdf",
+     "page": 30,
+     "chunk_id": "ReAct_2022.pdf_p30_c0",
+     "score": 0.4424
+    },
+    {
+     "source": "ReAct_2022.pdf",
+     "page": 22,
+     "chunk_id": "ReAct_2022.pdf_p22_c0",
+     "score": 0.4386
+    },
+    {
+     "source": "ReAct_2022.pdf",
+     "page": 2,
+     "chunk_id": "ReAct_2022.pdf_p2_c0",
+     "score": 0.4407
+    },
+    {
+     "source": "ReAct_2022.pdf",
+     "page": 27,
+     "chunk_id": "ReAct_2022.pdf_p27_c0",
+     "score": 0.5091
+    },
+    {
+     "source": "ReAct_2022.pdf",
+     "page": 6,
+     "chunk_id": "ReAct_2022.pdf_p6_c5",
+     "score": 0.4533
+    },
+    {
+     "source": "ReAct_2022.pdf",
+     "page": 20,
+     "chunk_id": "ReAct_2022.pdf_p20_c4",
+     "score": 0.5356
+    },
+    {
+     "source": "ReAct_2022.pdf",
+     "page": 10,
+     "chunk_id": "ReAct_2022.pdf_p10_c1",
+     "score": 0.4695
+    },
+    {
+     "source": "ReAct_2022.pdf",
+     "page": 8,
+     "chunk_id": "ReAct_2022.pdf_p8_c0",
+     "score": 0.4317
+    },
+    {
+     "source": "ReAct_2022.pdf",
+     "page": 31,
+     "chunk_id": "ReAct_2022.pdf_p31_c0",
+     "score": 0.466
+    }
+   ],
+   "metrics": {
+    "hit@1": 1.0,
+    "recall@1": 1.0,
+    "precision@1": 1.0,
+    "ndcg@1": 1.0,
+    "paper_coverage@1": 1.0,
+    "hit@3": 1.0,
+    "recall@3": 1.0,
+    "precision@3": 0.3333333333333333,
+    "ndcg@3": 1.0,
+    "paper_coverage@3": 1.0,
+    "hit@5": 1.0,
+    "recall@5": 1.0,
+    "precision@5": 0.2,
+    "ndcg@5": 1.0,
+    "paper_coverage@5": 1.0,
+    "hit@8": 1.0,
+    "recall@8": 1.0,
+    "precision@8": 0.125,
+    "ndcg@8": 1.0,
+    "paper_coverage@8": 1.0,
+    "hit@10": 1.0,
+    "recall@10": 1.0,
+    "precision@10": 0.1,
+    "ndcg@10": 1.0,
+    "paper_coverage@10": 1.0,
+    "mrr@8": 1.0,
+    "retrieval_latency": 0.04503589999512769
+   }
+  },
+  {
+   "id": "q035",
+   "type": "factual",
+   "retrieved": [
+    {
+     "source": "ReAct_2022.pdf",
+     "page": 17,
+     "chunk_id": "ReAct_2022.pdf_p17_c3",
+     "score": 0.8423
+    },
+    {
+     "source": "ReAct_2022.pdf",
+     "page": 10,
+     "chunk_id": "ReAct_2022.pdf_p10_c1",
+     "score": 0.4237
+    },
+    {
+     "source": "ReAct_2022.pdf",
+     "page": 17,
+     "chunk_id": "ReAct_2022.pdf_p17_c4",
+     "score": 0.6678
+    },
+    {
+     "source": "ReAct_2022.pdf",
+     "page": 18,
+     "chunk_id": "ReAct_2022.pdf_p18_c0",
+     "score": 0.7492
+    },
+    {
+     "source": "ReAct_2022.pdf",
+     "page": 16,
+     "chunk_id": "ReAct_2022.pdf_p16_c0",
+     "score": 0.517
+    },
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 11,
+     "chunk_id": "LoRA_2021.pdf_p11_c1",
+     "score": 0.4243
+    },
+    {
+     "source": "ReAct_2022.pdf",
+     "page": 16,
+     "chunk_id": "ReAct_2022.pdf_p16_c1",
+     "score": 0.8069
+    },
+    {
+     "source": "ColBERT_2020.pdf",
+     "page": 5,
+     "chunk_id": "ColBERT_2020.pdf_p5_c6",
+     "score": 0.4283
+    },
+    {
+     "source": "ReAct_2022.pdf",
+     "page": 27,
+     "chunk_id": "ReAct_2022.pdf_p27_c0",
+     "score": 0.4443
+    },
+    {
+     "source": "ReAct_2022.pdf",
+     "page": 30,
+     "chunk_id": "ReAct_2022.pdf_p30_c0",
+     "score": 0.429
+    }
+   ],
+   "metrics": {
+    "hit@1": 0.0,
+    "recall@1": 0.0,
+    "precision@1": 0.0,
+    "ndcg@1": 0.0,
+    "paper_coverage@1": 1.0,
+    "hit@3": 0.0,
+    "recall@3": 0.0,
+    "precision@3": 0.0,
+    "ndcg@3": 0.0,
+    "paper_coverage@3": 1.0,
+    "hit@5": 0.0,
+    "recall@5": 0.0,
+    "precision@5": 0.2,
+    "ndcg@5": 0.0,
+    "paper_coverage@5": 1.0,
+    "hit@8": 1.0,
+    "recall@8": 1.0,
+    "precision@8": 0.25,
+    "ndcg@8": 0.3333333333333333,
+    "paper_coverage@8": 1.0,
+    "hit@10": 1.0,
+    "recall@10": 1.0,
+    "precision@10": 0.2,
+    "ndcg@10": 0.3333333333333333,
+    "paper_coverage@10": 1.0,
+    "mrr@8": 0.14285714285714285,
+    "retrieval_latency": 0.0486677999724634
+   }
+  },
+  {
+   "id": "q036",
+   "type": "conceptual",
+   "retrieved": [
+    {
+     "source": "BERT_2018.pdf",
+     "page": 14,
+     "chunk_id": "BERT_2018.pdf_p14_c3",
+     "score": 0.8419
+    },
+    {
+     "source": "BERT_2018.pdf",
+     "page": 6,
+     "chunk_id": "BERT_2018.pdf_p6_c5",
+     "score": 0.7516
+    },
+    {
+     "source": "BERT_2018.pdf",
+     "page": 6,
+     "chunk_id": "BERT_2018.pdf_p6_c2",
+     "score": 0.8163
+    },
+    {
+     "source": "SentenceBERT_2019.pdf",
+     "page": 1,
+     "chunk_id": "SentenceBERT_2019.pdf_p1_c4",
+     "score": 0.7579
+    },
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 7,
+     "chunk_id": "LoRA_2021.pdf_p7_c2",
+     "score": 0.7737
+    },
+    {
+     "source": "ColBERT_2020.pdf",
+     "page": 8,
+     "chunk_id": "ColBERT_2020.pdf_p8_c2",
+     "score": 0.7333
+    },
+    {
+     "source": "BERT_2018.pdf",
+     "page": 8,
+     "chunk_id": "BERT_2018.pdf_p8_c4",
+     "score": 0.8076
+    },
+    {
+     "source": "BERT_2018.pdf",
+     "page": 1,
+     "chunk_id": "BERT_2018.pdf_p1_c1",
+     "score": 0.7947
+    },
+    {
+     "source": "BERT_2018.pdf",
+     "page": 6,
+     "chunk_id": "BERT_2018.pdf_p6_c3",
+     "score": 0.7595
+    },
+    {
+     "source": "BERT_2018.pdf",
+     "page": 14,
+     "chunk_id": "BERT_2018.pdf_p14_c2",
+     "score": 0.763
+    }
+   ],
+   "metrics": {
+    "hit@1": 0.0,
+    "recall@1": 0.0,
+    "precision@1": 1.0,
+    "ndcg@1": 0.0,
+    "paper_coverage@1": 1.0,
+    "hit@3": 0.0,
+    "recall@3": 0.0,
+    "precision@3": 0.3333333333333333,
+    "ndcg@3": 0.0,
+    "paper_coverage@3": 1.0,
+    "hit@5": 0.0,
+    "recall@5": 0.0,
+    "precision@5": 0.2,
+    "ndcg@5": 0.0,
+    "paper_coverage@5": 1.0,
+    "hit@8": 0.0,
+    "recall@8": 0.0,
+    "precision@8": 0.125,
+    "ndcg@8": 0.0,
+    "paper_coverage@8": 1.0,
+    "hit@10": 0.0,
+    "recall@10": 0.0,
+    "precision@10": 0.2,
+    "ndcg@10": 0.0,
+    "paper_coverage@10": 1.0,
+    "mrr@8": 0.0,
+    "retrieval_latency": 0.04175259999465197
+   }
+  },
+  {
+   "id": "q037",
+   "type": "conceptual",
+   "retrieved": [
+    {
+     "source": "ColBERT_2020.pdf",
+     "page": 2,
+     "chunk_id": "ColBERT_2020.pdf_p2_c7",
+     "score": 0.8187
+    },
+    {
+     "source": "ColBERT_2020.pdf",
+     "page": 5,
+     "chunk_id": "ColBERT_2020.pdf_p5_c6",
+     "score": 0.7566
+    },
+    {
+     "source": "ColBERT_2020.pdf",
+     "page": 9,
+     "chunk_id": "ColBERT_2020.pdf_p9_c1",
+     "score": 0.6949
+    },
+    {
+     "source": "ColBERT_2020.pdf",
+     "page": 6,
+     "chunk_id": "ColBERT_2020.pdf_p6_c2",
+     "score": 0.7392
+    },
+    {
+     "source": "ColBERT_2020.pdf",
+     "page": 1,
+     "chunk_id": "ColBERT_2020.pdf_p1_c0",
+     "score": 0.7158
+    },
+    {
+     "source": "ColBERT_2020.pdf",
+     "page": 4,
+     "chunk_id": "ColBERT_2020.pdf_p4_c1",
+     "score": 0.7074
+    },
+    {
+     "source": "ColBERT_2020.pdf",
+     "page": 2,
+     "chunk_id": "ColBERT_2020.pdf_p2_c6",
+     "score": 0.762
+    },
+    {
+     "source": "ColBERT_2020.pdf",
+     "page": 1,
+     "chunk_id": "ColBERT_2020.pdf_p1_c3",
+     "score": 0.7701
+    },
+    {
+     "source": "ColBERT_2020.pdf",
+     "page": 2,
+     "chunk_id": "ColBERT_2020.pdf_p2_c3",
+     "score": 0.7542
+    },
+    {
+     "source": "ColBERT_2020.pdf",
+     "page": 2,
+     "chunk_id": "ColBERT_2020.pdf_p2_c2",
+     "score": 0.7789
+    }
+   ],
+   "metrics": {
+    "hit@1": 0.0,
+    "recall@1": 0.0,
+    "precision@1": 1.0,
+    "ndcg@1": 0.0,
+    "paper_coverage@1": 1.0,
+    "hit@3": 0.0,
+    "recall@3": 0.0,
+    "precision@3": 0.3333333333333333,
+    "ndcg@3": 0.0,
+    "paper_coverage@3": 1.0,
+    "hit@5": 0.0,
+    "recall@5": 0.0,
+    "precision@5": 0.2,
+    "ndcg@5": 0.0,
+    "paper_coverage@5": 1.0,
+    "hit@8": 0.0,
+    "recall@8": 0.0,
+    "precision@8": 0.25,
+    "ndcg@8": 0.0,
+    "paper_coverage@8": 1.0,
+    "hit@10": 1.0,
+    "recall@10": 1.0,
+    "precision@10": 0.4,
+    "ndcg@10": 0.36181498356361597,
+    "paper_coverage@10": 1.0,
+    "mrr@8": 0.0,
+    "retrieval_latency": 0.04579630002263002
+   }
+  },
+  {
+   "id": "q038",
+   "type": "conceptual",
+   "retrieved": [
+    {
+     "source": "DPR_DensePassageRetrieval_2020.pdf",
+     "page": 6,
+     "chunk_id": "DPR_DensePassageRetrieval_2020.pdf_p6_c6",
+     "score": 0.8056
+    },
+    {
+     "source": "DPR_DensePassageRetrieval_2020.pdf",
+     "page": 3,
+     "chunk_id": "DPR_DensePassageRetrieval_2020.pdf_p3_c1",
+     "score": 0.7079
+    },
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 24,
+     "chunk_id": "LoRA_2021.pdf_p24_c2",
+     "score": 0.6883
+    },
+    {
+     "source": "SentenceBERT_2019.pdf",
+     "page": 5,
+     "chunk_id": "SentenceBERT_2019.pdf_p5_c1",
+     "score": 0.7018
+    },
+    {
+     "source": "DPR_DensePassageRetrieval_2020.pdf",
+     "page": 12,
+     "chunk_id": "DPR_DensePassageRetrieval_2020.pdf_p12_c1",
+     "score": 0.7233
+    },
+    {
+     "source": "Transformer_AttentionIsAllYouNeed_2017.pdf",
+     "page": 4,
+     "chunk_id": "Transformer_AttentionIsAllYouNeed_2017.pdf_p4_c2",
+     "score": 0.6842
+    },
+    {
+     "source": "DPR_DensePassageRetrieval_2020.pdf",
+     "page": 5,
+     "chunk_id": "DPR_DensePassageRetrieval_2020.pdf_p5_c2",
+     "score": 0.7039
+    },
+    {
+     "source": "DPR_DensePassageRetrieval_2020.pdf",
+     "page": 9,
+     "chunk_id": "DPR_DensePassageRetrieval_2020.pdf_p9_c4",
+     "score": 0.7173
+    },
+    {
+     "source": "SentenceBERT_2019.pdf",
+     "page": 8,
+     "chunk_id": "SentenceBERT_2019.pdf_p8_c0",
+     "score": 0.684
+    },
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 22,
+     "chunk_id": "LoRA_2021.pdf_p22_c3",
+     "score": 0.6835
+    }
+   ],
+   "metrics": {
+    "hit@1": 1.0,
+    "recall@1": 0.5,
+    "precision@1": 1.0,
+    "ndcg@1": 1.0,
+    "paper_coverage@1": 1.0,
+    "hit@3": 1.0,
+    "recall@3": 0.5,
+    "precision@3": 0.3333333333333333,
+    "ndcg@3": 0.6131471927654584,
+    "paper_coverage@3": 1.0,
+    "hit@5": 1.0,
+    "recall@5": 0.5,
+    "precision@5": 0.2,
+    "ndcg@5": 0.6131471927654584,
+    "paper_coverage@5": 1.0,
+    "hit@8": 1.0,
+    "recall@8": 0.5,
+    "precision@8": 0.125,
+    "ndcg@8": 0.6131471927654584,
+    "paper_coverage@8": 1.0,
+    "hit@10": 1.0,
+    "recall@10": 0.5,
+    "precision@10": 0.1,
+    "ndcg@10": 0.6131471927654584,
+    "paper_coverage@10": 1.0,
+    "mrr@8": 1.0,
+    "retrieval_latency": 0.05058439998538233
+   }
+  },
+  {
+   "id": "q039",
+   "type": "conceptual",
+   "retrieved": [
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 2,
+     "chunk_id": "LoRA_2021.pdf_p2_c2",
+     "score": 0.7361
+    },
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 23,
+     "chunk_id": "LoRA_2021.pdf_p23_c1",
+     "score": 0.6727
+    },
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 17,
+     "chunk_id": "LoRA_2021.pdf_p17_c0",
+     "score": 0.672
+    },
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 6,
+     "chunk_id": "LoRA_2021.pdf_p6_c6",
+     "score": 0.6847
+    },
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 5,
+     "chunk_id": "LoRA_2021.pdf_p5_c4",
+     "score": 0.6772
+    },
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 5,
+     "chunk_id": "LoRA_2021.pdf_p5_c1",
+     "score": 0.6849
+    },
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 1,
+     "chunk_id": "LoRA_2021.pdf_p1_c0",
+     "score": 0.6846
+    },
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 19,
+     "chunk_id": "LoRA_2021.pdf_p19_c0",
+     "score": 0.6758
+    },
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 5,
+     "chunk_id": "LoRA_2021.pdf_p5_c5",
+     "score": 0.6946
+    },
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 5,
+     "chunk_id": "LoRA_2021.pdf_p5_c3",
+     "score": 0.7132
+    }
+   ],
+   "metrics": {
+    "hit@1": 0.0,
+    "recall@1": 0.0,
+    "precision@1": 0.0,
+    "ndcg@1": 0.0,
+    "paper_coverage@1": 1.0,
+    "hit@3": 0.0,
+    "recall@3": 0.0,
+    "precision@3": 0.0,
+    "ndcg@3": 0.0,
+    "paper_coverage@3": 1.0,
+    "hit@5": 0.0,
+    "recall@5": 0.0,
+    "precision@5": 0.4,
+    "ndcg@5": 0.0,
+    "paper_coverage@5": 1.0,
+    "hit@8": 0.0,
+    "recall@8": 0.0,
+    "precision@8": 0.375,
+    "ndcg@8": 0.0,
+    "paper_coverage@8": 1.0,
+    "hit@10": 1.0,
+    "recall@10": 0.5,
+    "precision@10": 0.5,
+    "ndcg@10": 0.18457569677956817,
+    "paper_coverage@10": 1.0,
+    "mrr@8": 0.0,
+    "retrieval_latency": 0.04907390000880696
+   }
+  },
+  {
+   "id": "q040",
+   "type": "conceptual",
+   "retrieved": [
+    {
+     "source": "RAG_RetrievalAugmentedGeneration_2020.pdf",
+     "page": 8,
+     "chunk_id": "RAG_RetrievalAugmentedGeneration_2020.pdf_p8_c3",
+     "score": 0.8444
+    },
+    {
+     "source": "RAG_RetrievalAugmentedGeneration_2020.pdf",
+     "page": 9,
+     "chunk_id": "RAG_RetrievalAugmentedGeneration_2020.pdf_p9_c4",
+     "score": 0.8182
+    },
+    {
+     "source": "RAG_RetrievalAugmentedGeneration_2020.pdf",
+     "page": 9,
+     "chunk_id": "RAG_RetrievalAugmentedGeneration_2020.pdf_p9_c3",
+     "score": 0.8254
+    },
+    {
+     "source": "ColBERT_2020.pdf",
+     "page": 2,
+     "chunk_id": "ColBERT_2020.pdf_p2_c1",
+     "score": 0.7911
+    },
+    {
+     "source": "RAG_RetrievalAugmentedGeneration_2020.pdf",
+     "page": 19,
+     "chunk_id": "RAG_RetrievalAugmentedGeneration_2020.pdf_p19_c2",
+     "score": 0.8293
+    },
+    {
+     "source": "RAG_RetrievalAugmentedGeneration_2020.pdf",
+     "page": 4,
+     "chunk_id": "RAG_RetrievalAugmentedGeneration_2020.pdf_p4_c3",
+     "score": 0.7867
+    },
+    {
+     "source": "RAG_RetrievalAugmentedGeneration_2020.pdf",
+     "page": 2,
+     "chunk_id": "RAG_RetrievalAugmentedGeneration_2020.pdf_p2_c7",
+     "score": 0.8309
+    },
+    {
+     "source": "DPR_DensePassageRetrieval_2020.pdf",
+     "page": 12,
+     "chunk_id": "DPR_DensePassageRetrieval_2020.pdf_p12_c3",
+     "score": 0.7613
+    },
+    {
+     "source": "DPR_DensePassageRetrieval_2020.pdf",
+     "page": 9,
+     "chunk_id": "DPR_DensePassageRetrieval_2020.pdf_p9_c4",
+     "score": 0.7682
+    },
+    {
+     "source": "RAG_RetrievalAugmentedGeneration_2020.pdf",
+     "page": 5,
+     "chunk_id": "RAG_RetrievalAugmentedGeneration_2020.pdf_p5_c5",
+     "score": 0.7889
+    }
+   ],
+   "metrics": {
+    "hit@1": 1.0,
+    "recall@1": 0.5,
+    "precision@1": 1.0,
+    "ndcg@1": 1.0,
+    "paper_coverage@1": 1.0,
+    "hit@3": 1.0,
+    "recall@3": 0.5,
+    "precision@3": 0.3333333333333333,
+    "ndcg@3": 0.6131471927654584,
+    "paper_coverage@3": 1.0,
+    "hit@5": 1.0,
+    "recall@5": 0.5,
+    "precision@5": 0.2,
+    "ndcg@5": 0.6131471927654584,
+    "paper_coverage@5": 1.0,
+    "hit@8": 1.0,
+    "recall@8": 0.5,
+    "precision@8": 0.125,
+    "ndcg@8": 0.6131471927654584,
+    "paper_coverage@8": 1.0,
+    "hit@10": 1.0,
+    "recall@10": 0.5,
+    "precision@10": 0.1,
+    "ndcg@10": 0.6131471927654584,
+    "paper_coverage@10": 1.0,
+    "mrr@8": 1.0,
+    "retrieval_latency": 0.04606260001310147
+   }
+  },
+  {
+   "id": "q041",
+   "type": "conceptual",
+   "retrieved": [
+    {
+     "source": "ReAct_2022.pdf",
+     "page": 3,
+     "chunk_id": "ReAct_2022.pdf_p3_c4",
+     "score": 0.7699
+    },
+    {
+     "source": "ReAct_2022.pdf",
+     "page": 9,
+     "chunk_id": "ReAct_2022.pdf_p9_c4",
+     "score": 0.7
+    },
+    {
+     "source": "ReAct_2022.pdf",
+     "page": 7,
+     "chunk_id": "ReAct_2022.pdf_p7_c0",
+     "score": 0.6926
+    },
+    {
+     "source": "ReAct_2022.pdf",
+     "page": 4,
+     "chunk_id": "ReAct_2022.pdf_p4_c2",
+     "score": 0.7402
+    },
+    {
+     "source": "ReAct_2022.pdf",
+     "page": 10,
+     "chunk_id": "ReAct_2022.pdf_p10_c2",
+     "score": 0.708
+    },
+    {
+     "source": "ReAct_2022.pdf",
+     "page": 3,
+     "chunk_id": "ReAct_2022.pdf_p3_c3",
+     "score": 0.7039
+    },
+    {
+     "source": "ReAct_2022.pdf",
+     "page": 4,
+     "chunk_id": "ReAct_2022.pdf_p4_c1",
+     "score": 0.7263
+    },
+    {
+     "source": "ReAct_2022.pdf",
+     "page": 15,
+     "chunk_id": "ReAct_2022.pdf_p15_c3",
+     "score": 0.6775
+    },
+    {
+     "source": "ReAct_2022.pdf",
+     "page": 5,
+     "chunk_id": "ReAct_2022.pdf_p5_c2",
+     "score": 0.6889
+    },
+    {
+     "source": "ReAct_2022.pdf",
+     "page": 8,
+     "chunk_id": "ReAct_2022.pdf_p8_c4",
+     "score": 0.6975
+    }
+   ],
+   "metrics": {
+    "hit@1": 1.0,
+    "recall@1": 0.5,
+    "precision@1": 1.0,
+    "ndcg@1": 1.0,
+    "paper_coverage@1": 1.0,
+    "hit@3": 1.0,
+    "recall@3": 0.5,
+    "precision@3": 0.3333333333333333,
+    "ndcg@3": 0.6131471927654584,
+    "paper_coverage@3": 1.0,
+    "hit@5": 1.0,
+    "recall@5": 0.5,
+    "precision@5": 0.2,
+    "ndcg@5": 0.6131471927654584,
+    "paper_coverage@5": 1.0,
+    "hit@8": 1.0,
+    "recall@8": 1.0,
+    "precision@8": 0.25,
+    "ndcg@8": 0.8315546295836225,
+    "paper_coverage@8": 1.0,
+    "hit@10": 1.0,
+    "recall@10": 1.0,
+    "precision@10": 0.2,
+    "ndcg@10": 0.8315546295836225,
+    "paper_coverage@10": 1.0,
+    "mrr@8": 1.0,
+    "retrieval_latency": 0.053665900020860136
+   }
+  },
+  {
+   "id": "q042",
+   "type": "conceptual",
+   "retrieved": [
+    {
+     "source": "SentenceBERT_2019.pdf",
+     "page": 2,
+     "chunk_id": "SentenceBERT_2019.pdf_p2_c0",
+     "score": 0.8014
+    },
+    {
+     "source": "SentenceBERT_2019.pdf",
+     "page": 1,
+     "chunk_id": "SentenceBERT_2019.pdf_p1_c2",
+     "score": 0.7765
+    },
+    {
+     "source": "SentenceBERT_2019.pdf",
+     "page": 3,
+     "chunk_id": "SentenceBERT_2019.pdf_p3_c2",
+     "score": 0.7586
+    },
+    {
+     "source": "SentenceBERT_2019.pdf",
+     "page": 3,
+     "chunk_id": "SentenceBERT_2019.pdf_p3_c3",
+     "score": 0.7629
+    },
+    {
+     "source": "SentenceBERT_2019.pdf",
+     "page": 1,
+     "chunk_id": "SentenceBERT_2019.pdf_p1_c4",
+     "score": 0.7417
+    },
+    {
+     "source": "SentenceBERT_2019.pdf",
+     "page": 7,
+     "chunk_id": "SentenceBERT_2019.pdf_p7_c2",
+     "score": 0.7711
+    },
+    {
+     "source": "SentenceBERT_2019.pdf",
+     "page": 1,
+     "chunk_id": "SentenceBERT_2019.pdf_p1_c5",
+     "score": 0.7708
+    },
+    {
+     "source": "SentenceBERT_2019.pdf",
+     "page": 3,
+     "chunk_id": "SentenceBERT_2019.pdf_p3_c1",
+     "score": 0.7492
+    },
+    {
+     "source": "SentenceBERT_2019.pdf",
+     "page": 4,
+     "chunk_id": "SentenceBERT_2019.pdf_p4_c3",
+     "score": 0.7703
+    },
+    {
+     "source": "BERT_2018.pdf",
+     "page": 4,
+     "chunk_id": "BERT_2018.pdf_p4_c1",
+     "score": 0.7377
+    }
+   ],
+   "metrics": {
+    "hit@1": 0.0,
+    "recall@1": 0.0,
+    "precision@1": 0.0,
+    "ndcg@1": 0.0,
+    "paper_coverage@1": 1.0,
+    "hit@3": 1.0,
+    "recall@3": 1.0,
+    "precision@3": 0.3333333333333333,
+    "ndcg@3": 0.6131471927654584,
+    "paper_coverage@3": 1.0,
+    "hit@5": 1.0,
+    "recall@5": 1.0,
+    "precision@5": 0.4,
+    "ndcg@5": 0.6131471927654584,
+    "paper_coverage@5": 1.0,
+    "hit@8": 1.0,
+    "recall@8": 1.0,
+    "precision@8": 0.375,
+    "ndcg@8": 0.6131471927654584,
+    "paper_coverage@8": 1.0,
+    "hit@10": 1.0,
+    "recall@10": 1.0,
+    "precision@10": 0.3,
+    "ndcg@10": 0.6131471927654584,
+    "paper_coverage@10": 1.0,
+    "mrr@8": 0.3333333333333333,
+    "retrieval_latency": 0.05871419998584315
+   }
+  },
+  {
+   "id": "q043",
+   "type": "conceptual",
+   "retrieved": [
+    {
+     "source": "Transformer_AttentionIsAllYouNeed_2017.pdf",
+     "page": 10,
+     "chunk_id": "Transformer_AttentionIsAllYouNeed_2017.pdf_p10_c1",
+     "score": 0.8341
+    },
+    {
+     "source": "Transformer_AttentionIsAllYouNeed_2017.pdf",
+     "page": 2,
+     "chunk_id": "Transformer_AttentionIsAllYouNeed_2017.pdf_p2_c0",
+     "score": 0.788
+    },
+    {
+     "source": "BERT_2018.pdf",
+     "page": 1,
+     "chunk_id": "BERT_2018.pdf_p1_c5",
+     "score": 0.7154
+    },
+    {
+     "source": "BERT_2018.pdf",
+     "page": 13,
+     "chunk_id": "BERT_2018.pdf_p13_c0",
+     "score": 0.7171
+    },
+    {
+     "source": "Transformer_AttentionIsAllYouNeed_2017.pdf",
+     "page": 2,
+     "chunk_id": "Transformer_AttentionIsAllYouNeed_2017.pdf_p2_c3",
+     "score": 0.7416
+    },
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 9,
+     "chunk_id": "LoRA_2021.pdf_p9_c0",
+     "score": 0.74
+    },
+    {
+     "source": "Transformer_AttentionIsAllYouNeed_2017.pdf",
+     "page": 2,
+     "chunk_id": "Transformer_AttentionIsAllYouNeed_2017.pdf_p2_c5",
+     "score": 0.7356
+    },
+    {
+     "source": "Transformer_AttentionIsAllYouNeed_2017.pdf",
+     "page": 2,
+     "chunk_id": "Transformer_AttentionIsAllYouNeed_2017.pdf_p2_c2",
+     "score": 0.8291
+    },
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 2,
+     "chunk_id": "LoRA_2021.pdf_p2_c5",
+     "score": 0.7318
+    },
+    {
+     "source": "RAG_RetrievalAugmentedGeneration_2020.pdf",
+     "page": 3,
+     "chunk_id": "RAG_RetrievalAugmentedGeneration_2020.pdf_p3_c4",
+     "score": 0.7244
+    }
+   ],
+   "metrics": {
+    "hit@1": 0.0,
+    "recall@1": 0.0,
+    "precision@1": 0.0,
+    "ndcg@1": 0.0,
+    "paper_coverage@1": 1.0,
+    "hit@3": 0.0,
+    "recall@3": 0.0,
+    "precision@3": 0.3333333333333333,
+    "ndcg@3": 0.0,
+    "paper_coverage@3": 1.0,
+    "hit@5": 1.0,
+    "recall@5": 0.5,
+    "precision@5": 0.4,
+    "ndcg@5": 0.23719771276929622,
+    "paper_coverage@5": 1.0,
+    "hit@8": 1.0,
+    "recall@8": 0.5,
+    "precision@8": 0.5,
+    "ndcg@8": 0.23719771276929622,
+    "paper_coverage@8": 1.0,
+    "hit@10": 1.0,
+    "recall@10": 0.5,
+    "precision@10": 0.4,
+    "ndcg@10": 0.23719771276929622,
+    "paper_coverage@10": 1.0,
+    "mrr@8": 0.2,
+    "retrieval_latency": 0.046730400004889816
+   }
+  },
+  {
+   "id": "q044",
+   "type": "conceptual",
+   "retrieved": [
+    {
+     "source": "BERT_2018.pdf",
+     "page": 7,
+     "chunk_id": "BERT_2018.pdf_p7_c1",
+     "score": 0.8132
+    },
+    {
+     "source": "BERT_2018.pdf",
+     "page": 5,
+     "chunk_id": "BERT_2018.pdf_p5_c2",
+     "score": 0.6892
+    },
+    {
+     "source": "RAG_RetrievalAugmentedGeneration_2020.pdf",
+     "page": 18,
+     "chunk_id": "RAG_RetrievalAugmentedGeneration_2020.pdf_p18_c4",
+     "score": 0.6863
+    },
+    {
+     "source": "DPR_DensePassageRetrieval_2020.pdf",
+     "page": 13,
+     "chunk_id": "DPR_DensePassageRetrieval_2020.pdf_p13_c3",
+     "score": 0.7146
+    },
+    {
+     "source": "RAG_RetrievalAugmentedGeneration_2020.pdf",
+     "page": 6,
+     "chunk_id": "RAG_RetrievalAugmentedGeneration_2020.pdf_p6_c2",
+     "score": 0.7042
+    },
+    {
+     "source": "BERT_2018.pdf",
+     "page": 4,
+     "chunk_id": "BERT_2018.pdf_p4_c0",
+     "score": 0.6956
+    },
+    {
+     "source": "ColBERT_2020.pdf",
+     "page": 6,
+     "chunk_id": "ColBERT_2020.pdf_p6_c7",
+     "score": 0.6872
+    },
+    {
+     "source": "BERT_2018.pdf",
+     "page": 6,
+     "chunk_id": "BERT_2018.pdf_p6_c3",
+     "score": 0.704
+    },
+    {
+     "source": "SentenceBERT_2019.pdf",
+     "page": 2,
+     "chunk_id": "SentenceBERT_2019.pdf_p2_c3",
+     "score": 0.6836
+    },
+    {
+     "source": "DPR_DensePassageRetrieval_2020.pdf",
+     "page": 7,
+     "chunk_id": "DPR_DensePassageRetrieval_2020.pdf_p7_c3",
+     "score": 0.6918
+    }
+   ],
+   "metrics": {
+    "hit@1": 1.0,
+    "recall@1": 0.5,
+    "precision@1": 1.0,
+    "ndcg@1": 1.0,
+    "paper_coverage@1": 1.0,
+    "hit@3": 1.0,
+    "recall@3": 0.5,
+    "precision@3": 0.3333333333333333,
+    "ndcg@3": 0.6131471927654584,
+    "paper_coverage@3": 1.0,
+    "hit@5": 1.0,
+    "recall@5": 0.5,
+    "precision@5": 0.2,
+    "ndcg@5": 0.6131471927654584,
+    "paper_coverage@5": 1.0,
+    "hit@8": 1.0,
+    "recall@8": 0.5,
+    "precision@8": 0.25,
+    "ndcg@8": 0.6131471927654584,
+    "paper_coverage@8": 1.0,
+    "hit@10": 1.0,
+    "recall@10": 0.5,
+    "precision@10": 0.2,
+    "ndcg@10": 0.6131471927654584,
+    "paper_coverage@10": 1.0,
+    "mrr@8": 1.0,
+    "retrieval_latency": 0.041438399988692254
+   }
+  },
+  {
+   "id": "q045",
+   "type": "conceptual",
+   "retrieved": [
+    {
+     "source": "ColBERT_2020.pdf",
+     "page": 1,
+     "chunk_id": "ColBERT_2020.pdf_p1_c2",
+     "score": 0.8325
+    },
+    {
+     "source": "DPR_DensePassageRetrieval_2020.pdf",
+     "page": 4,
+     "chunk_id": "DPR_DensePassageRetrieval_2020.pdf_p4_c5",
+     "score": 0.7588
+    },
+    {
+     "source": "ColBERT_2020.pdf",
+     "page": 6,
+     "chunk_id": "ColBERT_2020.pdf_p6_c2",
+     "score": 0.8059
+    },
+    {
+     "source": "ColBERT_2020.pdf",
+     "page": 8,
+     "chunk_id": "ColBERT_2020.pdf_p8_c3",
+     "score": 0.7672
+    },
+    {
+     "source": "ColBERT_2020.pdf",
+     "page": 5,
+     "chunk_id": "ColBERT_2020.pdf_p5_c6",
+     "score": 0.7985
+    },
+    {
+     "source": "ColBERT_2020.pdf",
+     "page": 1,
+     "chunk_id": "ColBERT_2020.pdf_p1_c3",
+     "score": 0.7713
+    },
+    {
+     "source": "ColBERT_2020.pdf",
+     "page": 7,
+     "chunk_id": "ColBERT_2020.pdf_p7_c6",
+     "score": 0.7579
+    },
+    {
+     "source": "ColBERT_2020.pdf",
+     "page": 1,
+     "chunk_id": "ColBERT_2020.pdf_p1_c5",
+     "score": 0.7541
+    },
+    {
+     "source": "ColBERT_2020.pdf",
+     "page": 9,
+     "chunk_id": "ColBERT_2020.pdf_p9_c4",
+     "score": 0.767
+    },
+    {
+     "source": "ColBERT_2020.pdf",
+     "page": 9,
+     "chunk_id": "ColBERT_2020.pdf_p9_c0",
+     "score": 0.7612
+    }
+   ],
+   "metrics": {
+    "hit@1": 0.0,
+    "recall@1": 0.0,
+    "precision@1": 0.0,
+    "ndcg@1": 0.0,
+    "paper_coverage@1": 1.0,
+    "hit@3": 0.0,
+    "recall@3": 0.0,
+    "precision@3": 0.0,
+    "ndcg@3": 0.0,
+    "paper_coverage@3": 1.0,
+    "hit@5": 1.0,
+    "recall@5": 0.5,
+    "precision@5": 0.2,
+    "ndcg@5": 0.2640681225725909,
+    "paper_coverage@5": 1.0,
+    "hit@8": 1.0,
+    "recall@8": 0.5,
+    "precision@8": 0.25,
+    "ndcg@8": 0.2640681225725909,
+    "paper_coverage@8": 1.0,
+    "hit@10": 1.0,
+    "recall@10": 0.5,
+    "precision@10": 0.2,
+    "ndcg@10": 0.2640681225725909,
+    "paper_coverage@10": 1.0,
+    "mrr@8": 0.25,
+    "retrieval_latency": 0.061457900010282174
+   }
+  },
+  {
+   "id": "q046",
+   "type": "conceptual",
+   "retrieved": [
+    {
+     "source": "DPR_DensePassageRetrieval_2020.pdf",
+     "page": 1,
+     "chunk_id": "DPR_DensePassageRetrieval_2020.pdf_p1_c2",
+     "score": 0.8042
+    },
+    {
+     "source": "DPR_DensePassageRetrieval_2020.pdf",
+     "page": 9,
+     "chunk_id": "DPR_DensePassageRetrieval_2020.pdf_p9_c4",
+     "score": 0.7977
+    },
+    {
+     "source": "DPR_DensePassageRetrieval_2020.pdf",
+     "page": 7,
+     "chunk_id": "DPR_DensePassageRetrieval_2020.pdf_p7_c0",
+     "score": 0.7438
+    },
+    {
+     "source": "DPR_DensePassageRetrieval_2020.pdf",
+     "page": 8,
+     "chunk_id": "DPR_DensePassageRetrieval_2020.pdf_p8_c3",
+     "score": 0.7902
+    },
+    {
+     "source": "DPR_DensePassageRetrieval_2020.pdf",
+     "page": 12,
+     "chunk_id": "DPR_DensePassageRetrieval_2020.pdf_p12_c0",
+     "score": 0.7475
+    },
+    {
+     "source": "RAG_RetrievalAugmentedGeneration_2020.pdf",
+     "page": 5,
+     "chunk_id": "RAG_RetrievalAugmentedGeneration_2020.pdf_p5_c5",
+     "score": 0.7644
+    },
+    {
+     "source": "DPR_DensePassageRetrieval_2020.pdf",
+     "page": 3,
+     "chunk_id": "DPR_DensePassageRetrieval_2020.pdf_p3_c0",
+     "score": 0.7275
+    },
+    {
+     "source": "RAG_RetrievalAugmentedGeneration_2020.pdf",
+     "page": 3,
+     "chunk_id": "RAG_RetrievalAugmentedGeneration_2020.pdf_p3_c3",
+     "score": 0.7326
+    },
+    {
+     "source": "DPR_DensePassageRetrieval_2020.pdf",
+     "page": 5,
+     "chunk_id": "DPR_DensePassageRetrieval_2020.pdf_p5_c1",
+     "score": 0.7576
+    },
+    {
+     "source": "RAG_RetrievalAugmentedGeneration_2020.pdf",
+     "page": 18,
+     "chunk_id": "RAG_RetrievalAugmentedGeneration_2020.pdf_p18_c0",
+     "score": 0.7259
+    }
+   ],
+   "metrics": {
+    "hit@1": 0.0,
+    "recall@1": 0.0,
+    "precision@1": 0.0,
+    "ndcg@1": 0.0,
+    "paper_coverage@1": 1.0,
+    "hit@3": 0.0,
+    "recall@3": 0.0,
+    "precision@3": 0.0,
+    "ndcg@3": 0.0,
+    "paper_coverage@3": 1.0,
+    "hit@5": 0.0,
+    "recall@5": 0.0,
+    "precision@5": 0.2,
+    "ndcg@5": 0.0,
+    "paper_coverage@5": 1.0,
+    "hit@8": 0.0,
+    "recall@8": 0.0,
+    "precision@8": 0.125,
+    "ndcg@8": 0.0,
+    "paper_coverage@8": 1.0,
+    "hit@10": 0.0,
+    "recall@10": 0.0,
+    "precision@10": 0.1,
+    "ndcg@10": 0.0,
+    "paper_coverage@10": 1.0,
+    "mrr@8": 0.0,
+    "retrieval_latency": 0.05115129999467172
+   }
+  },
+  {
+   "id": "q047",
+   "type": "conceptual",
+   "retrieved": [
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 4,
+     "chunk_id": "LoRA_2021.pdf_p4_c3",
+     "score": 0.865
+    },
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 20,
+     "chunk_id": "LoRA_2021.pdf_p20_c1",
+     "score": 0.8031
+    },
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 5,
+     "chunk_id": "LoRA_2021.pdf_p5_c3",
+     "score": 0.7786
+    },
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 12,
+     "chunk_id": "LoRA_2021.pdf_p12_c3",
+     "score": 0.8176
+    },
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 20,
+     "chunk_id": "LoRA_2021.pdf_p20_c2",
+     "score": 0.7831
+    },
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 9,
+     "chunk_id": "LoRA_2021.pdf_p9_c2",
+     "score": 0.769
+    },
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 5,
+     "chunk_id": "LoRA_2021.pdf_p5_c0",
+     "score": 0.7896
+    },
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 2,
+     "chunk_id": "LoRA_2021.pdf_p2_c2",
+     "score": 0.8249
+    },
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 12,
+     "chunk_id": "LoRA_2021.pdf_p12_c4",
+     "score": 0.8594
+    },
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 8,
+     "chunk_id": "LoRA_2021.pdf_p8_c2",
+     "score": 0.8274
+    }
+   ],
+   "metrics": {
+    "hit@1": 0.0,
+    "recall@1": 0.0,
+    "precision@1": 0.0,
+    "ndcg@1": 0.0,
+    "paper_coverage@1": 1.0,
+    "hit@3": 0.0,
+    "recall@3": 0.0,
+    "precision@3": 0.0,
+    "ndcg@3": 0.0,
+    "paper_coverage@3": 1.0,
+    "hit@5": 0.0,
+    "recall@5": 0.0,
+    "precision@5": 0.0,
+    "ndcg@5": 0.0,
+    "paper_coverage@5": 1.0,
+    "hit@8": 1.0,
+    "recall@8": 0.5,
+    "precision@8": 0.125,
+    "ndcg@8": 0.21840743681816419,
+    "paper_coverage@8": 1.0,
+    "hit@10": 1.0,
+    "recall@10": 0.5,
+    "precision@10": 0.1,
+    "ndcg@10": 0.21840743681816419,
+    "paper_coverage@10": 1.0,
+    "mrr@8": 0.16666666666666666,
+    "retrieval_latency": 0.0477252000127919
+   }
+  },
+  {
+   "id": "q048",
+   "type": "conceptual",
+   "retrieved": [
+    {
+     "source": "RAG_RetrievalAugmentedGeneration_2020.pdf",
+     "page": 6,
+     "chunk_id": "RAG_RetrievalAugmentedGeneration_2020.pdf_p6_c3",
+     "score": 0.8848
+    },
+    {
+     "source": "RAG_RetrievalAugmentedGeneration_2020.pdf",
+     "page": 4,
+     "chunk_id": "RAG_RetrievalAugmentedGeneration_2020.pdf_p4_c0",
+     "score": 0.7391
+    },
+    {
+     "source": "RAG_RetrievalAugmentedGeneration_2020.pdf",
+     "page": 5,
+     "chunk_id": "RAG_RetrievalAugmentedGeneration_2020.pdf_p5_c0",
+     "score": 0.7185
+    },
+    {
+     "source": "RAG_RetrievalAugmentedGeneration_2020.pdf",
+     "page": 6,
+     "chunk_id": "RAG_RetrievalAugmentedGeneration_2020.pdf_p6_c4",
+     "score": 0.8121
+    },
+    {
+     "source": "RAG_RetrievalAugmentedGeneration_2020.pdf",
+     "page": 18,
+     "chunk_id": "RAG_RetrievalAugmentedGeneration_2020.pdf_p18_c0",
+     "score": 0.7023
+    },
+    {
+     "source": "RAG_RetrievalAugmentedGeneration_2020.pdf",
+     "page": 6,
+     "chunk_id": "RAG_RetrievalAugmentedGeneration_2020.pdf_p6_c1",
+     "score": 0.7592
+    },
+    {
+     "source": "RAG_RetrievalAugmentedGeneration_2020.pdf",
+     "page": 2,
+     "chunk_id": "RAG_RetrievalAugmentedGeneration_2020.pdf_p2_c5",
+     "score": 0.7473
+    },
+    {
+     "source": "BERT_2018.pdf",
+     "page": 7,
+     "chunk_id": "BERT_2018.pdf_p7_c2",
+     "score": 0.7548
+    },
+    {
+     "source": "RAG_RetrievalAugmentedGeneration_2020.pdf",
+     "page": 5,
+     "chunk_id": "RAG_RetrievalAugmentedGeneration_2020.pdf_p5_c1",
+     "score": 0.7718
+    },
+    {
+     "source": "RAG_RetrievalAugmentedGeneration_2020.pdf",
+     "page": 8,
+     "chunk_id": "RAG_RetrievalAugmentedGeneration_2020.pdf_p8_c0",
+     "score": 0.7995
+    }
+   ],
+   "metrics": {
+    "hit@1": 1.0,
+    "recall@1": 1.0,
+    "precision@1": 1.0,
+    "ndcg@1": 1.0,
+    "paper_coverage@1": 1.0,
+    "hit@3": 1.0,
+    "recall@3": 1.0,
+    "precision@3": 0.3333333333333333,
+    "ndcg@3": 1.0,
+    "paper_coverage@3": 1.0,
+    "hit@5": 1.0,
+    "recall@5": 1.0,
+    "precision@5": 0.4,
+    "ndcg@5": 1.0,
+    "paper_coverage@5": 1.0,
+    "hit@8": 1.0,
+    "recall@8": 1.0,
+    "precision@8": 0.375,
+    "ndcg@8": 1.0,
+    "paper_coverage@8": 1.0,
+    "hit@10": 1.0,
+    "recall@10": 1.0,
+    "precision@10": 0.3,
+    "ndcg@10": 1.0,
+    "paper_coverage@10": 1.0,
+    "mrr@8": 1.0,
+    "retrieval_latency": 0.052453999989666045
+   }
+  },
+  {
+   "id": "q049",
+   "type": "conceptual",
+   "retrieved": [
+    {
+     "source": "ReAct_2022.pdf",
+     "page": 9,
+     "chunk_id": "ReAct_2022.pdf_p9_c7",
+     "score": 0.8683
+    },
+    {
+     "source": "ReAct_2022.pdf",
+     "page": 9,
+     "chunk_id": "ReAct_2022.pdf_p9_c2",
+     "score": 0.7954
+    },
+    {
+     "source": "ReAct_2022.pdf",
+     "page": 6,
+     "chunk_id": "ReAct_2022.pdf_p6_c4",
+     "score": 0.7757
+    },
+    {
+     "source": "ReAct_2022.pdf",
+     "page": 4,
+     "chunk_id": "ReAct_2022.pdf_p4_c2",
+     "score": 0.7936
+    },
+    {
+     "source": "ReAct_2022.pdf",
+     "page": 4,
+     "chunk_id": "ReAct_2022.pdf_p4_c3",
+     "score": 0.7863
+    },
+    {
+     "source": "ReAct_2022.pdf",
+     "page": 3,
+     "chunk_id": "ReAct_2022.pdf_p3_c4",
+     "score": 0.813
+    },
+    {
+     "source": "ReAct_2022.pdf",
+     "page": 6,
+     "chunk_id": "ReAct_2022.pdf_p6_c2",
+     "score": 0.8268
+    },
+    {
+     "source": "ReAct_2022.pdf",
+     "page": 8,
+     "chunk_id": "ReAct_2022.pdf_p8_c2",
+     "score": 0.7981
+    },
+    {
+     "source": "ReAct_2022.pdf",
+     "page": 1,
+     "chunk_id": "ReAct_2022.pdf_p1_c0",
+     "score": 0.855
+    },
+    {
+     "source": "ReAct_2022.pdf",
+     "page": 10,
+     "chunk_id": "ReAct_2022.pdf_p10_c2",
+     "score": 0.7837
+    }
+   ],
+   "metrics": {
+    "hit@1": 0.0,
+    "recall@1": 0.0,
+    "precision@1": 0.0,
+    "ndcg@1": 0.0,
+    "paper_coverage@1": 1.0,
+    "hit@3": 0.0,
+    "recall@3": 0.0,
+    "precision@3": 0.0,
+    "ndcg@3": 0.0,
+    "paper_coverage@3": 1.0,
+    "hit@5": 0.0,
+    "recall@5": 0.0,
+    "precision@5": 0.0,
+    "ndcg@5": 0.0,
+    "paper_coverage@5": 1.0,
+    "hit@8": 0.0,
+    "recall@8": 0.0,
+    "precision@8": 0.0,
+    "ndcg@8": 0.0,
+    "paper_coverage@8": 1.0,
+    "hit@10": 0.0,
+    "recall@10": 0.0,
+    "precision@10": 0.1,
+    "ndcg@10": 0.0,
+    "paper_coverage@10": 1.0,
+    "mrr@8": 0.0,
+    "retrieval_latency": 0.051779900008114055
+   }
+  },
+  {
+   "id": "q050",
+   "type": "conceptual",
+   "retrieved": [
+    {
+     "source": "SentenceBERT_2019.pdf",
+     "page": 2,
+     "chunk_id": "SentenceBERT_2019.pdf_p2_c3",
+     "score": 0.8305
+    },
+    {
+     "source": "SentenceBERT_2019.pdf",
+     "page": 5,
+     "chunk_id": "SentenceBERT_2019.pdf_p5_c4",
+     "score": 0.7821
+    },
+    {
+     "source": "ColBERT_2020.pdf",
+     "page": 9,
+     "chunk_id": "ColBERT_2020.pdf_p9_c2",
+     "score": 0.7656
+    },
+    {
+     "source": "BERT_2018.pdf",
+     "page": 14,
+     "chunk_id": "BERT_2018.pdf_p14_c2",
+     "score": 0.7694
+    },
+    {
+     "source": "SentenceBERT_2019.pdf",
+     "page": 4,
+     "chunk_id": "SentenceBERT_2019.pdf_p4_c4",
+     "score": 0.8285
+    },
+    {
+     "source": "BERT_2018.pdf",
+     "page": 5,
+     "chunk_id": "BERT_2018.pdf_p5_c0",
+     "score": 0.7716
+    },
+    {
+     "source": "SentenceBERT_2019.pdf",
+     "page": 1,
+     "chunk_id": "SentenceBERT_2019.pdf_p1_c4",
+     "score": 0.8151
+    },
+    {
+     "source": "BERT_2018.pdf",
+     "page": 6,
+     "chunk_id": "BERT_2018.pdf_p6_c2",
+     "score": 0.7792
+    },
+    {
+     "source": "SentenceBERT_2019.pdf",
+     "page": 8,
+     "chunk_id": "SentenceBERT_2019.pdf_p8_c1",
+     "score": 0.7698
+    },
+    {
+     "source": "SentenceBERT_2019.pdf",
+     "page": 2,
+     "chunk_id": "SentenceBERT_2019.pdf_p2_c2",
+     "score": 0.8148
+    }
+   ],
+   "metrics": {
+    "hit@1": 0.0,
+    "recall@1": 0.0,
+    "precision@1": 0.0,
+    "ndcg@1": 0.0,
+    "paper_coverage@1": 1.0,
+    "hit@3": 0.0,
+    "recall@3": 0.0,
+    "precision@3": 0.0,
+    "ndcg@3": 0.0,
+    "paper_coverage@3": 1.0,
+    "hit@5": 0.0,
+    "recall@5": 0.0,
+    "precision@5": 0.0,
+    "ndcg@5": 0.0,
+    "paper_coverage@5": 1.0,
+    "hit@8": 0.0,
+    "recall@8": 0.0,
+    "precision@8": 0.0,
+    "ndcg@8": 0.0,
+    "paper_coverage@8": 1.0,
+    "hit@10": 0.0,
+    "recall@10": 0.0,
+    "precision@10": 0.0,
+    "ndcg@10": 0.0,
+    "paper_coverage@10": 1.0,
+    "mrr@8": 0.0,
+    "retrieval_latency": 0.047807700000703335
+   }
+  },
+  {
+   "id": "q051",
+   "type": "conceptual",
+   "retrieved": [
+    {
+     "source": "Transformer_AttentionIsAllYouNeed_2017.pdf",
+     "page": 1,
+     "chunk_id": "Transformer_AttentionIsAllYouNeed_2017.pdf_p1_c2",
+     "score": 0.8759
+    },
+    {
+     "source": "BERT_2018.pdf",
+     "page": 13,
+     "chunk_id": "BERT_2018.pdf_p13_c0",
+     "score": 0.72
+    },
+    {
+     "source": "Transformer_AttentionIsAllYouNeed_2017.pdf",
+     "page": 10,
+     "chunk_id": "Transformer_AttentionIsAllYouNeed_2017.pdf_p10_c1",
+     "score": 0.7633
+    },
+    {
+     "source": "BERT_2018.pdf",
+     "page": 4,
+     "chunk_id": "BERT_2018.pdf_p4_c6",
+     "score": 0.7208
+    },
+    {
+     "source": "Transformer_AttentionIsAllYouNeed_2017.pdf",
+     "page": 9,
+     "chunk_id": "Transformer_AttentionIsAllYouNeed_2017.pdf_p9_c2",
+     "score": 0.8751
+    },
+    {
+     "source": "BERT_2018.pdf",
+     "page": 9,
+     "chunk_id": "BERT_2018.pdf_p9_c4",
+     "score": 0.7712
+    },
+    {
+     "source": "Transformer_AttentionIsAllYouNeed_2017.pdf",
+     "page": 2,
+     "chunk_id": "Transformer_AttentionIsAllYouNeed_2017.pdf_p2_c0",
+     "score": 0.7198
+    },
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 9,
+     "chunk_id": "LoRA_2021.pdf_p9_c0",
+     "score": 0.7196
+    },
+    {
+     "source": "BERT_2018.pdf",
+     "page": 4,
+     "chunk_id": "BERT_2018.pdf_p4_c1",
+     "score": 0.7181
+    },
+    {
+     "source": "BERT_2018.pdf",
+     "page": 1,
+     "chunk_id": "BERT_2018.pdf_p1_c4",
+     "score": 0.7371
+    }
+   ],
+   "metrics": {
+    "hit@1": 0.0,
+    "recall@1": 0.0,
+    "precision@1": 0.0,
+    "ndcg@1": 0.0,
+    "paper_coverage@1": 1.0,
+    "hit@3": 1.0,
+    "recall@3": 0.5,
+    "precision@3": 0.3333333333333333,
+    "ndcg@3": 0.3065735963827292,
+    "paper_coverage@3": 1.0,
+    "hit@5": 1.0,
+    "recall@5": 1.0,
+    "precision@5": 0.4,
+    "ndcg@5": 0.5437713091520254,
+    "paper_coverage@5": 1.0,
+    "hit@8": 1.0,
+    "recall@8": 1.0,
+    "precision@8": 0.25,
+    "ndcg@8": 0.5437713091520254,
+    "paper_coverage@8": 1.0,
+    "hit@10": 1.0,
+    "recall@10": 1.0,
+    "precision@10": 0.2,
+    "ndcg@10": 0.5437713091520254,
+    "paper_coverage@10": 1.0,
+    "mrr@8": 0.3333333333333333,
+    "retrieval_latency": 0.04132530000060797
+   }
+  },
+  {
+   "id": "q052",
+   "type": "conceptual",
+   "retrieved": [
+    {
+     "source": "BERT_2018.pdf",
+     "page": 14,
+     "chunk_id": "BERT_2018.pdf_p14_c1",
+     "score": 0.8272
+    },
+    {
+     "source": "BERT_2018.pdf",
+     "page": 9,
+     "chunk_id": "BERT_2018.pdf_p9_c1",
+     "score": 0.8244
+    },
+    {
+     "source": "BERT_2018.pdf",
+     "page": 3,
+     "chunk_id": "BERT_2018.pdf_p3_c2",
+     "score": 0.8213
+    },
+    {
+     "source": "BERT_2018.pdf",
+     "page": 4,
+     "chunk_id": "BERT_2018.pdf_p4_c2",
+     "score": 0.787
+    },
+    {
+     "source": "BERT_2018.pdf",
+     "page": 16,
+     "chunk_id": "BERT_2018.pdf_p16_c3",
+     "score": 0.797
+    },
+    {
+     "source": "BERT_2018.pdf",
+     "page": 12,
+     "chunk_id": "BERT_2018.pdf_p12_c0",
+     "score": 0.7726
+    },
+    {
+     "source": "BERT_2018.pdf",
+     "page": 3,
+     "chunk_id": "BERT_2018.pdf_p3_c1",
+     "score": 0.7539
+    },
+    {
+     "source": "BERT_2018.pdf",
+     "page": 5,
+     "chunk_id": "BERT_2018.pdf_p5_c2",
+     "score": 0.7727
+    },
+    {
+     "source": "ColBERT_2020.pdf",
+     "page": 3,
+     "chunk_id": "ColBERT_2020.pdf_p3_c2",
+     "score": 0.7674
+    },
+    {
+     "source": "SentenceBERT_2019.pdf",
+     "page": 2,
+     "chunk_id": "SentenceBERT_2019.pdf_p2_c3",
+     "score": 0.7635
+    }
+   ],
+   "metrics": {
+    "hit@1": 0.0,
+    "recall@1": 0.0,
+    "precision@1": 0.0,
+    "ndcg@1": 0.0,
+    "paper_coverage@1": 1.0,
+    "hit@3": 0.0,
+    "recall@3": 0.0,
+    "precision@3": 0.0,
+    "ndcg@3": 0.0,
+    "paper_coverage@3": 1.0,
+    "hit@5": 0.0,
+    "recall@5": 0.0,
+    "precision@5": 0.0,
+    "ndcg@5": 0.0,
+    "paper_coverage@5": 1.0,
+    "hit@8": 0.0,
+    "recall@8": 0.0,
+    "precision@8": 0.0,
+    "ndcg@8": 0.0,
+    "paper_coverage@8": 1.0,
+    "hit@10": 0.0,
+    "recall@10": 0.0,
+    "precision@10": 0.0,
+    "ndcg@10": 0.0,
+    "paper_coverage@10": 1.0,
+    "mrr@8": 0.0,
+    "retrieval_latency": 0.04980249999789521
+   }
+  },
+  {
+   "id": "q053",
+   "type": "conceptual",
+   "retrieved": [
+    {
+     "source": "ColBERT_2020.pdf",
+     "page": 6,
+     "chunk_id": "ColBERT_2020.pdf_p6_c6",
+     "score": 0.8425
+    },
+    {
+     "source": "ColBERT_2020.pdf",
+     "page": 1,
+     "chunk_id": "ColBERT_2020.pdf_p1_c3",
+     "score": 0.7515
+    },
+    {
+     "source": "ColBERT_2020.pdf",
+     "page": 4,
+     "chunk_id": "ColBERT_2020.pdf_p4_c3",
+     "score": 0.7776
+    },
+    {
+     "source": "ColBERT_2020.pdf",
+     "page": 1,
+     "chunk_id": "ColBERT_2020.pdf_p1_c5",
+     "score": 0.7809
+    },
+    {
+     "source": "ColBERT_2020.pdf",
+     "page": 1,
+     "chunk_id": "ColBERT_2020.pdf_p1_c4",
+     "score": 0.7397
+    },
+    {
+     "source": "ColBERT_2020.pdf",
+     "page": 5,
+     "chunk_id": "ColBERT_2020.pdf_p5_c3",
+     "score": 0.7598
+    },
+    {
+     "source": "ColBERT_2020.pdf",
+     "page": 9,
+     "chunk_id": "ColBERT_2020.pdf_p9_c1",
+     "score": 0.8081
+    },
+    {
+     "source": "ColBERT_2020.pdf",
+     "page": 7,
+     "chunk_id": "ColBERT_2020.pdf_p7_c5",
+     "score": 0.7777
+    },
+    {
+     "source": "ColBERT_2020.pdf",
+     "page": 5,
+     "chunk_id": "ColBERT_2020.pdf_p5_c0",
+     "score": 0.7931
+    },
+    {
+     "source": "ColBERT_2020.pdf",
+     "page": 9,
+     "chunk_id": "ColBERT_2020.pdf_p9_c0",
+     "score": 0.7729
+    }
+   ],
+   "metrics": {
+    "hit@1": 0.0,
+    "recall@1": 0.0,
+    "precision@1": 0.0,
+    "ndcg@1": 0.0,
+    "paper_coverage@1": 1.0,
+    "hit@3": 0.0,
+    "recall@3": 0.0,
+    "precision@3": 0.0,
+    "ndcg@3": 0.0,
+    "paper_coverage@3": 1.0,
+    "hit@5": 0.0,
+    "recall@5": 0.0,
+    "precision@5": 0.0,
+    "ndcg@5": 0.0,
+    "paper_coverage@5": 1.0,
+    "hit@8": 0.0,
+    "recall@8": 0.0,
+    "precision@8": 0.0,
+    "ndcg@8": 0.0,
+    "paper_coverage@8": 1.0,
+    "hit@10": 0.0,
+    "recall@10": 0.0,
+    "precision@10": 0.0,
+    "ndcg@10": 0.0,
+    "paper_coverage@10": 1.0,
+    "mrr@8": 0.0,
+    "retrieval_latency": 0.04742320001241751
+   }
+  },
+  {
+   "id": "q054",
+   "type": "conceptual",
+   "retrieved": [
+    {
+     "source": "DPR_DensePassageRetrieval_2020.pdf",
+     "page": 7,
+     "chunk_id": "DPR_DensePassageRetrieval_2020.pdf_p7_c3",
+     "score": 0.8068
+    },
+    {
+     "source": "DPR_DensePassageRetrieval_2020.pdf",
+     "page": 7,
+     "chunk_id": "DPR_DensePassageRetrieval_2020.pdf_p7_c0",
+     "score": 0.793
+    },
+    {
+     "source": "DPR_DensePassageRetrieval_2020.pdf",
+     "page": 9,
+     "chunk_id": "DPR_DensePassageRetrieval_2020.pdf_p9_c4",
+     "score": 0.7502
+    },
+    {
+     "source": "DPR_DensePassageRetrieval_2020.pdf",
+     "page": 4,
+     "chunk_id": "DPR_DensePassageRetrieval_2020.pdf_p4_c5",
+     "score": 0.7912
+    },
+    {
+     "source": "DPR_DensePassageRetrieval_2020.pdf",
+     "page": 8,
+     "chunk_id": "DPR_DensePassageRetrieval_2020.pdf_p8_c5",
+     "score": 0.772
+    },
+    {
+     "source": "DPR_DensePassageRetrieval_2020.pdf",
+     "page": 3,
+     "chunk_id": "DPR_DensePassageRetrieval_2020.pdf_p3_c4",
+     "score": 0.7387
+    },
+    {
+     "source": "DPR_DensePassageRetrieval_2020.pdf",
+     "page": 8,
+     "chunk_id": "DPR_DensePassageRetrieval_2020.pdf_p8_c3",
+     "score": 0.7784
+    },
+    {
+     "source": "DPR_DensePassageRetrieval_2020.pdf",
+     "page": 5,
+     "chunk_id": "DPR_DensePassageRetrieval_2020.pdf_p5_c2",
+     "score": 0.756
+    },
+    {
+     "source": "DPR_DensePassageRetrieval_2020.pdf",
+     "page": 12,
+     "chunk_id": "DPR_DensePassageRetrieval_2020.pdf_p12_c0",
+     "score": 0.7481
+    },
+    {
+     "source": "DPR_DensePassageRetrieval_2020.pdf",
+     "page": 4,
+     "chunk_id": "DPR_DensePassageRetrieval_2020.pdf_p4_c4",
+     "score": 0.7965
+    }
+   ],
+   "metrics": {
+    "hit@1": 1.0,
+    "recall@1": 0.5,
+    "precision@1": 1.0,
+    "ndcg@1": 1.0,
+    "paper_coverage@1": 1.0,
+    "hit@3": 1.0,
+    "recall@3": 0.5,
+    "precision@3": 0.6666666666666666,
+    "ndcg@3": 0.6131471927654584,
+    "paper_coverage@3": 1.0,
+    "hit@5": 1.0,
+    "recall@5": 0.5,
+    "precision@5": 0.4,
+    "ndcg@5": 0.6131471927654584,
+    "paper_coverage@5": 1.0,
+    "hit@8": 1.0,
+    "recall@8": 0.5,
+    "precision@8": 0.25,
+    "ndcg@8": 0.6131471927654584,
+    "paper_coverage@8": 1.0,
+    "hit@10": 1.0,
+    "recall@10": 0.5,
+    "precision@10": 0.2,
+    "ndcg@10": 0.6131471927654584,
+    "paper_coverage@10": 1.0,
+    "mrr@8": 1.0,
+    "retrieval_latency": 0.05538810000871308
+   }
+  },
+  {
+   "id": "q055",
+   "type": "conceptual",
+   "retrieved": [
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 2,
+     "chunk_id": "LoRA_2021.pdf_p2_c2",
+     "score": 0.7714
+    },
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 5,
+     "chunk_id": "LoRA_2021.pdf_p5_c4",
+     "score": 0.7287
+    },
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 5,
+     "chunk_id": "LoRA_2021.pdf_p5_c5",
+     "score": 0.7468
+    },
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 1,
+     "chunk_id": "LoRA_2021.pdf_p1_c0",
+     "score": 0.7042
+    },
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 20,
+     "chunk_id": "LoRA_2021.pdf_p20_c2",
+     "score": 0.6897
+    },
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 5,
+     "chunk_id": "LoRA_2021.pdf_p5_c1",
+     "score": 0.7032
+    },
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 20,
+     "chunk_id": "LoRA_2021.pdf_p20_c1",
+     "score": 0.7129
+    },
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 5,
+     "chunk_id": "LoRA_2021.pdf_p5_c3",
+     "score": 0.74
+    },
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 9,
+     "chunk_id": "LoRA_2021.pdf_p9_c2",
+     "score": 0.6883
+    },
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 13,
+     "chunk_id": "LoRA_2021.pdf_p13_c0",
+     "score": 0.6815
+    }
+   ],
+   "metrics": {
+    "hit@1": 0.0,
+    "recall@1": 0.0,
+    "precision@1": 1.0,
+    "ndcg@1": 0.0,
+    "paper_coverage@1": 1.0,
+    "hit@3": 0.0,
+    "recall@3": 0.0,
+    "precision@3": 0.3333333333333333,
+    "ndcg@3": 0.0,
+    "paper_coverage@3": 1.0,
+    "hit@5": 0.0,
+    "recall@5": 0.0,
+    "precision@5": 0.4,
+    "ndcg@5": 0.0,
+    "paper_coverage@5": 1.0,
+    "hit@8": 0.0,
+    "recall@8": 0.0,
+    "precision@8": 0.25,
+    "ndcg@8": 0.0,
+    "paper_coverage@8": 1.0,
+    "hit@10": 0.0,
+    "recall@10": 0.0,
+    "precision@10": 0.2,
+    "ndcg@10": 0.0,
+    "paper_coverage@10": 1.0,
+    "mrr@8": 0.0,
+    "retrieval_latency": 0.04439959998126142
+   }
+  },
+  {
+   "id": "q056",
+   "type": "comparison",
+   "retrieved": [
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 1,
+     "chunk_id": "LoRA_2021.pdf_p1_c2",
+     "score": 0.805
+    },
+    {
+     "source": "ReAct_2022.pdf",
+     "page": 9,
+     "chunk_id": "ReAct_2022.pdf_p9_c7",
+     "score": 0.7394
+    },
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 8,
+     "chunk_id": "LoRA_2021.pdf_p8_c3",
+     "score": 0.7741
+    },
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 20,
+     "chunk_id": "LoRA_2021.pdf_p20_c2",
+     "score": 0.7489
+    },
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 9,
+     "chunk_id": "LoRA_2021.pdf_p9_c3",
+     "score": 0.7554
+    },
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 10,
+     "chunk_id": "LoRA_2021.pdf_p10_c0",
+     "score": 0.7231
+    },
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 7,
+     "chunk_id": "LoRA_2021.pdf_p7_c4",
+     "score": 0.7455
+    },
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 5,
+     "chunk_id": "LoRA_2021.pdf_p5_c4",
+     "score": 0.7817
+    },
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 5,
+     "chunk_id": "LoRA_2021.pdf_p5_c3",
+     "score": 0.7317
+    },
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 12,
+     "chunk_id": "LoRA_2021.pdf_p12_c3",
+     "score": 0.7909
+    }
+   ],
+   "metrics": {
+    "hit@1": 0.0,
+    "recall@1": 0.0,
+    "precision@1": 0.0,
+    "ndcg@1": 0.0,
+    "paper_coverage@1": 0.5,
+    "hit@3": 0.0,
+    "recall@3": 0.0,
+    "precision@3": 0.0,
+    "ndcg@3": 0.0,
+    "paper_coverage@3": 1.0,
+    "hit@5": 0.0,
+    "recall@5": 0.0,
+    "precision@5": 0.0,
+    "ndcg@5": 0.0,
+    "paper_coverage@5": 1.0,
+    "hit@8": 0.0,
+    "recall@8": 0.0,
+    "precision@8": 0.0,
+    "ndcg@8": 0.0,
+    "paper_coverage@8": 1.0,
+    "hit@10": 0.0,
+    "recall@10": 0.0,
+    "precision@10": 0.0,
+    "ndcg@10": 0.0,
+    "paper_coverage@10": 1.0,
+    "mrr@8": 0.0,
+    "retrieval_latency": 0.04726859999937005
+   }
+  },
+  {
+   "id": "q057",
+   "type": "comparison",
+   "retrieved": [
+    {
+     "source": "BERT_2018.pdf",
+     "page": 14,
+     "chunk_id": "BERT_2018.pdf_p14_c1",
+     "score": 0.8082
+    },
+    {
+     "source": "BERT_2018.pdf",
+     "page": 9,
+     "chunk_id": "BERT_2018.pdf_p9_c1",
+     "score": 0.7614
+    },
+    {
+     "source": "RAG_RetrievalAugmentedGeneration_2020.pdf",
+     "page": 2,
+     "chunk_id": "RAG_RetrievalAugmentedGeneration_2020.pdf_p2_c7",
+     "score": 0.7571
+    },
+    {
+     "source": "BERT_2018.pdf",
+     "page": 4,
+     "chunk_id": "BERT_2018.pdf_p4_c2",
+     "score": 0.777
+    },
+    {
+     "source": "ColBERT_2020.pdf",
+     "page": 3,
+     "chunk_id": "ColBERT_2020.pdf_p3_c2",
+     "score": 0.7729
+    },
+    {
+     "source": "BERT_2018.pdf",
+     "page": 9,
+     "chunk_id": "BERT_2018.pdf_p9_c2",
+     "score": 0.7556
+    },
+    {
+     "source": "BERT_2018.pdf",
+     "page": 5,
+     "chunk_id": "BERT_2018.pdf_p5_c2",
+     "score": 0.7527
+    },
+    {
+     "source": "BERT_2018.pdf",
+     "page": 1,
+     "chunk_id": "BERT_2018.pdf_p1_c0",
+     "score": 0.7711
+    },
+    {
+     "source": "SentenceBERT_2019.pdf",
+     "page": 2,
+     "chunk_id": "SentenceBERT_2019.pdf_p2_c3",
+     "score": 0.7523
+    },
+    {
+     "source": "BERT_2018.pdf",
+     "page": 3,
+     "chunk_id": "BERT_2018.pdf_p3_c2",
+     "score": 0.7693
+    }
+   ],
+   "metrics": {
+    "hit@1": 0.0,
+    "recall@1": 0.0,
+    "precision@1": 0.0,
+    "ndcg@1": 0.0,
+    "paper_coverage@1": 0.5,
+    "hit@3": 0.0,
+    "recall@3": 0.0,
+    "precision@3": 0.0,
+    "ndcg@3": 0.0,
+    "paper_coverage@3": 1.0,
+    "hit@5": 0.0,
+    "recall@5": 0.0,
+    "precision@5": 0.0,
+    "ndcg@5": 0.0,
+    "paper_coverage@5": 1.0,
+    "hit@8": 0.0,
+    "recall@8": 0.0,
+    "precision@8": 0.125,
+    "ndcg@8": 0.0,
+    "paper_coverage@8": 1.0,
+    "hit@10": 0.0,
+    "recall@10": 0.0,
+    "precision@10": 0.1,
+    "ndcg@10": 0.0,
+    "paper_coverage@10": 1.0,
+    "mrr@8": 0.0,
+    "retrieval_latency": 0.04003860001103021
+   }
+  },
+  {
+   "id": "q058",
+   "type": "comparison",
+   "retrieved": [
+    {
+     "source": "BERT_2018.pdf",
+     "page": 5,
+     "chunk_id": "BERT_2018.pdf_p5_c3",
+     "score": 0.7925
+    },
+    {
+     "source": "RAG_RetrievalAugmentedGeneration_2020.pdf",
+     "page": 5,
+     "chunk_id": "RAG_RetrievalAugmentedGeneration_2020.pdf_p5_c5",
+     "score": 0.7556
+    },
+    {
+     "source": "SentenceBERT_2019.pdf",
+     "page": 5,
+     "chunk_id": "SentenceBERT_2019.pdf_p5_c4",
+     "score": 0.7611
+    },
+    {
+     "source": "RAG_RetrievalAugmentedGeneration_2020.pdf",
+     "page": 1,
+     "chunk_id": "RAG_RetrievalAugmentedGeneration_2020.pdf_p1_c2",
+     "score": 0.7693
+    },
+    {
+     "source": "RAG_RetrievalAugmentedGeneration_2020.pdf",
+     "page": 4,
+     "chunk_id": "RAG_RetrievalAugmentedGeneration_2020.pdf_p4_c0",
+     "score": 0.7473
+    },
+    {
+     "source": "ColBERT_2020.pdf",
+     "page": 3,
+     "chunk_id": "ColBERT_2020.pdf_p3_c2",
+     "score": 0.7648
+    },
+    {
+     "source": "RAG_RetrievalAugmentedGeneration_2020.pdf",
+     "page": 6,
+     "chunk_id": "RAG_RetrievalAugmentedGeneration_2020.pdf_p6_c2",
+     "score": 0.754
+    },
+    {
+     "source": "BERT_2018.pdf",
+     "page": 14,
+     "chunk_id": "BERT_2018.pdf_p14_c1",
+     "score": 0.7803
+    },
+    {
+     "source": "SentenceBERT_2019.pdf",
+     "page": 8,
+     "chunk_id": "SentenceBERT_2019.pdf_p8_c4",
+     "score": 0.7668
+    },
+    {
+     "source": "ColBERT_2020.pdf",
+     "page": 6,
+     "chunk_id": "ColBERT_2020.pdf_p6_c7",
+     "score": 0.7446
+    }
+   ],
+   "metrics": {
+    "hit@1": 0.0,
+    "recall@1": 0.0,
+    "precision@1": 0.0,
+    "ndcg@1": 0.0,
+    "paper_coverage@1": 0.0,
+    "hit@3": 0.0,
+    "recall@3": 0.0,
+    "precision@3": 0.0,
+    "ndcg@3": 0.0,
+    "paper_coverage@3": 1.0,
+    "hit@5": 0.0,
+    "recall@5": 0.0,
+    "precision@5": 0.0,
+    "ndcg@5": 0.0,
+    "paper_coverage@5": 1.0,
+    "hit@8": 0.0,
+    "recall@8": 0.0,
+    "precision@8": 0.0,
+    "ndcg@8": 0.0,
+    "paper_coverage@8": 1.0,
+    "hit@10": 0.0,
+    "recall@10": 0.0,
+    "precision@10": 0.0,
+    "ndcg@10": 0.0,
+    "paper_coverage@10": 1.0,
+    "mrr@8": 0.0,
+    "retrieval_latency": 0.04955029999837279
+   }
+  },
+  {
+   "id": "q059",
+   "type": "comparison",
+   "retrieved": [
+    {
+     "source": "ReAct_2022.pdf",
+     "page": 1,
+     "chunk_id": "ReAct_2022.pdf_p1_c0",
+     "score": 0.7355
+    },
+    {
+     "source": "RAG_RetrievalAugmentedGeneration_2020.pdf",
+     "page": 9,
+     "chunk_id": "RAG_RetrievalAugmentedGeneration_2020.pdf_p9_c3",
+     "score": 0.7095
+    },
+    {
+     "source": "RAG_RetrievalAugmentedGeneration_2020.pdf",
+     "page": 2,
+     "chunk_id": "RAG_RetrievalAugmentedGeneration_2020.pdf_p2_c5",
+     "score": 0.6944
+    },
+    {
+     "source": "ReAct_2022.pdf",
+     "page": 1,
+     "chunk_id": "ReAct_2022.pdf_p1_c2",
+     "score": 0.7341
+    },
+    {
+     "source": "ReAct_2022.pdf",
+     "page": 7,
+     "chunk_id": "ReAct_2022.pdf_p7_c4",
+     "score": 0.6917
+    },
+    {
+     "source": "ReAct_2022.pdf",
+     "page": 5,
+     "chunk_id": "ReAct_2022.pdf_p5_c3",
+     "score": 0.7176
+    },
+    {
+     "source": "RAG_RetrievalAugmentedGeneration_2020.pdf",
+     "page": 19,
+     "chunk_id": "RAG_RetrievalAugmentedGeneration_2020.pdf_p19_c2",
+     "score": 0.6932
+    },
+    {
+     "source": "ReAct_2022.pdf",
+     "page": 10,
+     "chunk_id": "ReAct_2022.pdf_p10_c2",
+     "score": 0.7096
+    },
+    {
+     "source": "RAG_RetrievalAugmentedGeneration_2020.pdf",
+     "page": 4,
+     "chunk_id": "RAG_RetrievalAugmentedGeneration_2020.pdf_p4_c3",
+     "score": 0.7009
+    },
+    {
+     "source": "RAG_RetrievalAugmentedGeneration_2020.pdf",
+     "page": 2,
+     "chunk_id": "RAG_RetrievalAugmentedGeneration_2020.pdf_p2_c7",
+     "score": 0.71
+    }
+   ],
+   "metrics": {
+    "hit@1": 0.0,
+    "recall@1": 0.0,
+    "precision@1": 1.0,
+    "ndcg@1": 0.0,
+    "paper_coverage@1": 0.5,
+    "hit@3": 0.0,
+    "recall@3": 0.0,
+    "precision@3": 0.3333333333333333,
+    "ndcg@3": 0.0,
+    "paper_coverage@3": 1.0,
+    "hit@5": 1.0,
+    "recall@5": 0.5,
+    "precision@5": 0.4,
+    "ndcg@5": 0.2640681225725909,
+    "paper_coverage@5": 1.0,
+    "hit@8": 1.0,
+    "recall@8": 0.5,
+    "precision@8": 0.25,
+    "ndcg@8": 0.2640681225725909,
+    "paper_coverage@8": 1.0,
+    "hit@10": 1.0,
+    "recall@10": 0.5,
+    "precision@10": 0.2,
+    "ndcg@10": 0.2640681225725909,
+    "paper_coverage@10": 1.0,
+    "mrr@8": 0.25,
+    "retrieval_latency": 0.05316469998797402
+   }
+  },
+  {
+   "id": "q060",
+   "type": "comparison",
+   "retrieved": [
+    {
+     "source": "DPR_DensePassageRetrieval_2020.pdf",
+     "page": 5,
+     "chunk_id": "DPR_DensePassageRetrieval_2020.pdf_p5_c1",
+     "score": 0.7754
+    },
+    {
+     "source": "SentenceBERT_2019.pdf",
+     "page": 8,
+     "chunk_id": "SentenceBERT_2019.pdf_p8_c4",
+     "score": 0.7505
+    },
+    {
+     "source": "DPR_DensePassageRetrieval_2020.pdf",
+     "page": 12,
+     "chunk_id": "DPR_DensePassageRetrieval_2020.pdf_p12_c2",
+     "score": 0.7386
+    },
+    {
+     "source": "BERT_2018.pdf",
+     "page": 2,
+     "chunk_id": "BERT_2018.pdf_p2_c3",
+     "score": 0.7339
+    },
+    {
+     "source": "DPR_DensePassageRetrieval_2020.pdf",
+     "page": 3,
+     "chunk_id": "DPR_DensePassageRetrieval_2020.pdf_p3_c0",
+     "score": 0.7414
+    },
+    {
+     "source": "BERT_2018.pdf",
+     "page": 13,
+     "chunk_id": "BERT_2018.pdf_p13_c2",
+     "score": 0.7311
+    },
+    {
+     "source": "BERT_2018.pdf",
+     "page": 14,
+     "chunk_id": "BERT_2018.pdf_p14_c1",
+     "score": 0.7665
+    },
+    {
+     "source": "DPR_DensePassageRetrieval_2020.pdf",
+     "page": 2,
+     "chunk_id": "DPR_DensePassageRetrieval_2020.pdf_p2_c1",
+     "score": 0.74
+    },
+    {
+     "source": "RAG_RetrievalAugmentedGeneration_2020.pdf",
+     "page": 3,
+     "chunk_id": "RAG_RetrievalAugmentedGeneration_2020.pdf_p3_c3",
+     "score": 0.7318
+    },
+    {
+     "source": "BERT_2018.pdf",
+     "page": 4,
+     "chunk_id": "BERT_2018.pdf_p4_c1",
+     "score": 0.7388
+    }
+   ],
+   "metrics": {
+    "hit@1": 0.0,
+    "recall@1": 0.0,
+    "precision@1": 0.0,
+    "ndcg@1": 0.0,
+    "paper_coverage@1": 0.5,
+    "hit@3": 0.0,
+    "recall@3": 0.0,
+    "precision@3": 0.0,
+    "ndcg@3": 0.0,
+    "paper_coverage@3": 1.0,
+    "hit@5": 0.0,
+    "recall@5": 0.0,
+    "precision@5": 0.2,
+    "ndcg@5": 0.0,
+    "paper_coverage@5": 1.0,
+    "hit@8": 0.0,
+    "recall@8": 0.0,
+    "precision@8": 0.125,
+    "ndcg@8": 0.0,
+    "paper_coverage@8": 1.0,
+    "hit@10": 0.0,
+    "recall@10": 0.0,
+    "precision@10": 0.1,
+    "ndcg@10": 0.0,
+    "paper_coverage@10": 1.0,
+    "mrr@8": 0.0,
+    "retrieval_latency": 0.05707999999867752
+   }
+  },
+  {
+   "id": "q061",
+   "type": "comparison",
+   "retrieved": [
+    {
+     "source": "ReAct_2022.pdf",
+     "page": 1,
+     "chunk_id": "ReAct_2022.pdf_p1_c2",
+     "score": 0.7181
+    },
+    {
+     "source": "SentenceBERT_2019.pdf",
+     "page": 6,
+     "chunk_id": "SentenceBERT_2019.pdf_p6_c3",
+     "score": 0.6839
+    },
+    {
+     "source": "RAG_RetrievalAugmentedGeneration_2020.pdf",
+     "page": 17,
+     "chunk_id": "RAG_RetrievalAugmentedGeneration_2020.pdf_p17_c1",
+     "score": 0.6782
+    },
+    {
+     "source": "ReAct_2022.pdf",
+     "page": 8,
+     "chunk_id": "ReAct_2022.pdf_p8_c1",
+     "score": 0.696
+    },
+    {
+     "source": "ReAct_2022.pdf",
+     "page": 7,
+     "chunk_id": "ReAct_2022.pdf_p7_c2",
+     "score": 0.6983
+    },
+    {
+     "source": "ColBERT_2020.pdf",
+     "page": 3,
+     "chunk_id": "ColBERT_2020.pdf_p3_c2",
+     "score": 0.6782
+    },
+    {
+     "source": "ReAct_2022.pdf",
+     "page": 9,
+     "chunk_id": "ReAct_2022.pdf_p9_c4",
+     "score": 0.6914
+    },
+    {
+     "source": "ReAct_2022.pdf",
+     "page": 6,
+     "chunk_id": "ReAct_2022.pdf_p6_c4",
+     "score": 0.6856
+    },
+    {
+     "source": "ReAct_2022.pdf",
+     "page": 8,
+     "chunk_id": "ReAct_2022.pdf_p8_c2",
+     "score": 0.7068
+    },
+    {
+     "source": "ReAct_2022.pdf",
+     "page": 5,
+     "chunk_id": "ReAct_2022.pdf_p5_c3",
+     "score": 0.7116
+    }
+   ],
+   "metrics": {
+    "hit@1": 0.0,
+    "recall@1": 0.0,
+    "precision@1": 0.0,
+    "ndcg@1": 0.0,
+    "paper_coverage@1": 0.5,
+    "hit@3": 0.0,
+    "recall@3": 0.0,
+    "precision@3": 0.0,
+    "ndcg@3": 0.0,
+    "paper_coverage@3": 1.0,
+    "hit@5": 1.0,
+    "recall@5": 0.5,
+    "precision@5": 0.2,
+    "ndcg@5": 0.23719771276929622,
+    "paper_coverage@5": 1.0,
+    "hit@8": 1.0,
+    "recall@8": 0.5,
+    "precision@8": 0.125,
+    "ndcg@8": 0.23719771276929622,
+    "paper_coverage@8": 1.0,
+    "hit@10": 1.0,
+    "recall@10": 0.5,
+    "precision@10": 0.1,
+    "ndcg@10": 0.23719771276929622,
+    "paper_coverage@10": 1.0,
+    "mrr@8": 0.2,
+    "retrieval_latency": 0.0807292000099551
+   }
+  },
+  {
+   "id": "q062",
+   "type": "comparison",
+   "retrieved": [
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 1,
+     "chunk_id": "LoRA_2021.pdf_p1_c2",
+     "score": 0.8055
+    },
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 7,
+     "chunk_id": "LoRA_2021.pdf_p7_c4",
+     "score": 0.7733
+    },
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 20,
+     "chunk_id": "LoRA_2021.pdf_p20_c2",
+     "score": 0.7488
+    },
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 5,
+     "chunk_id": "LoRA_2021.pdf_p5_c3",
+     "score": 0.7567
+    },
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 10,
+     "chunk_id": "LoRA_2021.pdf_p10_c0",
+     "score": 0.7323
+    },
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 12,
+     "chunk_id": "LoRA_2021.pdf_p12_c4",
+     "score": 0.767
+    },
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 5,
+     "chunk_id": "LoRA_2021.pdf_p5_c4",
+     "score": 0.7774
+    },
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 9,
+     "chunk_id": "LoRA_2021.pdf_p9_c3",
+     "score": 0.7403
+    },
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 21,
+     "chunk_id": "LoRA_2021.pdf_p21_c2",
+     "score": 0.7547
+    },
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 1,
+     "chunk_id": "LoRA_2021.pdf_p1_c1",
+     "score": 0.7587
+    }
+   ],
+   "metrics": {
+    "hit@1": 1.0,
+    "recall@1": 0.5,
+    "precision@1": 1.0,
+    "ndcg@1": 1.0,
+    "paper_coverage@1": 0.5,
+    "hit@3": 1.0,
+    "recall@3": 0.5,
+    "precision@3": 0.3333333333333333,
+    "ndcg@3": 0.6131471927654584,
+    "paper_coverage@3": 0.5,
+    "hit@5": 1.0,
+    "recall@5": 0.5,
+    "precision@5": 0.2,
+    "ndcg@5": 0.6131471927654584,
+    "paper_coverage@5": 0.5,
+    "hit@8": 1.0,
+    "recall@8": 0.5,
+    "precision@8": 0.125,
+    "ndcg@8": 0.6131471927654584,
+    "paper_coverage@8": 0.5,
+    "hit@10": 1.0,
+    "recall@10": 0.5,
+    "precision@10": 0.2,
+    "ndcg@10": 0.6131471927654584,
+    "paper_coverage@10": 0.5,
+    "mrr@8": 1.0,
+    "retrieval_latency": 0.0610478000016883
+   }
+  },
+  {
+   "id": "q063",
+   "type": "comparison",
+   "retrieved": [
+    {
+     "source": "BERT_2018.pdf",
+     "page": 8,
+     "chunk_id": "BERT_2018.pdf_p8_c4",
+     "score": 0.7078
+    },
+    {
+     "source": "ReAct_2022.pdf",
+     "page": 6,
+     "chunk_id": "ReAct_2022.pdf_p6_c5",
+     "score": 0.6699
+    },
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 5,
+     "chunk_id": "LoRA_2021.pdf_p5_c1",
+     "score": 0.6732
+    },
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 3,
+     "chunk_id": "LoRA_2021.pdf_p3_c2",
+     "score": 0.6896
+    },
+    {
+     "source": "ReAct_2022.pdf",
+     "page": 5,
+     "chunk_id": "ReAct_2022.pdf_p5_c2",
+     "score": 0.6704
+    },
+    {
+     "source": "Transformer_AttentionIsAllYouNeed_2017.pdf",
+     "page": 8,
+     "chunk_id": "Transformer_AttentionIsAllYouNeed_2017.pdf_p8_c1",
+     "score": 0.67
+    },
+    {
+     "source": "Transformer_AttentionIsAllYouNeed_2017.pdf",
+     "page": 10,
+     "chunk_id": "Transformer_AttentionIsAllYouNeed_2017.pdf_p10_c1",
+     "score": 0.6733
+    },
+    {
+     "source": "ColBERT_2020.pdf",
+     "page": 3,
+     "chunk_id": "ColBERT_2020.pdf_p3_c2",
+     "score": 0.6775
+    },
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 9,
+     "chunk_id": "LoRA_2021.pdf_p9_c0",
+     "score": 0.7051
+    },
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 16,
+     "chunk_id": "LoRA_2021.pdf_p16_c0",
+     "score": 0.6703
+    }
+   ],
+   "metrics": {
+    "hit@1": 0.0,
+    "recall@1": 0.0,
+    "precision@1": 0.0,
+    "ndcg@1": 0.0,
+    "paper_coverage@1": 0.0,
+    "hit@3": 0.0,
+    "recall@3": 0.0,
+    "precision@3": 0.0,
+    "ndcg@3": 0.0,
+    "paper_coverage@3": 0.5,
+    "hit@5": 0.0,
+    "recall@5": 0.0,
+    "precision@5": 0.0,
+    "ndcg@5": 0.0,
+    "paper_coverage@5": 0.5,
+    "hit@8": 0.0,
+    "recall@8": 0.0,
+    "precision@8": 0.125,
+    "ndcg@8": 0.0,
+    "paper_coverage@8": 1.0,
+    "hit@10": 0.0,
+    "recall@10": 0.0,
+    "precision@10": 0.1,
+    "ndcg@10": 0.0,
+    "paper_coverage@10": 1.0,
+    "mrr@8": 0.0,
+    "retrieval_latency": 0.04626949998782948
+   }
+  },
+  {
+   "id": "q064",
+   "type": "comparison",
+   "retrieved": [
+    {
+     "source": "ReAct_2022.pdf",
+     "page": 4,
+     "chunk_id": "ReAct_2022.pdf_p4_c1",
+     "score": 0.7757
+    },
+    {
+     "source": "BERT_2018.pdf",
+     "page": 4,
+     "chunk_id": "BERT_2018.pdf_p4_c2",
+     "score": 0.7373
+    },
+    {
+     "source": "SentenceBERT_2019.pdf",
+     "page": 8,
+     "chunk_id": "SentenceBERT_2019.pdf_p8_c4",
+     "score": 0.7339
+    },
+    {
+     "source": "BERT_2018.pdf",
+     "page": 9,
+     "chunk_id": "BERT_2018.pdf_p9_c2",
+     "score": 0.7398
+    },
+    {
+     "source": "BERT_2018.pdf",
+     "page": 5,
+     "chunk_id": "BERT_2018.pdf_p5_c2",
+     "score": 0.7382
+    },
+    {
+     "source": "ColBERT_2020.pdf",
+     "page": 3,
+     "chunk_id": "ColBERT_2020.pdf_p3_c2",
+     "score": 0.7421
+    },
+    {
+     "source": "BERT_2018.pdf",
+     "page": 1,
+     "chunk_id": "BERT_2018.pdf_p1_c0",
+     "score": 0.7498
+    },
+    {
+     "source": "BERT_2018.pdf",
+     "page": 14,
+     "chunk_id": "BERT_2018.pdf_p14_c1",
+     "score": 0.755
+    },
+    {
+     "source": "ReAct_2022.pdf",
+     "page": 1,
+     "chunk_id": "ReAct_2022.pdf_p1_c0",
+     "score": 0.7502
+    },
+    {
+     "source": "ReAct_2022.pdf",
+     "page": 10,
+     "chunk_id": "ReAct_2022.pdf_p10_c2",
+     "score": 0.7406
+    }
+   ],
+   "metrics": {
+    "hit@1": 0.0,
+    "recall@1": 0.0,
+    "precision@1": 0.0,
+    "ndcg@1": 0.0,
+    "paper_coverage@1": 0.5,
+    "hit@3": 1.0,
+    "recall@3": 0.5,
+    "precision@3": 0.3333333333333333,
+    "ndcg@3": 0.38685280723454163,
+    "paper_coverage@3": 1.0,
+    "hit@5": 1.0,
+    "recall@5": 0.5,
+    "precision@5": 0.2,
+    "ndcg@5": 0.38685280723454163,
+    "paper_coverage@5": 1.0,
+    "hit@8": 1.0,
+    "recall@8": 0.5,
+    "precision@8": 0.125,
+    "ndcg@8": 0.38685280723454163,
+    "paper_coverage@8": 1.0,
+    "hit@10": 1.0,
+    "recall@10": 0.5,
+    "precision@10": 0.1,
+    "ndcg@10": 0.38685280723454163,
+    "paper_coverage@10": 1.0,
+    "mrr@8": 0.5,
+    "retrieval_latency": 0.04913179998402484
+   }
+  },
+  {
+   "id": "q065",
+   "type": "comparison",
+   "retrieved": [
+    {
+     "source": "BERT_2018.pdf",
+     "page": 3,
+     "chunk_id": "BERT_2018.pdf_p3_c3",
+     "score": 0.7007
+    },
+    {
+     "source": "DPR_DensePassageRetrieval_2020.pdf",
+     "page": 9,
+     "chunk_id": "DPR_DensePassageRetrieval_2020.pdf_p9_c4",
+     "score": 0.6184
+    },
+    {
+     "source": "Transformer_AttentionIsAllYouNeed_2017.pdf",
+     "page": 8,
+     "chunk_id": "Transformer_AttentionIsAllYouNeed_2017.pdf_p8_c4",
+     "score": 0.6645
+    },
+    {
+     "source": "RAG_RetrievalAugmentedGeneration_2020.pdf",
+     "page": 10,
+     "chunk_id": "RAG_RetrievalAugmentedGeneration_2020.pdf_p10_c2",
+     "score": 0.6142
+    },
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 3,
+     "chunk_id": "LoRA_2021.pdf_p3_c5",
+     "score": 0.6242
+    },
+    {
+     "source": "Transformer_AttentionIsAllYouNeed_2017.pdf",
+     "page": 2,
+     "chunk_id": "Transformer_AttentionIsAllYouNeed_2017.pdf_p2_c5",
+     "score": 0.6234
+    },
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 9,
+     "chunk_id": "LoRA_2021.pdf_p9_c0",
+     "score": 0.6241
+    },
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 2,
+     "chunk_id": "LoRA_2021.pdf_p2_c3",
+     "score": 0.6141
+    },
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 3,
+     "chunk_id": "LoRA_2021.pdf_p3_c3",
+     "score": 0.6373
+    },
+    {
+     "source": "BERT_2018.pdf",
+     "page": 8,
+     "chunk_id": "BERT_2018.pdf_p8_c3",
+     "score": 0.6537
+    }
+   ],
+   "metrics": {
+    "hit@1": 0.0,
+    "recall@1": 0.0,
+    "precision@1": 0.0,
+    "ndcg@1": 0.0,
+    "paper_coverage@1": 0.0,
+    "hit@3": 0.0,
+    "recall@3": 0.0,
+    "precision@3": 0.0,
+    "ndcg@3": 0.0,
+    "paper_coverage@3": 1.0,
+    "hit@5": 0.0,
+    "recall@5": 0.0,
+    "precision@5": 0.0,
+    "ndcg@5": 0.0,
+    "paper_coverage@5": 1.0,
+    "hit@8": 0.0,
+    "recall@8": 0.0,
+    "precision@8": 0.0,
+    "ndcg@8": 0.0,
+    "paper_coverage@8": 1.0,
+    "hit@10": 0.0,
+    "recall@10": 0.0,
+    "precision@10": 0.0,
+    "ndcg@10": 0.0,
+    "paper_coverage@10": 1.0,
+    "mrr@8": 0.0,
+    "retrieval_latency": 0.05159879999700934
+   }
+  },
+  {
+   "id": "q066",
+   "type": "comparison",
+   "retrieved": [
+    {
+     "source": "SentenceBERT_2019.pdf",
+     "page": 2,
+     "chunk_id": "SentenceBERT_2019.pdf_p2_c2",
+     "score": 0.8437
+    },
+    {
+     "source": "ColBERT_2020.pdf",
+     "page": 3,
+     "chunk_id": "ColBERT_2020.pdf_p3_c3",
+     "score": 0.7876
+    },
+    {
+     "source": "SentenceBERT_2019.pdf",
+     "page": 5,
+     "chunk_id": "SentenceBERT_2019.pdf_p5_c4",
+     "score": 0.814
+    },
+    {
+     "source": "BERT_2018.pdf",
+     "page": 9,
+     "chunk_id": "BERT_2018.pdf_p9_c2",
+     "score": 0.7898
+    },
+    {
+     "source": "ColBERT_2020.pdf",
+     "page": 3,
+     "chunk_id": "ColBERT_2020.pdf_p3_c2",
+     "score": 0.7805
+    },
+    {
+     "source": "BERT_2018.pdf",
+     "page": 14,
+     "chunk_id": "BERT_2018.pdf_p14_c2",
+     "score": 0.7801
+    },
+    {
+     "source": "BERT_2018.pdf",
+     "page": 5,
+     "chunk_id": "BERT_2018.pdf_p5_c2",
+     "score": 0.7888
+    },
+    {
+     "source": "BERT_2018.pdf",
+     "page": 6,
+     "chunk_id": "BERT_2018.pdf_p6_c2",
+     "score": 0.7762
+    },
+    {
+     "source": "SentenceBERT_2019.pdf",
+     "page": 2,
+     "chunk_id": "SentenceBERT_2019.pdf_p2_c3",
+     "score": 0.79
+    },
+    {
+     "source": "SentenceBERT_2019.pdf",
+     "page": 6,
+     "chunk_id": "SentenceBERT_2019.pdf_p6_c3",
+     "score": 0.7761
+    }
+   ],
+   "metrics": {
+    "hit@1": 0.0,
+    "recall@1": 0.0,
+    "precision@1": 0.0,
+    "ndcg@1": 0.0,
+    "paper_coverage@1": 0.5,
+    "hit@3": 0.0,
+    "recall@3": 0.0,
+    "precision@3": 0.0,
+    "ndcg@3": 0.0,
+    "paper_coverage@3": 0.5,
+    "hit@5": 0.0,
+    "recall@5": 0.0,
+    "precision@5": 0.0,
+    "ndcg@5": 0.0,
+    "paper_coverage@5": 1.0,
+    "hit@8": 1.0,
+    "recall@8": 0.5,
+    "precision@8": 0.125,
+    "ndcg@8": 0.20438239758848611,
+    "paper_coverage@8": 1.0,
+    "hit@10": 1.0,
+    "recall@10": 0.5,
+    "precision@10": 0.1,
+    "ndcg@10": 0.20438239758848611,
+    "paper_coverage@10": 1.0,
+    "mrr@8": 0.14285714285714285,
+    "retrieval_latency": 0.042531699989922345
+   }
+  },
+  {
+   "id": "q067",
+   "type": "comparison",
+   "retrieved": [
+    {
+     "source": "DPR_DensePassageRetrieval_2020.pdf",
+     "page": 8,
+     "chunk_id": "DPR_DensePassageRetrieval_2020.pdf_p8_c3",
+     "score": 0.78
+    },
+    {
+     "source": "ReAct_2022.pdf",
+     "page": 1,
+     "chunk_id": "ReAct_2022.pdf_p1_c2",
+     "score": 0.7501
+    },
+    {
+     "source": "ColBERT_2020.pdf",
+     "page": 2,
+     "chunk_id": "ColBERT_2020.pdf_p2_c1",
+     "score": 0.7348
+    },
+    {
+     "source": "ReAct_2022.pdf",
+     "page": 14,
+     "chunk_id": "ReAct_2022.pdf_p14_c0",
+     "score": 0.7325
+    },
+    {
+     "source": "DPR_DensePassageRetrieval_2020.pdf",
+     "page": 12,
+     "chunk_id": "DPR_DensePassageRetrieval_2020.pdf_p12_c2",
+     "score": 0.7383
+    },
+    {
+     "source": "DPR_DensePassageRetrieval_2020.pdf",
+     "page": 6,
+     "chunk_id": "DPR_DensePassageRetrieval_2020.pdf_p6_c6",
+     "score": 0.7405
+    },
+    {
+     "source": "DPR_DensePassageRetrieval_2020.pdf",
+     "page": 12,
+     "chunk_id": "DPR_DensePassageRetrieval_2020.pdf_p12_c0",
+     "score": 0.7443
+    },
+    {
+     "source": "DPR_DensePassageRetrieval_2020.pdf",
+     "page": 9,
+     "chunk_id": "DPR_DensePassageRetrieval_2020.pdf_p9_c4",
+     "score": 0.7596
+    },
+    {
+     "source": "DPR_DensePassageRetrieval_2020.pdf",
+     "page": 1,
+     "chunk_id": "DPR_DensePassageRetrieval_2020.pdf_p1_c2",
+     "score": 0.7338
+    },
+    {
+     "source": "ReAct_2022.pdf",
+     "page": 5,
+     "chunk_id": "ReAct_2022.pdf_p5_c3",
+     "score": 0.7376
+    }
+   ],
+   "metrics": {
+    "hit@1": 0.0,
+    "recall@1": 0.0,
+    "precision@1": 1.0,
+    "ndcg@1": 0.0,
+    "paper_coverage@1": 0.5,
+    "hit@3": 0.0,
+    "recall@3": 0.0,
+    "precision@3": 0.3333333333333333,
+    "ndcg@3": 0.0,
+    "paper_coverage@3": 1.0,
+    "hit@5": 0.0,
+    "recall@5": 0.0,
+    "precision@5": 0.2,
+    "ndcg@5": 0.0,
+    "paper_coverage@5": 1.0,
+    "hit@8": 0.0,
+    "recall@8": 0.0,
+    "precision@8": 0.125,
+    "ndcg@8": 0.0,
+    "paper_coverage@8": 1.0,
+    "hit@10": 0.0,
+    "recall@10": 0.0,
+    "precision@10": 0.1,
+    "ndcg@10": 0.0,
+    "paper_coverage@10": 1.0,
+    "mrr@8": 0.0,
+    "retrieval_latency": 0.04154229999403469
+   }
+  },
+  {
+   "id": "q068",
+   "type": "comparison",
+   "retrieved": [
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 2,
+     "chunk_id": "LoRA_2021.pdf_p2_c2",
+     "score": 0.7145
+    },
+    {
+     "source": "ColBERT_2020.pdf",
+     "page": 9,
+     "chunk_id": "ColBERT_2020.pdf_p9_c1",
+     "score": 0.7063
+    },
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 2,
+     "chunk_id": "LoRA_2021.pdf_p2_c0",
+     "score": 0.6772
+    },
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 7,
+     "chunk_id": "LoRA_2021.pdf_p7_c4",
+     "score": 0.6833
+    },
+    {
+     "source": "ColBERT_2020.pdf",
+     "page": 6,
+     "chunk_id": "ColBERT_2020.pdf_p6_c4",
+     "score": 0.6956
+    },
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 13,
+     "chunk_id": "LoRA_2021.pdf_p13_c0",
+     "score": 0.7071
+    },
+    {
+     "source": "ColBERT_2020.pdf",
+     "page": 3,
+     "chunk_id": "ColBERT_2020.pdf_p3_c4",
+     "score": 0.6889
+    },
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 21,
+     "chunk_id": "LoRA_2021.pdf_p21_c1",
+     "score": 0.7021
+    },
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 5,
+     "chunk_id": "LoRA_2021.pdf_p5_c4",
+     "score": 0.7106
+    },
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 5,
+     "chunk_id": "LoRA_2021.pdf_p5_c3",
+     "score": 0.7012
+    }
+   ],
+   "metrics": {
+    "hit@1": 0.0,
+    "recall@1": 0.0,
+    "precision@1": 1.0,
+    "ndcg@1": 0.0,
+    "paper_coverage@1": 0.5,
+    "hit@3": 0.0,
+    "recall@3": 0.0,
+    "precision@3": 1.0,
+    "ndcg@3": 0.0,
+    "paper_coverage@3": 1.0,
+    "hit@5": 0.0,
+    "recall@5": 0.0,
+    "precision@5": 0.6,
+    "ndcg@5": 0.0,
+    "paper_coverage@5": 1.0,
+    "hit@8": 0.0,
+    "recall@8": 0.0,
+    "precision@8": 0.375,
+    "ndcg@8": 0.0,
+    "paper_coverage@8": 1.0,
+    "hit@10": 0.0,
+    "recall@10": 0.0,
+    "precision@10": 0.3,
+    "ndcg@10": 0.0,
+    "paper_coverage@10": 1.0,
+    "mrr@8": 0.0,
+    "retrieval_latency": 0.052750500006368384
+   }
+  },
+  {
+   "id": "q069",
+   "type": "comparison",
+   "retrieved": [
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 5,
+     "chunk_id": "LoRA_2021.pdf_p5_c0",
+     "score": 0.8035
+    },
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 8,
+     "chunk_id": "LoRA_2021.pdf_p8_c3",
+     "score": 0.7386
+    },
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 5,
+     "chunk_id": "LoRA_2021.pdf_p5_c1",
+     "score": 0.6948
+    },
+    {
+     "source": "BERT_2018.pdf",
+     "page": 3,
+     "chunk_id": "BERT_2018.pdf_p3_c3",
+     "score": 0.6827
+    },
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 12,
+     "chunk_id": "LoRA_2021.pdf_p12_c3",
+     "score": 0.7411
+    },
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 9,
+     "chunk_id": "LoRA_2021.pdf_p9_c6",
+     "score": 0.749
+    },
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 12,
+     "chunk_id": "LoRA_2021.pdf_p12_c4",
+     "score": 0.7374
+    },
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 9,
+     "chunk_id": "LoRA_2021.pdf_p9_c2",
+     "score": 0.7029
+    },
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 2,
+     "chunk_id": "LoRA_2021.pdf_p2_c3",
+     "score": 0.7687
+    },
+    {
+     "source": "LoRA_2021.pdf",
+     "page": 5,
+     "chunk_id": "LoRA_2021.pdf_p5_c3",
+     "score": 0.6784
+    }
+   ],
+   "metrics": {
+    "hit@1": 1.0,
+    "recall@1": 0.5,
+    "precision@1": 1.0,
+    "ndcg@1": 1.0,
+    "paper_coverage@1": 0.5,
+    "hit@3": 1.0,
+    "recall@3": 0.5,
+    "precision@3": 0.6666666666666666,
+    "ndcg@3": 0.6131471927654584,
+    "paper_coverage@3": 0.5,
+    "hit@5": 1.0,
+    "recall@5": 0.5,
+    "precision@5": 0.4,
+    "ndcg@5": 0.6131471927654584,
+    "paper_coverage@5": 0.5,
+    "hit@8": 1.0,
+    "recall@8": 0.5,
+    "precision@8": 0.25,
+    "ndcg@8": 0.6131471927654584,
+    "paper_coverage@8": 0.5,
+    "hit@10": 1.0,
+    "recall@10": 0.5,
+    "precision@10": 0.3,
+    "ndcg@10": 0.6131471927654584,
+    "paper_coverage@10": 0.5,
+    "mrr@8": 1.0,
+    "retrieval_latency": 0.04805740001029335
+   }
+  },
+  {
+   "id": "q070",
+   "type": "comparison",
+   "retrieved": [
+    {
+     "source": "DPR_DensePassageRetrieval_2020.pdf",
+     "page": 4,
+     "chunk_id": "DPR_DensePassageRetrieval_2020.pdf_p4_c5",
+     "score": 0.7823
+    },
+    {
+     "source": "ColBERT_2020.pdf",
+     "page": 1,
+     "chunk_id": "ColBERT_2020.pdf_p1_c2",
+     "score": 0.777
+    },
+    {
+     "source": "DPR_DensePassageRetrieval_2020.pdf",
+     "page": 7,
+     "chunk_id": "DPR_DensePassageRetrieval_2020.pdf_p7_c0",
+     "score": 0.7717
+    },
+    {
+     "source": "DPR_DensePassageRetrieval_2020.pdf",
+     "page": 8,
+     "chunk_id": "DPR_DensePassageRetrieval_2020.pdf_p8_c1",
+     "score": 0.7484
+    },
+    {
+     "source": "DPR_DensePassageRetrieval_2020.pdf",
+     "page": 12,
+     "chunk_id": "DPR_DensePassageRetrieval_2020.pdf_p12_c0",
+     "score": 0.7255
+    },
+    {
+     "source": "ColBERT_2020.pdf",
+     "page": 1,
+     "chunk_id": "ColBERT_2020.pdf_p1_c3",
+     "score": 0.7711
+    },
+    {
+     "source": "DPR_DensePassageRetrieval_2020.pdf",
+     "page": 8,
+     "chunk_id": "DPR_DensePassageRetrieval_2020.pdf_p8_c3",
+     "score": 0.7645
+    },
+    {
+     "source": "DPR_DensePassageRetrieval_2020.pdf",
+     "page": 2,
+     "chunk_id": "DPR_DensePassageRetrieval_2020.pdf_p2_c6",
+     "score": 0.7669
+    },
+    {
+     "source": "DPR_DensePassageRetrieval_2020.pdf",
+     "page": 5,
+     "chunk_id": "DPR_DensePassageRetrieval_2020.pdf_p5_c3",
+     "score": 0.7407
+    },
+    {
+     "source": "ColBERT_2020.pdf",
+     "page": 5,
+     "chunk_id": "ColBERT_2020.pdf_p5_c6",
+     "score": 0.7562
+    }
+   ],
+   "metrics": {
+    "hit@1": 0.0,
+    "recall@1": 0.0,
+    "precision@1": 0.0,
+    "ndcg@1": 0.0,
+    "paper_coverage@1": 0.5,
+    "hit@3": 0.0,
+    "recall@3": 0.0,
+    "precision@3": 0.0,
+    "ndcg@3": 0.0,
+    "paper_coverage@3": 1.0,
+    "hit@5": 0.0,
+    "recall@5": 0.0,
+    "precision@5": 0.0,
+    "ndcg@5": 0.0,
+    "paper_coverage@5": 1.0,
+    "hit@8": 0.0,
+    "recall@8": 0.0,
+    "precision@8": 0.0,
+    "ndcg@8": 0.0,
+    "paper_coverage@8": 1.0,
+    "hit@10": 1.0,
+    "recall@10": 0.5,
+    "precision@10": 0.1,
+    "ndcg@10": 0.18457569677956817,
+    "paper_coverage@10": 1.0,
+    "mrr@8": 0.0,
+    "retrieval_latency": 0.04676120000658557
+   }
+  }
+ ],
+ "created": "2026-11-22 16:03"
+}

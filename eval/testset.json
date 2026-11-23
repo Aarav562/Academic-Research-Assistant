@@ -1,0 +1,1219 @@
+{
+  "created": "2026-11-22",
+  "generator": "qwen3:8b",
+  "seed": 13,
+  "corpus": [
+    {
+      "file": "Transformer_AttentionIsAllYouNeed_2017.pdf",
+      "arxiv_id": "1706.03762v7",
+      "sha256": "bdfaa68d8984f0dc02beaca527b76f207d99b666d31d1da728ee0728182df697",
+      "bytes": 2215244
+    },
+    {
+      "file": "BERT_2018.pdf",
+      "arxiv_id": "1810.04805v2",
+      "sha256": "5692a5514787a8c6727b4ff3b726a3385798bc68e12138d1d4af83947e2acf6e",
+      "bytes": 775166
+    },
+    {
+      "file": "SentenceBERT_2019.pdf",
+      "arxiv_id": "1908.10084v1",
+      "sha256": "92366d22fc0521350d6cbe0ad72bcee754f90e88181d7b4a8e2adb1e7e594fec",
+      "bytes": 548961
+    },
+    {
+      "file": "DPR_DensePassageRetrieval_2020.pdf",
+      "arxiv_id": "2004.04906v3",
+      "sha256": "3e67fc1a9977715acf722d85f0b7d124b03715e975f6310a4d6c12094190912f",
+      "bytes": 383508
+    },
+    {
+      "file": "ColBERT_2020.pdf",
+      "arxiv_id": "2004.12832v2",
+      "sha256": "2e487d9b96e3c2e5e286d843e98a066adc0442faa3a6e8ddbd1771221bf9ae14",
+      "bytes": 4918165
+    },
+    {
+      "file": "RAG_RetrievalAugmentedGeneration_2020.pdf",
+      "arxiv_id": "2005.11401v4",
+      "sha256": "23e3249e9a1e75418d82efecab0ea8c4d033b89c93742f63208d47ce01f21233",
+      "bytes": 885323
+    },
+    {
+      "file": "LoRA_2021.pdf",
+      "arxiv_id": "2106.09685v2",
+      "sha256": "e9a0d3128767db616085dc0f4e6e455e672e89af823e8ed1282793682787395a",
+      "bytes": 1609513
+    },
+    {
+      "file": "ReAct_2022.pdf",
+      "arxiv_id": "2210.03629v3",
+      "sha256": "f285b0971ae4a790e402fb93966bed3adde2cf0a04977d08b2b40d6ab0cace69",
+      "bytes": 633805
+    }
+  ],
+  "items": [
+    {
+      "id": "q001",
+      "type": "factual",
+      "question": "In the BERT paper, what is the average performance score across all tasks for the BERTLARGE model according to the GLUE benchmark?",
+      "reference_answer": "The average performance score for BERTLARGE across all tasks is 82.1.",
+      "gold": [
+        {
+          "source": "BERT_2018.pdf",
+          "page": 6,
+          "evidence": "BERTLARGE 86.7/85.9 72.1 92.7 94.9 60.5 86.5 89.3 70.1 82.1"
+        }
+      ],
+      "original_question": "What is the average performance score across all tasks for the BERTLARGE model according to the GLUE benchmark?"
+    },
+    {
+      "id": "q002",
+      "type": "factual",
+      "question": "What is the formula used to compute the probability of a word being the start of the answer span in BERT?",
+      "reference_answer": "The probability of word i being the start of the answer span is computed as a dot product between Ti and S followed by a softmax over all of the words in the paragraph.",
+      "gold": [
+        {
+          "source": "BERT_2018.pdf",
+          "page": 6,
+          "evidence": "The probability of word i being the start of the answer span is computed as a dot product between Ti and S followed by a softmax over all of the words in the paragraph: Pi = eS·Ti P"
+        }
+      ]
+    },
+    {
+      "id": "q003",
+      "type": "factual",
+      "question": "What percentage of the time is the [MASK] token used during the training of the BERT model?",
+      "reference_answer": "The [MASK] token is used 80% of the time during the training of the BERT model.",
+      "gold": [
+        {
+          "source": "BERT_2018.pdf",
+          "page": 4,
+          "evidence": "If the i-th token is chosen, we replace the i-th token with (1) the [MASK] token 80% of the time"
+        }
+      ]
+    },
+    {
+      "id": "q004",
+      "type": "factual",
+      "question": "How long does it take to replicate BERT's results using a single Cloud TPU?",
+      "reference_answer": "It takes at most 1 hour to replicate BERT's results using a single Cloud TPU.",
+      "gold": [
+        {
+          "source": "BERT_2018.pdf",
+          "page": 5,
+          "evidence": "All of the results in the paper can be replicated in at most 1 hour on a single Cloud TPU, or a few hours on a GPU, starting from the exact same pre-trained model."
+        }
+      ]
+    },
+    {
+      "id": "q005",
+      "type": "factual",
+      "question": "What is the main difference between BERT and the models proposed by Peters et al. (2018a) and Radford et al. (2018)?",
+      "reference_answer": "BERT differs from these models by not using traditional left-to-right or right-to-left language models for pre-training, instead employing two unsupervised tasks.",
+      "gold": [
+        {
+          "source": "BERT_2018.pdf",
+          "page": 4,
+          "evidence": "Unlike Peters et al. (2018a) and Radford et al. (2018), we do not use traditional left-to-right or right-to-left language models to pre-train BERT."
+        }
+      ]
+    },
+    {
+      "id": "q006",
+      "type": "factual",
+      "question": "What is the purpose of the QNLI task according to the paper BERT?",
+      "reference_answer": "The QNLI task is a binary classification task where the positive examples are (question, sentence) pairs that contain the correct answer, and the negative examples are (question, sentence) pairs from the same paragraph that do not contain the answer.",
+      "gold": [
+        {
+          "source": "BERT_2018.pdf",
+          "page": 14,
+          "evidence": "The positive examples are (question, sentence) pairs which do contain the correct answer, and the negative examples are (question, sentence) from the same paragraph which do not contain the answer."
+        }
+      ]
+    },
+    {
+      "id": "q007",
+      "type": "factual",
+      "question": "In the ColBERT paper, which model uses a pre-trained T5 model to generate synthetic queries for document expansion?",
+      "reference_answer": "The docTTTTTquery model uses a pre-trained T5 model for generating synthetic queries.",
+      "gold": [
+        {
+          "source": "ColBERT_2020.pdf",
+          "page": 3,
+          "evidence": "docTTTTTquery [26] is identical to doc2query except that it ﬁnetunes a pre-trained model (namely, T5 [31]) for generating the predicted queries."
+        }
+      ],
+      "original_question": "Which model uses a pre-trained T5 model to generate synthetic queries for document expansion?"
+    },
+    {
+      "id": "q008",
+      "type": "factual",
+      "question": "Which two recent passage search collections did the authors evaluate ColBERT on?",
+      "reference_answer": "The authors evaluated ColBERT on MS MARCO and TREC CAR.",
+      "gold": [
+        {
+          "source": "ColBERT_2020.pdf",
+          "page": 3,
+          "evidence": "We evaluate ColBERT on MS MARCO and TREC CAR, two recent passage search collections."
+        }
+      ]
+    },
+    {
+      "id": "q009",
+      "type": "factual",
+      "question": "In the ColBERT paper, what is the impact of increasing query response times by 100ms on user experience and revenue according to the passage?",
+      "reference_answer": "Increasing query response times by as little as 100ms is known to impact user experience and even measurably diminish revenue.",
+      "gold": [
+        {
+          "source": "ColBERT_2020.pdf",
+          "page": 2,
+          "evidence": "Tis poses a challenging tradeoﬀsince raising query response times by as litle as 100ms is known to impact user experience and even measurably diminish revenue [17]."
+        }
+      ],
+      "original_question": "What is the impact of increasing query response times by 100ms on user experience and revenue according to the passage?"
+    },
+    {
+      "id": "q010",
+      "type": "factual",
+      "question": "How does ColBERT compute the relevance score between a query and a document?",
+      "reference_answer": "ColBERT computes the relevance score by summing the maximum cosine similarity of each query term with vectors in the document's embeddings.",
+      "gold": [
+        {
+          "source": "ColBERT_2020.pdf",
+          "page": 4,
+          "evidence": "Using Eq and Ed, ColBERT computes the relevance score between q and d via late interaction, which we deﬁne as a summation of maximum similarity (MaxSim) operators."
+        }
+      ]
+    },
+    {
+      "id": "q011",
+      "type": "factual",
+      "question": "What is the primary reason ColBERT parallelizes pre-processing across CPU cores during indexing?",
+      "reference_answer": "ColBERT parallelizes pre-processing across CPU cores because these operations are independent across documents in a batch.",
+      "gold": [
+        {
+          "source": "ColBERT_2020.pdf",
+          "page": 5,
+          "evidence": "Exploiting that these operations are independent across documents in a batch, we parallelize the pre-processing across the available CPU cores."
+        }
+      ]
+    },
+    {
+      "id": "q012",
+      "type": "factual",
+      "question": "What is the main advantage of the ColBERT model over previous ranking models based on deep language models?",
+      "reference_answer": "ColBERT allows for the pre-computation of document representations offline, which considerably speeds up query processing.",
+      "gold": [
+        {
+          "source": "ColBERT_2020.pdf",
+          "page": 1,
+          "evidence": "By delaying and yet retaining this ﬁnegranular interaction, ColBERT can leverage the expressiveness of deep LMs while simultaneously gaining the ability to pre-compute document representations oﬄine, considerably speeding up query processing"
+        }
+      ]
+    },
+    {
+      "id": "q013",
+      "type": "factual",
+      "question": "What is the top-20 accuracy difference between DPR and BM25 on the Natural Questions dataset?",
+      "reference_answer": "The top-20 accuracy for DPR is 78.4% while BM25 is 59.1%, resulting in a gap of 19.3%.",
+      "gold": [
+        {
+          "source": "DPR_DensePassageRetrieval_2020.pdf",
+          "page": 5,
+          "evidence": "The gap is especially large when k is small (e.g., 78.4% vs. 59.1% for top-20 accuracy on Natural Questions)."
+        }
+      ]
+    },
+    {
+      "id": "q014",
+      "type": "factual",
+      "question": "In the DPR paper, what is the Top-5 accuracy improvement of the Dense Passage Retriever compared to BM25?",
+      "reference_answer": "The Dense Passage Retriever achieves a Top-5 accuracy of 65.2%, which is significantly higher than BM25's 42.9%.",
+      "gold": [
+        {
+          "source": "DPR_DensePassageRetrieval_2020.pdf",
+          "page": 2,
+          "evidence": "It not only outperforms BM25 by a large margin (65.2% vs. 42.9% in Top-5 accuracy), but also results in a substantial improvement on the end-to-end QA accuracy compared to ORQA (41.5% vs. 33.3%) in the open Natural Questions setting."
+        }
+      ],
+      "original_question": "What is the Top-5 accuracy improvement of the Dense Passage Retriever compared to BM25?"
+    },
+    {
+      "id": "q015",
+      "type": "factual",
+      "question": "What is the absolute difference in exact match accuracy between DPR-based models and previous state-of-the-art results on four out of five datasets?",
+      "reference_answer": "The absolute difference in exact match accuracy ranges from 1% to 12%.",
+      "gold": [
+        {
+          "source": "DPR_DensePassageRetrieval_2020.pdf",
+          "page": 8,
+          "evidence": "our DPR-based models outperform the previous state-of-the-art results on four out of the ﬁve datasets, with 1% to 12% absolute differences in exact match accuracy."
+        }
+      ]
+    },
+    {
+      "id": "q016",
+      "type": "factual",
+      "question": "What type of index was used in the FAISS configuration described in the DPR paper?",
+      "reference_answer": "The HNSW index type was used in the FAISS configuration.",
+      "gold": [
+        {
+          "source": "DPR_DensePassageRetrieval_2020.pdf",
+          "page": 7,
+          "evidence": "10FAISS conﬁguration: we used HNSW index type on CPU, neighbors to store per node = 512, construction time search depth = 200, search depth = 128."
+        }
+      ],
+      "original_question": "What type of index was used in the FAISS configuration described in the paper?"
+    },
+    {
+      "id": "q017",
+      "type": "factual",
+      "question": "What is the name of the DPR paper that introduces a dense retriever for open-domain question answering?",
+      "reference_answer": "The paper is called 'Dense Passage Retrieval for Open-Domain Question Answering'.",
+      "gold": [
+        {
+          "source": "DPR_DensePassageRetrieval_2020.pdf",
+          "page": 1,
+          "evidence": "Dense Passage Retrieval for Open-Domain Question Answering"
+        }
+      ],
+      "original_question": "What is the name of the paper that introduces a dense retriever for open-domain question answering?"
+    },
+    {
+      "id": "q018",
+      "type": "factual",
+      "question": "What is one design choice made in the DPR paper to improve the efficiency of using gold passages as negatives?",
+      "reference_answer": "Re-using gold passages from the same batch as negatives makes the computation efficient while achieving great performance.",
+      "gold": [
+        {
+          "source": "DPR_DensePassageRetrieval_2020.pdf",
+          "page": 3,
+          "evidence": "In particular, re-using gold passages from the same batch as negatives can make the computation efﬁcient while achieving great performance."
+        }
+      ]
+    },
+    {
+      "id": "q019",
+      "type": "factual",
+      "question": "What is the main reason the authors choose to freeze the MLP modules when applying LoRA to the Transformer architecture?",
+      "reference_answer": "The authors freeze the MLP modules for simplicity and parameter-efficiency.",
+      "gold": [
+        {
+          "source": "LoRA_2021.pdf",
+          "page": 5,
+          "evidence": "We limit our study to only adapting the attention weights for downstream tasks and freeze the MLP modules (so they are not trained in downstream tasks) both for simplicity and parameter-efﬁciency."
+        }
+      ]
+    },
+    {
+      "id": "q020",
+      "type": "factual",
+      "question": "What are two prominent strategies for efficient adaptations in language modeling according to the paper LoRA?",
+      "reference_answer": "The two prominent strategies for efficient adaptations in language modeling are adding adapter layers and optimizing some forms of the input layer activations.",
+      "gold": [
+        {
+          "source": "LoRA_2021.pdf",
+          "page": 3,
+          "evidence": null
+        }
+      ]
+    },
+    {
+      "id": "q021",
+      "type": "factual",
+      "question": "What is the validation accuracy of GPT-3 when it is fine-tuned for the MNLI-m task according to the paper LoRA?",
+      "reference_answer": "The validation accuracy of GPT-3 when fine-tuned for the MNLI-m task is 89.5%.",
+      "gold": [
+        {
+          "source": "LoRA_2021.pdf",
+          "page": 17,
+          "evidence": "GPT-3 Fine-Tuned 89.5 85.4"
+        }
+      ]
+    },
+    {
+      "id": "q022",
+      "type": "factual",
+      "question": "What is the amplification factor for the low-rank adaptation matrix when r equals 4 according to the paper LoRA?",
+      "reference_answer": "The amplification factor for the low-rank adaptation matrix when r equals 4 is approximately 21.5.",
+      "gold": [
+        {
+          "source": "LoRA_2021.pdf",
+          "page": 12,
+          "evidence": "The amplification factor is rather huge: 21.5 ≈6.91/0.32 for r = 4."
+        }
+      ]
+    },
+    {
+      "id": "q023",
+      "type": "factual",
+      "question": "What is the method used to initialize the LoRA modules when adapting to specific tasks according to the paper?",
+      "reference_answer": "The LoRA modules are initialized to the best MNLI checkpoint when adapting to MRPC, RTE, and STS-B.",
+      "gold": [
+        {
+          "source": "LoRA_2021.pdf",
+          "page": 18,
+          "evidence": "We initialize the LoRA modules to our best MNLI checkpoint when adapting to MRPC, RTE, and STS-B, instead of the usual initialization;"
+        }
+      ]
+    },
+    {
+      "id": "q024",
+      "type": "factual",
+      "question": "In the LoRA paper, what is the total number of training and test examples in the SAMSum dataset?",
+      "reference_answer": "The SAMSum dataset contains 14,732 training examples and 819 test examples.",
+      "gold": [
+        {
+          "source": "LoRA_2021.pdf",
+          "page": 18,
+          "evidence": "SAMSum is introduced in Gliwa et al. (2019) and contains 14, 732/819 training/test examples."
+        }
+      ],
+      "original_question": "What is the total number of training and test examples in the SAMSum dataset?"
+    },
+    {
+      "id": "q025",
+      "type": "factual",
+      "question": "What type of questions does the RAG paper propose as a more challenging alternative to standard open-domain QA tasks?",
+      "reference_answer": "The RAG paper proposes generating Jeopardy questions as a more challenging alternative to standard open-domain QA tasks.",
+      "gold": [
+        {
+          "source": "RAG_RetrievalAugmentedGeneration_2020.pdf",
+          "page": 5,
+          "evidence": "We propose the more demanding task of generating Jeopardy questions."
+        }
+      ]
+    },
+    {
+      "id": "q026",
+      "type": "factual",
+      "question": "What is the accuracy of the RAG model when using the 2018 index for 2018 world leaders?",
+      "reference_answer": "The RAG model achieves an accuracy of 68% when using the 2018 index for 2018 world leaders.",
+      "gold": [
+        {
+          "source": "RAG_RetrievalAugmentedGeneration_2020.pdf",
+          "page": 8,
+          "evidence": "RAG answers 70% correctly using the 2016 index for 2016 world leaders and 68% using the 2018 index for 2018 world leaders."
+        }
+      ]
+    },
+    {
+      "id": "q027",
+      "type": "factual",
+      "question": "According to the RAG paper, what is the currency used in Scotland?",
+      "reference_answer": "The currency used in Scotland is the pound sterling.",
+      "gold": [
+        {
+          "source": "RAG_RetrievalAugmentedGeneration_2020.pdf",
+          "page": 7,
+          "evidence": "The currency needed in Scotland is the pound sterling."
+        }
+      ],
+      "original_question": "According to the paper, what is the currency used in Scotland?"
+    },
+    {
+      "id": "q028",
+      "type": "factual",
+      "question": "What is the main difference between the approach discussed in the RAG paper and previous architectures that used non-parametric memory?",
+      "reference_answer": "The main difference is that the approach discussed in the paper uses both parametric and non-parametric memory components that are pre-trained and pre-loaded with knowledge, whereas previous architectures trained these components from scratch for specific tasks.",
+      "gold": [
+        {
+          "source": "RAG_RetrievalAugmentedGeneration_2020.pdf",
+          "page": 2,
+          "evidence": "In contrast, we explore a setting where both parametric and non-parametric memory components are pre-trained and pre-loaded with extensive knowledge."
+        }
+      ],
+      "original_question": "What is the main difference between the approach discussed in the paper and previous architectures that used non-parametric memory?"
+    },
+    {
+      "id": "q029",
+      "type": "factual",
+      "question": "What method does the RAG paper use to handle regular expressions in the CuratedTrec dataset when generating answers?",
+      "reference_answer": "The paper uses a pre-processing step where the top 1000 documents for each query are retrieved, and the answer that most frequently matches the regex pattern is used as the supervision target.",
+      "gold": [
+        {
+          "source": "RAG_RetrievalAugmentedGeneration_2020.pdf",
+          "page": 18,
+          "evidence": "To overcome this, we use a pre-processing step where we ﬁrst retrieve the top 1000 documents for each query, and use the answer that most frequently matches the regex pattern as the supervision target."
+        }
+      ],
+      "original_question": "What method does the paper use to handle regular expressions in the CuratedTrec dataset when generating answers?"
+    },
+    {
+      "id": "q030",
+      "type": "factual",
+      "question": "In the RAG paper, what does the passage say about the ability of the BART model to complete book titles without relying on specific documents?",
+      "reference_answer": "The BART model can complete book titles without relying on specific documents, as demonstrated by its ability to finish the title 'The Sun Also Rises' after being given the partial decoding 'The Sun'.",
+      "gold": [
+        {
+          "source": "RAG_RetrievalAugmentedGeneration_2020.pdf",
+          "page": 6,
+          "evidence": "BART completes the generation 'The Sun Also Rises' is a novel by this author of 'The Sun Also Rises' indicating the title 'The Sun Also Rises' is stored in BART’s parameters."
+        }
+      ],
+      "original_question": "What does the passage say about the ability of the BART model to complete book titles without relying on specific documents?"
+    },
+    {
+      "id": "q031",
+      "type": "factual",
+      "question": "In the ReAct paper, what is the final determination made about the claim that Soyuz was part of the American space program?",
+      "reference_answer": "The claim is supported because Soyuz is identified as a Russian spacecraft and the American space program is NASA, with collaboration on the International Space Station.",
+      "gold": [
+        {
+          "source": "ReAct_2022.pdf",
+          "page": 26,
+          "evidence": null
+        }
+      ]
+    },
+    {
+      "id": "q032",
+      "type": "factual",
+      "question": "What percentage of errors in the ReAct model are caused by noninformative search?",
+      "reference_answer": "23% of the error cases in ReAct are caused by noninformative search.",
+      "gold": [
+        {
+          "source": "ReAct_2022.pdf",
+          "page": 6,
+          "evidence": "Noninformative search, which counts for 23% of the error cases, derails the model reasoning and gives it a hard time to recover and reformulate thoughts."
+        }
+      ]
+    },
+    {
+      "id": "q033",
+      "type": "factual",
+      "question": "What is the success rate percentage of the ALFWorld task when using the ReAct prompting method with the GPT-3 model?",
+      "reference_answer": "The success rate percentage of the ALFWorld task using ReAct prompting with GPT-3 is 78.4%.",
+      "gold": [
+        {
+          "source": "ReAct_2022.pdf",
+          "page": 14,
+          "evidence": "ALFWorld (success rate %) 70.9 78.4"
+        }
+      ]
+    },
+    {
+      "id": "q034",
+      "type": "factual",
+      "question": "In the ReAct paper, what is the name of the song that Christina Aguilera recorded for her fourth studio album, and what chart did it peak on?",
+      "reference_answer": "The song is called 'Beautiful' and it peaked on the Billboard Hot 100.",
+      "gold": [
+        {
+          "source": "ReAct_2022.pdf",
+          "page": 21,
+          "evidence": "\"Beautiful\" is a song recorded by American singer Christina Aguilera for her fourth studio album, Stripped (2002)."
+        }
+      ],
+      "original_question": "What is the name of the song that Christina Aguilera recorded for her fourth studio album, and what chart did it peak on?"
+    },
+    {
+      "id": "q035",
+      "type": "factual",
+      "question": "According to the ReAct paper, what is the elevation range of the High Plains region that the eastern sector of the Colorado orogeny extends into?",
+      "reference_answer": "The elevation range of the High Plains region is from around 1,800 to 7,000 feet.",
+      "gold": [
+        {
+          "source": "ReAct_2022.pdf",
+          "page": 16,
+          "evidence": "From east to west, the High Plains rise in elevation from around 1,800 to 7,000 ft (550 to 2,130 m)."
+        }
+      ]
+    },
+    {
+      "id": "q036",
+      "type": "conceptual",
+      "question": "Why does the BERT model perform better on some GLUE tasks compared to others?",
+      "reference_answer": "BERT performs better on tasks with clear semantic equivalence, such as MRPC and QQP, which are explicitly about determining if sentences are semantically similar or equivalent. In contrast, tasks like WNLI, which have issues with dataset construction, lead to lower performance, as noted by the GLUE webpage. This suggests that the quality and design of the dataset significantly impact model performance.",
+      "gold": [
+        {
+          "source": "BERT_2018.pdf",
+          "page": 14,
+          "evidence": "QNLI Question Natural Language Inference is a version of the Stanford Question Answering Dataset (Rajpurkar et al., 2016) which has been converted to a binary classiﬁcation task (Wang et al., 2018a)."
+        },
+        {
+          "source": "BERT_2018.pdf",
+          "page": 15,
+          "evidence": "WNLI Winograd NLI is a small natural language inference dataset (Levesque et al., 2011). The GLUE webpage notes that there are issues with the construction of this dataset, 15 and every trained system that’s been submitted to GLUE has performed worse than the 65.1 baseline accuracy of predicting the majority class."
+        }
+      ]
+    },
+    {
+      "id": "q037",
+      "type": "conceptual",
+      "question": "How does ColBERT's late interaction approach differ from traditional interaction-focused rankers, and what advantage does this provide?",
+      "reference_answer": "ColBERT's late interaction approach differs from traditional interaction-focused rankers by separately encoding the query and document into contextual embeddings and then using cheap and pruning-friendly computations to evaluate relevance. Traditional rankers, as described in passage B, often model word- and phrase-level relationships across the query and document using deep neural networks, which can be computationally expensive. This difference allows ColBERT to achieve efficient and effective passage search by avoiding the need for exhaustive evaluation of all possible candidates.",
+      "gold": [
+        {
+          "source": "ColBERT_2020.pdf",
+          "page": 2,
+          "evidence": "relevance is evaluated using cheap and pruning-friendly computations between both sets—that is, fast computations that enable ranking without exhaustively evaluating every possible candidate."
+        },
+        {
+          "source": "ColBERT_2020.pdf",
+          "page": 2,
+          "evidence": "these rankers model word- and phrase-level relationships across q and d and match them using a deep neural network (e.g., with CNNs/MLPs [22] or kernels [36])."
+        }
+      ]
+    },
+    {
+      "id": "q038",
+      "type": "conceptual",
+      "question": "How does the choice of similarity function in DPR influence its cross-dataset generalization?",
+      "reference_answer": "The choice of similarity function impacts the model's performance, as the dot product and L2 distance are found to be superior to cosine similarity. Additionally, DPR demonstrates strong cross-dataset generalization, maintaining performance close to fine-tuned models when applied to different datasets without additional training.",
+      "gold": [
+        {
+          "source": "DPR_DensePassageRetrieval_2020.pdf",
+          "page": 6,
+          "evidence": "We test these alternatives and ﬁnd that L2 performs comparable to dot product, and both of them are superior to cosine."
+        },
+        {
+          "source": "DPR_DensePassageRetrieval_2020.pdf",
+          "page": 6,
+          "evidence": "We ﬁnd that DPR generalizes well, with 3-5 points loss from the best performing ﬁne-tuned model in top-20 retrieval accuracy"
+        }
+      ]
+    },
+    {
+      "id": "q039",
+      "type": "conceptual",
+      "question": "How does the LoRA method reduce the storage requirements compared to storing multiple full models?",
+      "reference_answer": "LoRA reduces storage by adapting only a small number of parameters rather than the entire model. This is supported by the fact that storing 100 adapted models only requires 350GB + 35MB * 100 ≈354GB. In contrast, storing 100 full models would require 100 * 350GB ≈35TB.",
+      "gold": [
+        {
+          "source": "LoRA_2021.pdf",
+          "page": 5,
+          "evidence": "We still need the 350GB model during deployment; however, storing 100 adapted models only requires 350GB + 35MB * 100 ≈354GB as opposed to 100 * 350GB ≈35TB."
+        },
+        {
+          "source": "LoRA_2021.pdf",
+          "page": 6,
+          "evidence": "DeBXXL (LoRA) 4.7M 91.9±.2 96.9±.2 92.6±.6 72.4±1.1 96.0±.1 92.9±.1 94.9±.4 93.0±.2 91.3"
+        }
+      ]
+    },
+    {
+      "id": "q040",
+      "type": "conceptual",
+      "question": "How does the RAG model leverage retrieval to improve performance across different NLP tasks, and what evidence supports this?",
+      "reference_answer": "The RAG model uses retrieval to enhance its knowledge base by updating its non-parametric memory, which allows it to maintain accurate information about world leaders even when indices are mismatched. This retrieval mechanism also enables the model to adjust the number of documents it fetches, which can improve performance for specific tasks like open-domain QA and answer recall.",
+      "gold": [
+        {
+          "source": "RAG_RetrievalAugmentedGeneration_2020.pdf",
+          "page": 8,
+          "evidence": "RAG answers 70% correctly using the 2016 index for 2016 world leaders and 68% using the 2018 index for 2018 world leaders. Accuracy with mismatched indices is low (12% with the 2018 index and 2016 leaders, 4% with the 2016 index and 2018 leaders)."
+        },
+        {
+          "source": "RAG_RetrievalAugmentedGeneration_2020.pdf",
+          "page": 8,
+          "evidence": "Our work uniﬁes previous successes in incorporating retrieval into individual tasks, showing that a single retrieval-based architecture is capable of achieving strong performance across several tasks."
+        }
+      ]
+    },
+    {
+      "id": "q041",
+      "type": "conceptual",
+      "question": "How does the ReAct framework address the challenges of implicit context mapping in agent policies?",
+      "reference_answer": "The ReAct framework addresses the challenges of implicit context mapping by augmenting the action space to include language-based thoughts, which allow the agent to perform reasoning without affecting the environment. These thoughts help compose useful information from the context, supporting future reasoning or acting. This approach is motivated by the need to handle complex tasks that require extensive computation and reasoning over trajectories, as seen in the examples provided.",
+      "gold": [
+        {
+          "source": "ReAct_2022.pdf",
+          "page": 3,
+          "evidence": "Learning a policy is challenging when the mapping ct 7→at is highly implicit and requires extensive computation."
+        },
+        {
+          "source": "ReAct_2022.pdf",
+          "page": 3,
+          "evidence": "An action ˆat ∈L in the language space, which we will refer to as a thought or a reasoning trace, does not affect the external environment, thus leading to no observation feedback."
+        }
+      ]
+    },
+    {
+      "id": "q042",
+      "type": "conceptual",
+      "question": "How does SentenceBERT ensure that sentence embeddings are semantically meaningful and comparable using cosine similarity?",
+      "reference_answer": "SentenceBERT uses siamese and triplet networks to fine-tune BERT/RoBERTa, which allows the model to learn embeddings that are semantically meaningful. These networks are trained with objective functions like classification, regression, and triplet loss, which guide the model to produce embeddings that can be compared using cosine similarity. The regression objective function specifically computes cosine similarity between embeddings and uses mean squared error to optimize the model.",
+      "gold": [
+        {
+          "source": "SentenceBERT_2019.pdf",
+          "page": 3,
+          "evidence": "We experiment with the following structures and objective functions."
+        },
+        {
+          "source": "SentenceBERT_2019.pdf",
+          "page": 3,
+          "evidence": "The cosinesimilarity between the two sentence embeddings u and v is computed (Figure 2)."
+        }
+      ]
+    },
+    {
+      "id": "q043",
+      "type": "conceptual",
+      "question": "How does the Transformer model address the limitations of previous sequence modeling approaches that rely on convolutional or recurrent mechanisms?",
+      "reference_answer": "The Transformer model addresses the limitations of previous sequence modeling approaches by using self-attention to reduce the computational complexity of relating distant positions. Unlike convolutional models, which require operations that grow linearly or logarithmically with distance, the Transformer reduces this to a constant number of operations. This allows for more efficient learning of long-range dependencies, which is a key advantage over models like ConvS2S and ByteNet.",
+      "gold": [
+        {
+          "source": "Transformer_AttentionIsAllYouNeed_2017.pdf",
+          "page": 2,
+          "evidence": "In these models, the number of operations required to relate signals from two arbitrary input or output positions grows in the distance between positions, linearly for ConvS2S and logarithmically for ByteNet."
+        },
+        {
+          "source": "Transformer_AttentionIsAllYouNeed_2017.pdf",
+          "page": 2,
+          "evidence": "To the best of our knowledge, however, the Transformer is the first transduction model relying entirely on self-attention to compute representations of its input and output without using sequence-aligned RNNs or convolution."
+        }
+      ]
+    },
+    {
+      "id": "q044",
+      "type": "conceptual",
+      "question": "How does BERT handle cases where a question has no answer in the provided passage, and what is the impact of this approach on the model's performance?",
+      "reference_answer": "BERT handles no-answer cases by treating them as having an answer span starting and ending at the [CLS] token. This approach extends the probability space to include the [CLS] token position, allowing the model to compare the score of the no-answer span with the best non-null span. This mechanism enables BERT to realistically address scenarios where no short answer exists, improving its performance on tasks like SQuAD 2.0.",
+      "gold": [
+        {
+          "source": "BERT_2018.pdf",
+          "page": 6,
+          "evidence": "The training objective is the sum of the log-likelihoods of the correct start and end positions."
+        },
+        {
+          "source": "BERT_2018.pdf",
+          "page": 7,
+          "evidence": "We treat questions that do not have an answer as having an answer span with start and end at the [CLS] token."
+        }
+      ]
+    },
+    {
+      "id": "q045",
+      "type": "conceptual",
+      "question": "How does ColBERT achieve a balance between effectiveness and efficiency in passage retrieval, and what are the implications of its performance compared to other models?",
+      "reference_answer": "ColBERT achieves a balance between effectiveness and efficiency by employing a late interaction mechanism over BERTbase, which allows it to perform competitively while significantly reducing computational costs. This approach enables ColBERT to be orders of magnitude cheaper than BERTbase in terms of latency and FLOPs, making it a more scalable solution for large-scale retrieval tasks. Compared to other models like BM25 and BERT-based systems, ColBERT's performance on metrics such as MRR@10 and Recall@50 demonstrates its effectiveness in full retrieval scenarios, highlighting its potential for practical deployment.",
+      "gold": [
+        {
+          "source": "ColBERT_2020.pdf",
+          "page": 7,
+          "evidence": "ColBERT is orders of magnitude cheaper than BERTbase, in particular, by over 170× in latency and 13,900× in FLOPs."
+        },
+        {
+          "source": "ColBERT_2020.pdf",
+          "page": 8,
+          "evidence": "Table 2 considers full retrieval, wherein each model retrieves the top-1000 documents directly from MS MARCO’s 8.8M documents per query."
+        }
+      ]
+    },
+    {
+      "id": "q046",
+      "type": "conceptual",
+      "question": "How does the DPR approach balance efficiency and effectiveness in open-domain question answering?",
+      "reference_answer": "The DPR approach balances efficiency and effectiveness by using a fixed passage encoder, which allows for larger batch sizes and more retrieved passages during training. This setup enables the retriever to consider a vast number of passages for each question, improving its ability to find relevant information. At the same time, the reader model focuses on a smaller subset of passages, ensuring that the final answer is both accurate and efficient.",
+      "gold": [
+        {
+          "source": "DPR_DensePassageRetrieval_2020.pdf",
+          "page": 12,
+          "evidence": "Our training batch size is set to 16, which effectively gives 1,600 passages per question to calculate retriever loss."
+        },
+        {
+          "source": "DPR_DensePassageRetrieval_2020.pdf",
+          "page": 13,
+          "evidence": "The Irish Sea is connected to the North Atlantic at both its northern and southern ends."
+        }
+      ]
+    },
+    {
+      "id": "q047",
+      "type": "conceptual",
+      "question": "How does LoRA achieve parameter-efficient adaptation while maintaining inference efficiency, and what are the implications of this approach compared to traditional fine-tuning?",
+      "reference_answer": "LoRA achieves parameter-efficient adaptation by imposing a low-rank constraint on weight updates, which allows the model to adapt without retraining all parameters. This approach avoids the high hardware costs and memory footprint associated with traditional fine-tuning, as noted in Passage A. Unlike adapter layers, LoRA weights can be merged with the main weights during inference, eliminating any additional latency, as described in Passage B.",
+      "gold": [
+        {
+          "source": "LoRA_2021.pdf",
+          "page": 9,
+          "evidence": "However, the enormity of GPT-3 175B makes it challenging to perform ﬁne-tuning in the usual way due to the large checkpoint it produces and the high hardware barrier to entry since it has the same memory footprint as pre-training."
+        },
+        {
+          "source": "LoRA_2021.pdf",
+          "page": 9,
+          "evidence": "The key functional difference is that our learned weights can be merged with the main weights during inference, thus not introducing any latency, which is not the case for the adapter layers (Section 3)."
+        }
+      ]
+    },
+    {
+      "id": "q048",
+      "type": "conceptual",
+      "question": "How does the RAG-Token model achieve better factual accuracy compared to BART in generating Jeopardy questions, and what does this suggest about its underlying mechanism?",
+      "reference_answer": "RAG-Token achieves better factual accuracy than BART, as shown by human evaluators who found it more factual in 42.7% of cases. This suggests that RAG-Token effectively combines information from multiple documents, allowing it to generate more specific and accurate responses. Evidence from Passage B indicates that RAG-Token can complete titles without relying on specific documents, implying that its parametric knowledge is sufficient to generate accurate content.",
+      "gold": [
+        {
+          "source": "RAG_RetrievalAugmentedGeneration_2020.pdf",
+          "page": 6,
+          "evidence": "Evaluators indicated that BART was more factual than RAG in only 7.1% of cases, while RAG was more factual in 42.7% of cases."
+        }
+      ]
+    },
+    {
+      "id": "q049",
+      "type": "conceptual",
+      "question": "How does the ReAct approach improve the performance of language models in tasks that require both reasoning and acting?",
+      "reference_answer": "The ReAct approach improves performance by interleaving reasoning and acting, allowing them to synergize. Reasoning traces help the model track and update action plans, while actions enable interaction with external sources. This combination addresses issues like hallucination and error propagation, as seen in tasks such as HotpotQA and Fever.",
+      "gold": [
+        {
+          "source": "ReAct_2022.pdf",
+          "page": 1,
+          "evidence": "reasoning traces help the model induce, track, and update action plans as well as handle exceptions"
+        },
+        {
+          "source": "ReAct_2022.pdf",
+          "page": 1,
+          "evidence": "ReAct overcomes prevalent issues of hallucination and error propagation in chain-of-thought reasoning by interacting with a simple Wikipedia API"
+        }
+      ]
+    },
+    {
+      "id": "q050",
+      "type": "conceptual",
+      "question": "Why do average BERT embeddings perform poorly in some tasks but well in others according to SentenceBERT?",
+      "reference_answer": "Average BERT embeddings perform poorly in tasks like STS because cosine-similarity treats all dimensions equally, which may not capture the nuanced relationships needed for these tasks. However, they perform better in SentEval because the logistic regression classifier used there allows certain dimensions to have more impact on the classification result. This difference in performance highlights how the evaluation method influences the effectiveness of sentence embeddings.",
+      "gold": [
+        {
+          "source": "SentenceBERT_2019.pdf",
+          "page": 7,
+          "evidence": "For the STS tasks, we used cosine-similarity to estimate the similarities between sentence embeddings. Cosine-similarity treats all dimensions equally."
+        }
+      ]
+    },
+    {
+      "id": "q051",
+      "type": "conceptual",
+      "question": "Why did the Transformer perform better than RNN models in English constituency parsing tasks?",
+      "reference_answer": "The Transformer outperformed RNN models because it uses self-attention mechanisms that handle long-range dependencies more effectively than recurrent layers. This is supported by the fact that the Transformer achieved better results even when trained on a smaller dataset, unlike RNN models which struggled with small-data regimes.",
+      "gold": [
+        {
+          "source": "Transformer_AttentionIsAllYouNeed_2017.pdf",
+          "page": 9,
+          "evidence": "RNN sequence-to-sequence models have not been able to attain state-of-the-art results in small-data regimes [37]."
+        },
+        {
+          "source": "Transformer_AttentionIsAllYouNeed_2017.pdf",
+          "page": 10,
+          "evidence": "In contrast to RNN sequence-to-sequence models [37], the Transformer outperforms the Berkeley-Parser [29] even when training only on the WSJ training set of 40K sentences."
+        }
+      ]
+    },
+    {
+      "id": "q052",
+      "type": "conceptual",
+      "question": "How does BERT's approach to pre-training differ from previous methods, and what advantage does this provide?",
+      "reference_answer": "BERT introduces a bidirectional pre-training approach using masked language models, which allows the model to consider both left and right context for each word. This contrasts with previous methods like OpenAI GPT, which used unidirectional language models. By enabling deep bidirectional representations, BERT captures richer contextual information, leading to better performance on various downstream tasks.",
+      "gold": [
+        {
+          "source": "BERT_2018.pdf",
+          "page": 1,
+          "evidence": "The two approaches share the same objective function during pre-training, where they use unidirectional language models to learn general language representations."
+        },
+        {
+          "source": "BERT_2018.pdf",
+          "page": 2,
+          "evidence": "Unlike Radford et al. (2018), which uses unidirectional language models for pre-training, BERT uses masked language models to enable pretrained deep bidirectional representations."
+        }
+      ]
+    },
+    {
+      "id": "q053",
+      "type": "conceptual",
+      "question": "How does the use of BERT-based representations in ColBERT differ from earlier models like SNRM, and what is the significance of this difference?",
+      "reference_answer": "ColBERT uses dense BERT-based representations, which differ from SNRM's sparse-vector approach. This shift allows ColBERT to leverage the contextualized embeddings from BERT, which capture richer semantic information compared to the latent terms used in SNRM. The significance of this difference lies in the ability of ColBERT to achieve better performance in passage retrieval by utilizing the advanced language modeling capabilities of BERT.",
+      "gold": [
+        {
+          "source": "ColBERT_2020.pdf",
+          "page": 3,
+          "evidence": "SNRM’s effectiveness is substantially outperformed by the state of the art on the datasets with which it was evaluated"
+        },
+        {
+          "source": "ColBERT_2020.pdf",
+          "page": 3,
+          "evidence": "the common approach (and the one adopted by Nogueira et al. on MS MARCO and TREC CAR) is to feed the query–document pair through BERT and use an MLP on top of BERT’s [CLS] output token to produce a relevance score."
+        }
+      ]
+    },
+    {
+      "id": "q054",
+      "type": "conceptual",
+      "question": "How does the passage selection model in DPR balance efficiency and effectiveness when retrieving relevant passages?",
+      "reference_answer": "The passage selection model in DPR uses cross-attention between the question and the passage to rerank retrieved candidates, which is more powerful than the dual-encoder model. However, due to its nondecomposable nature, it is only applied to a small number of retrieved candidates, ensuring efficiency while maintaining effectiveness.",
+      "gold": [
+        {
+          "source": "DPR_DensePassageRetrieval_2020.pdf",
+          "page": 7,
+          "evidence": "The passage selection model serves as a reranker through cross-attention between the question and the passage."
+        },
+        {
+          "source": "DPR_DensePassageRetrieval_2020.pdf",
+          "page": 7,
+          "evidence": "During training, we sample one positive and ˜m−1 negative passages from the top 100 passages returned by the retrieval system (BM25 or DPR) for each question."
+        }
+      ]
+    },
+    {
+      "id": "q055",
+      "type": "conceptual",
+      "question": "Why does LoRA achieve both storage and compute efficiency while maintaining model quality?",
+      "reference_answer": "LoRA achieves efficiency by only training low-rank matrices A and B, which significantly reduces the number of parameters that need to be stored and computed. This approach is motivated by the observation that the change in weights during adaptation has a low intrinsic rank, allowing the pre-trained weights to remain frozen while still achieving performance close to fine-tuning.",
+      "gold": [
+        {
+          "source": "LoRA_2021.pdf",
+          "page": 1,
+          "evidence": "Many applications in natural language processing rely on adapting one large-scale, pre-trained language model to multiple downstream applications."
+        },
+        {
+          "source": "LoRA_2021.pdf",
+          "page": 2,
+          "evidence": "We hypothesize that the change in weights during model adaptation also has a low \"intrinsic rank\", leading to our proposed Low-Rank Adaptation (LoRA) approach."
+        }
+      ]
+    },
+    {
+      "id": "q056",
+      "type": "comparison",
+      "question": "How do LoRA and ReAct differ in their approach to fine-tuning large language models for specific tasks?",
+      "reference_answer": "LoRA focuses on low-rank adaptation by modifying the Transformer blocks with trainable parameters, while ReAct emphasizes reasoning and acting through structured thought processes during fine-tuning. LoRA uses hyperparameters like learning rate and batch size to adapt models, whereas ReAct varies training steps based on the model size and method.",
+      "gold": [
+        {
+          "source": "LoRA_2021.pdf",
+          "page": 21,
+          "evidence": "We use the same hyperparameters for all datasets after tuning learning rate."
+        },
+        {
+          "source": "ReAct_2022.pdf",
+          "page": 15,
+          "evidence": null
+        }
+      ]
+    },
+    {
+      "id": "q057",
+      "type": "comparison",
+      "question": "How do BERT and RAG differ in their approaches to using pre-trained language models for downstream tasks?",
+      "reference_answer": "BERT focuses on fine-tuning pre-trained models for downstream tasks by adjusting task-specific parameters, while RAG enhances pre-trained models by integrating a retrieval module to access external knowledge. Both papers highlight the effectiveness of pre-trained models, but BERT emphasizes fine-tuning for task adaptation, whereas RAG introduces retrieval as a means to improve performance on knowledge-intensive tasks.",
+      "gold": [
+        {
+          "source": "BERT_2018.pdf",
+          "page": 1,
+          "evidence": "The fine-tuning approach, such as the Generative Pre-trained Transformer (OpenAI GPT) (Radford et al., 2018), introduces minimal task-speciﬁc parameters, and is trained on the downstream tasks by simply ﬁne-tuning all pretrained parameters."
+        },
+        {
+          "source": "RAG_RetrievalAugmentedGeneration_2020.pdf",
+          "page": 9,
+          "evidence": "Our work aims to expand the space of possible tasks with a single, uniﬁed architecture, by learning a retrieval module to augment pre-trained, generative language models."
+        }
+      ]
+    },
+    {
+      "id": "q058",
+      "type": "comparison",
+      "question": "How do RAG and SentenceBERT differ in their approach to fine-tuning pre-trained models for NLP tasks?",
+      "reference_answer": "RAG fine-tunes pre-trained models by jointly learning both a generator and a retriever to produce knowledge-intensive outputs, while SentenceBERT fine-tunes BERT/RoBERTa using siamese and triplet networks to create semantically meaningful sentence embeddings. RAG focuses on integrating retrieval with generation, whereas SentenceBERT emphasizes creating fixed-sized embeddings through pooling strategies.",
+      "gold": [
+        {
+          "source": "RAG_RetrievalAugmentedGeneration_2020.pdf",
+          "page": 2,
+          "evidence": "RAG can be ﬁne-tuned on any seq2seq task, whereby both the generator and retriever are jointly learned."
+        },
+        {
+          "source": "SentenceBERT_2019.pdf",
+          "page": 3,
+          "evidence": "We create siamese and triplet networks (Schroff et al., 2015) to update the weights such that the produced sentence embeddings are semantically meaningful and can be compared with cosine-similarity."
+        }
+      ]
+    },
+    {
+      "id": "q059",
+      "type": "comparison",
+      "question": "How do RAG and ReAct address the issue of hallucination in their respective approaches to knowledge-intensive NLP tasks?",
+      "reference_answer": "RAG reduces hallucination by grounding generations in real factual knowledge from sources like Wikipedia, offering more control and interpretability. ReAct tackles hallucination by interacting with a Wikipedia API and generating human-like task-solving trajectories that are more interpretable than baselines without reasoning traces.",
+      "gold": [
+        {
+          "source": "RAG_RetrievalAugmentedGeneration_2020.pdf",
+          "page": 10,
+          "evidence": "the fact that it is more strongly grounded in real factual knowledge (in this case Wikipedia) makes it \"hallucinate\" less with generations that are more factual"
+        },
+        {
+          "source": "ReAct_2022.pdf",
+          "page": 1,
+          "evidence": "ReAct overcomes prevalent issues of hallucination and error propagation in chain-of-thought reasoning by interacting with a simple Wikipedia API"
+        }
+      ]
+    },
+    {
+      "id": "q060",
+      "type": "comparison",
+      "question": "How do DPR and SentenceBERT differ in their approaches to training sentence encoders?",
+      "reference_answer": "DPR focuses on training encoders to produce embeddings that are effective for retrieval tasks by learning a metric space where relevant pairs have higher similarity. SentenceBERT, on the other hand, emphasizes training sentence encoders using siamese networks and labeled data to generate high-quality sentence embeddings. Both approaches aim to improve the representation of text, but they target different applications and training objectives.",
+      "gold": [
+        {
+          "source": "DPR_DensePassageRetrieval_2020.pdf",
+          "page": 3,
+          "evidence": "Training the encoders so that the dot-product similarity (Eq. (1)) becomes a good ranking function for retrieval is essentially a metric learning problem (Kulis, 2013)."
+        },
+        {
+          "source": "SentenceBERT_2019.pdf",
+          "page": 2,
+          "evidence": "InferSent uses labeled data of the Stanford Natural Language Inference dataset (Bowman et al., 2015) and the Multi-Genre NLI dataset (Williams et al., 2018) to train a siamese BiLSTM network with max-pooling over the output."
+        }
+      ]
+    },
+    {
+      "id": "q061",
+      "type": "comparison",
+      "question": "How do ReAct and SentenceBERT differ in their approach to training and evaluation?",
+      "reference_answer": "ReAct focuses on training a model with sparse thoughts through annotated trajectories and evaluates on unseen tasks, while SentenceBERT emphasizes training sentence embeddings using siamese networks and specific datasets like SNLI. Both approaches rely on annotated data but apply it in different ways to achieve their respective goals.",
+      "gold": [
+        {
+          "source": "ReAct_2022.pdf",
+          "page": 7,
+          "evidence": "We evaluate on 134 unseen evaluation games in a task-specific setup."
+        },
+        {
+          "source": "SentenceBERT_2019.pdf",
+          "page": 2,
+          "evidence": "Previous work (Conneau et al., 2017; Cer et al., 2018) found that the SNLI datasets are suitable for training sentence embeddings."
+        }
+      ]
+    },
+    {
+      "id": "q062",
+      "type": "comparison",
+      "question": "How do LoRA and RAG differ in their approach to improving the performance of pre-trained language models?",
+      "reference_answer": "LoRA focuses on reducing the number of trainable parameters by injecting low-rank decomposition matrices into the model architecture, while RAG enhances pre-trained models by integrating a retrieval module to augment their capabilities. Both approaches aim to improve model performance but through different mechanisms: LoRA optimizes parameter efficiency, whereas RAG leverages external knowledge retrieval.",
+      "gold": [
+        {
+          "source": "LoRA_2021.pdf",
+          "page": 1,
+          "evidence": "LoRA performs on-par or better than ﬁnetuning in model quality on RoBERTa, DeBERTa, GPT-2, and GPT-3, despite having fewer trainable parameters"
+        },
+        {
+          "source": "RAG_RetrievalAugmentedGeneration_2020.pdf",
+          "page": 9,
+          "evidence": "Our work aims to expand the space of possible tasks with a single, uniﬁed architecture, by learning a retrieval module to augment pre-trained, generative language models."
+        }
+      ]
+    },
+    {
+      "id": "q063",
+      "type": "comparison",
+      "question": "How do the ReAct and Transformer papers address the importance of training data and model optimization in improving performance?",
+      "reference_answer": "The ReAct paper emphasizes the role of high-quality human annotations and scaling strategies like multi-task training to enhance model performance. In contrast, the Transformer paper focuses on hyperparameter tuning and checkpoint averaging to optimize training efficiency and model quality. Both approaches highlight the significance of refining training processes to achieve better results.",
+      "gold": [
+        {
+          "source": "ReAct_2022.pdf",
+          "page": 10,
+          "evidence": "learning from more high-quality human annotations will be the desiderata to further improve the performance."
+        },
+        {
+          "source": "Transformer_AttentionIsAllYouNeed_2017.pdf",
+          "page": 8,
+          "evidence": "We used beam search with a beam size of 4 and length penalty α = 0.6 [38]."
+        }
+      ]
+    },
+    {
+      "id": "q064",
+      "type": "comparison",
+      "question": "How do BERT and ReAct differ in their approach to using language models for tasks beyond simple text generation?",
+      "reference_answer": "BERT focuses on pre-training a deep bidirectional transformer model using masked language modeling to enhance language understanding, while ReAct integrates reasoning and acting by using language models for decision-making in interactive environments. BERT's approach is centered on improving language representation through unsupervised tasks, whereas ReAct emphasizes the use of language models as policy models for decision-making without relying on expensive human feedback.",
+      "gold": [
+        {
+          "source": "BERT_2018.pdf",
+          "page": 4,
+          "evidence": "Unlike Peters et al. (2018a) and Radford et al. (2018), we do not use traditional left-to-right or right-to-left language models to pre-train BERT."
+        },
+        {
+          "source": "ReAct_2022.pdf",
+          "page": 9,
+          "evidence": "In contrast, ReAct learns a policy in a much cheaper way, since the decision making process only requires language description of the reasoning procedure."
+        }
+      ]
+    },
+    {
+      "id": "q065",
+      "type": "comparison",
+      "question": "How do the DPR and Transformer papers address the impact of model architecture on performance?",
+      "reference_answer": "Both papers explore how architectural choices affect model performance. The DPR paper discusses how varying training settings and combining with BM25 can improve results, while the Transformer paper examines the effect of attention heads and positional encoding on BLEU scores. The Transformer paper also highlights that larger models generally perform better, whereas the DPR paper focuses on how different training strategies can enhance results across datasets.",
+      "gold": [
+        {
+          "source": "DPR_DensePassageRetrieval_2020.pdf",
+          "page": 5,
+          "evidence": "Results can be improved further in some cases by combining DPR with BM25 in both single- and multi-dataset settings."
+        },
+        {
+          "source": "Transformer_AttentionIsAllYouNeed_2017.pdf",
+          "page": 9,
+          "evidence": "In Table 3 rows (A), we vary the number of attention heads and the attention key and value dimensions, keeping the amount of computation constant, as described in Section 3.2.2."
+        }
+      ]
+    },
+    {
+      "id": "q066",
+      "type": "comparison",
+      "question": "How do BERT and SentenceBERT differ in their approach to handling text pairs during model training and inference?",
+      "reference_answer": "BERT uses a cross-encoder approach where two sentences are passed through the transformer network together, and the target is predicted directly. This method works well for tasks like sentence classification and pair regression but can be computationally expensive for large-scale similarity searches. SentenceBERT, on the other hand, uses a siamese network architecture where each sentence is encoded independently, and the embeddings are compared using a similarity function, making it more efficient for tasks requiring pairwise comparisons.",
+      "gold": [
+        {
+          "source": "BERT_2018.pdf",
+          "page": 5,
+          "evidence": "BERT instead uses the self-attention mechanism to unify these two stages, as encoding a concatenated text pair with self-attention effectively includes bidirectional cross attention between two sentences."
+        },
+        {
+          "source": "SentenceBERT_2019.pdf",
+          "page": 1,
+          "evidence": "BERT uses a cross-encoder: Two sentences are passed to the transformer network and the target value is predicted."
+        }
+      ]
+    },
+    {
+      "id": "q067",
+      "type": "comparison",
+      "question": "How do the DPR and ReAct approaches differ in their strategies for improving question answering performance across different dataset sizes?",
+      "reference_answer": "The DPR approach emphasizes the importance of a strong passage retrieval model, particularly for larger datasets, where it outperforms previous methods by focusing on learning from question-answer pairs. In contrast, ReAct highlights the value of combining reasoning with external information, showing effectiveness across various benchmarks, including those requiring interaction with external APIs. Both methods demonstrate advantages in different contexts, with DPR excelling in retrieval and ReAct in reasoning and action integration.",
+      "gold": [
+        {
+          "source": "DPR_DensePassageRetrieval_2020.pdf",
+          "page": 8,
+          "evidence": "For large datasets like NQ and TriviaQA, models trained using multiple datasets (Multi) perform comparably to those trained using the individual training set (Single)."
+        },
+        {
+          "source": "ReAct_2022.pdf",
+          "page": 3,
+          "evidence": "For HotPotQA and Fever, with access to a Wikipedia API that the model can interact with, ReAct outperforms vanilla action generation models while being competitive with chain-of-thought reasoning (CoT)."
+        }
+      ]
+    },
+    {
+      "id": "q068",
+      "type": "comparison",
+      "question": "How do ColBERT and LoRA address the trade-off between model efficiency and performance in their respective approaches?",
+      "reference_answer": "ColBERT focuses on reducing model complexity by using a limited number of BERT layers and late interaction for more effective passage retrieval, while LoRA aims to improve efficiency by adapting pre-trained models with low-rank matrices without modifying the original weights. Both approaches seek to balance efficiency and performance but through different mechanisms: ColBERT through model structure simplification and LoRA through parameter optimization.",
+      "gold": [
+        {
+          "source": "ColBERT_2020.pdf",
+          "page": 9,
+          "evidence": "Model [A] tackles this question: it uses BERT to produce a single embedding vector for the query and another for the document, extracted from BERT’s [CLS] contextualized embedding and expanded through a linear layer to dimension 4096."
+        },
+        {
+          "source": "LoRA_2021.pdf",
+          "page": 2,
+          "evidence": "We hypothesize that the change in weights during model adaptation also has a low \"intrinsic rank\", leading to our proposed Low-Rank Adaptation (LoRA) approach."
+        }
+      ]
+    },
+    {
+      "id": "q069",
+      "type": "comparison",
+      "question": "How do LoRA and Transformer differ in their approach to modifying the architecture of neural networks for efficiency?",
+      "reference_answer": "LoRA focuses on adapting only specific weight matrices, such as those in the attention module, to reduce the number of trainable parameters while keeping the inference latency low. In contrast, the Transformer architecture includes both self-attention and feed-forward layers as core components, with mechanisms like residual connections and layer normalization to enhance performance. Both papers emphasize parameter efficiency, but LoRA achieves this through low-rank adaptation, whereas the Transformer's design inherently balances complexity and efficiency through its layered structure.",
+      "gold": [
+        {
+          "source": "LoRA_2021.pdf",
+          "page": 5,
+          "evidence": "We limit our study to only adapting the attention weights for downstream tasks and freeze the MLP modules (so they are not trained in downstream tasks) both for simplicity and parameter-efﬁciency."
+        },
+        {
+          "source": "Transformer_AttentionIsAllYouNeed_2017.pdf",
+          "page": 3,
+          "evidence": "all sub-layers in the model, as well as the embedding layers, produce outputs of dimension dmodel = 512."
+        }
+      ]
+    },
+    {
+      "id": "q070",
+      "type": "comparison",
+      "question": "How do ColBERT and DPR differ in their approach to evaluating passage retrieval systems?",
+      "reference_answer": "ColBERT focuses on full retrieval metrics like Recall@50, Recall@200, and Recall@1000, emphasizing performance across a large document collection. DPR, on the other hand, evaluates retrieval systems using top-k accuracy on specific QA datasets, highlighting performance for smaller numbers of retrieved passages. Both papers compare their methods against BM25, but they emphasize different aspects of retrieval effectiveness.",
+      "gold": [
+        {
+          "source": "ColBERT_2020.pdf",
+          "page": 8,
+          "evidence": "Table 2 considers full retrieval, wherein each model retrieves the top-1000 documents directly from MS MARCO’s 8.8M documents per query."
+        },
+        {
+          "source": "DPR_DensePassageRetrieval_2020.pdf",
+          "page": 5,
+          "evidence": "Table 2 compares different passage retrieval systems on ﬁve QA datasets, using the top-k accuracy (k ∈{20, 100})."
+        }
+      ]
+    },
+    {
+      "id": "q071",
+      "type": "unanswerable",
+      "question": "What are the key differences between BERT and T5 in terms of architecture and training objectives?",
+      "reference_answer": "The uploaded papers do not contain this information.",
+      "gold": []
+    },
+    {
+      "id": "q072",
+      "type": "unanswerable",
+      "question": "What is the current state of the art in multilingual question answering as of 2024?",
+      "reference_answer": "The uploaded papers do not contain this information.",
+      "gold": []
+    },
+    {
+      "id": "q073",
+      "type": "unanswerable",
+      "question": "What are the results of the MMLU benchmark for the Retrieval-Augmented Generation model?",
+      "reference_answer": "The uploaded papers do not contain this information.",
+      "gold": []
+    },
+    {
+      "id": "q074",
+      "type": "unanswerable",
+      "question": "What are the recent developments in the field of language model alignment after the release of the REACT paper?",
+      "reference_answer": "The uploaded papers do not contain this information.",
+      "gold": []
+    },
+    {
+      "id": "q075",
+      "type": "unanswerable",
+      "question": "What are the recent advancements in the field of neural machine translation after the release of the ColBERT paper?",
+      "reference_answer": "The uploaded papers do not contain this information.",
+      "gold": []
+    },
+    {
+      "id": "q076",
+      "type": "unanswerable",
+      "question": "How does the Mamba state-space model handle long-range dependencies compared to the Transformer?",
+      "reference_answer": "The uploaded papers do not contain this information.",
+      "gold": [],
+      "curated": "manual"
+    },
+    {
+      "id": "q077",
+      "type": "unanswerable",
+      "question": "What kind of reward model does InstructGPT train for reinforcement learning from human feedback?",
+      "reference_answer": "The uploaded papers do not contain this information.",
+      "gold": [],
+      "curated": "manual"
+    },
+    {
+      "id": "q078",
+      "type": "unanswerable",
+      "question": "What nDCG@10 score does ColBERT achieve on the BEIR zero-shot benchmark?",
+      "reference_answer": "The uploaded papers do not contain this information.",
+      "gold": [],
+      "curated": "manual"
+    },
+    {
+      "id": "q079",
+      "type": "unanswerable",
+      "question": "How many GPU hours were needed to pretrain Llama 2 70B?",
+      "reference_answer": "The uploaded papers do not contain this information.",
+      "gold": [],
+      "curated": "manual"
+    },
+    {
+      "id": "q080",
+      "type": "unanswerable",
+      "question": "Which tokenizer and vocabulary size does the T5 model use?",
+      "reference_answer": "The uploaded papers do not contain this information.",
+      "gold": [],
+      "curated": "manual"
+    }
+  ]
+}

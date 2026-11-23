@@ -3,9 +3,9 @@ from typing import Dict, Any
 from langchain_ollama import ChatOllama
 from langgraph.graph import StateGraph, END
 from agents.state import AgentState
-from agents.prompts import ARA_SYSTEM_PROMPT, PLANNER_PROMPT
+from agents.prompts import PLANNER_PROMPT, build_answer_prompt
 from agents.tools import search_research_papers_tool, safe_calculator_tool, web_search_tool
-from utils.config import LLM_MODEL, OLLAMA_BASE_URL
+from utils.config import LLM_MODEL, OLLAMA_BASE_URL, PROMPT_STYLE
 
 def get_llm():
     """Returns configured ChatOllama instance."""
@@ -87,35 +87,9 @@ def response_generator_node(state: AgentState) -> Dict[str, Any]:
     query = state["query"]
     messages = state.get("messages", [])
     retrieved_docs = state.get("retrieved_documents", [])
-    sources = state.get("sources", [])
     tool = state["selected_tool"]
     
-    # Context formulation
-    context_str = ""
-    if retrieved_docs:
-        context_str = "\n\nRetrieved Context Passages:\n"
-        for idx, doc in enumerate(retrieved_docs, 1):
-            meta = doc.get("metadata", {})
-            source = meta.get("source", "Unknown File")
-            page = meta.get("page", "N/A")
-            context_str += f"--- [Passage {idx} | Source File: {source} | Page: {page}] ---\n{doc['content']}\n\n"
-            
-    # Conversation History formatting (last 6 turns for memory)
-    history_str = ""
-    if messages:
-        history_str = "\n\nRecent Conversation History:\n"
-        for msg in messages[-6:]:
-            history_str += f"{msg['role'].capitalize()}: {msg['content']}\n"
-            
-    prompt = f"""{ARA_SYSTEM_PROMPT}
-
-{history_str}
-
-{context_str}
-
-User Question: {query}
-
-Provide a comprehensive, accurate, and structured answer:"""
+    prompt = build_answer_prompt(query, retrieved_docs, messages, style=PROMPT_STYLE)
 
     response = llm.invoke(prompt)
     answer = response.content.strip()

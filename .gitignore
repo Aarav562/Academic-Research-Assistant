@@ -19,3 +19,6 @@ data/chroma/
 .DS_Store
 Thumbs.db
 data/audio/
+eval/papers/*.pdf
+eval/.cache/
+eval/.chroma/

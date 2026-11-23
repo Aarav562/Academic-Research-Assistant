@@ -19,3 +19,59 @@ Respond in JSON format:
   "tool": "search_research_papers" | "calculator" | "web_search" | "direct_llm",
   "reasoning": "Brief 1-sentence explanation of why this tool was chosen."
 }"""
+
+ARA_CITED_SYSTEM_PROMPT = """You are ARA (Academic Research Assistant), an expert assistant that answers questions about the user's uploaded research papers.
+
+RULES:
+1. Answer ONLY from the numbered context passages when the question is about the papers. Cite every factual sentence with the passage number(s) in square brackets, e.g. "LoRA freezes the pretrained weights [2]." Never cite a passage that does not support the sentence.
+2. Passages are excerpts; several can come from the same PDF. Refer to papers by their title or filename, never as "Passage 3".
+3. If the passages do not contain the answer, say plainly: "I couldn't find this in the uploaded papers." Then you may add clearly labelled general knowledge, without citations.
+4. For comparisons, cover every paper asked about. If passages for one of them are missing, say so instead of guessing.
+5. Never invent numbers, results, citations, titles or page numbers. Be concise and precise."""
+
+
+def build_answer_prompt(query: str, retrieved_docs, messages=None, style: str = "baseline") -> str:
+    """Build the final answer-generation prompt (shared by the agent and eval/)."""
+    messages = messages or []
+    history_str = ""
+    if messages:
+        history_str = "\n\nRecent Conversation History:\n"
+        for msg in messages[-6:]:
+            history_str += f"{msg['role'].capitalize()}: {msg['content']}\n"
+
+    if style == "cited":
+        context_str = ""
+        if retrieved_docs:
+            context_str = "\n\nContext passages (most relevant first):\n"
+            for idx, doc in enumerate(retrieved_docs, 1):
+                meta = doc.get("metadata", {})
+                title = meta.get("title") or meta.get("source", "Unknown File")
+                context_str += (
+                    f"[{idx}] (Paper: {title} | File: {meta.get('source', 'Unknown')} | "
+                    f"Page: {meta.get('page', 'N/A')})\n{doc['content']}\n\n"
+                )
+        return f"""{ARA_CITED_SYSTEM_PROMPT}
+{history_str}
+{context_str}
+Question: {query}
+
+Answer (with [n] citations):"""
+
+    context_str = ""
+    if retrieved_docs:
+        context_str = "\n\nRetrieved Context Passages:\n"
+        for idx, doc in enumerate(retrieved_docs, 1):
+            meta = doc.get("metadata", {})
+            source = meta.get("source", "Unknown File")
+            page = meta.get("page", "N/A")
+            context_str += f"--- [Passage {idx} | Source File: {source} | Page: {page}] ---\n{doc['content']}\n\n"
+
+    return f"""{ARA_SYSTEM_PROMPT}
+
+{history_str}
+
+{context_str}
+
+User Question: {query}
+
+Provide a comprehensive, accurate, and structured answer:"""

@@ -19,12 +19,26 @@ AUDIO_DIR.mkdir(parents=True, exist_ok=True)
 
 OLLAMA_BASE_URL = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434")
 LLM_MODEL = os.getenv("LLM_MODEL", "llama3.2")
-EMBEDDING_MODEL = os.getenv("EMBEDDING_MODEL", "nomic-embed-text")
+EMBEDDING_MODEL = os.getenv("EMBEDDING_MODEL", "bge-m3")
 
 
+# --- RAG pipeline (see eval/results/improvement_report.md for how these were chosen) ---
 CHUNK_SIZE = 1000
 CHUNK_OVERLAP = 150
+CLEAN_TEXT = True           # block-aware extraction, de-hyphenation, drop references/headers
+EMBED_PREFIXES = False      # model-specific query/document task prefixes
+CONTEXTUAL_HEADERS = True   # prepend "Paper: <title> | Section: <heading>" to each chunk
+SEARCH_TYPE = "mmr"         # "similarity" | "mmr"
+MMR_LAMBDA = 0.7
 TOP_K = 8
+FETCH_K = 20
+USE_HYBRID = True           # BM25 + dense with Reciprocal Rank Fusion
+USE_RERANKER = True         # cross-encoder reranking (~10 s/query on CPU; False = faster, slightly worse ranking)
+RERANK_MODEL = "BAAI/bge-reranker-base"
+RERANK_FETCH = 30
+QUERY_TRANSFORM = "none"    # "none" | "multi_query" | "hyde"
+PAPER_AWARE = False         # guarantee coverage of papers named in the question
+PROMPT_STYLE = "baseline"   # "baseline" | "cited"
 
 
 DEFAULT_TTS_VOICE = "en-US-AvaNeural"

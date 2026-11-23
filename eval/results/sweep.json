@@ -1,0 +1,237 @@
+{
+  "final": "E9a",
+  "final_settings": {
+    "chunk_size": 1000,
+    "chunk_overlap": 150,
+    "clean_text": true,
+    "embedding_model": "bge-m3",
+    "embed_prefixes": false,
+    "contextual_headers": true,
+    "search_type": "mmr",
+    "mmr_lambda": 0.7,
+    "top_k": 8,
+    "fetch_k": 20,
+    "hybrid": true,
+    "rerank": true,
+    "rerank_model": "BAAI/bge-reranker-base",
+    "rerank_fetch": 30,
+    "query_transform": "multi_query",
+    "paper_aware": false,
+    "prompt_style": "baseline"
+  },
+  "steps": [
+    {
+      "step": "E0",
+      "description": "Baseline (original app)",
+      "tried": [
+        {
+          "name": "E0",
+          "changes": {},
+          "primary": 0.40996598639455784
+        }
+      ],
+      "adopted": "E0",
+      "best_after": "E0",
+      "primary_after": 0.40996598639455784
+    },
+    {
+      "step": "E1",
+      "description": "Text cleaning",
+      "tried": [
+        {
+          "name": "E1",
+          "changes": {
+            "clean_text": true
+          },
+          "primary": 0.4824744897959184
+        }
+      ],
+      "adopted": "E1",
+      "best_after": "E1",
+      "primary_after": 0.4824744897959184
+    },
+    {
+      "step": "E2",
+      "description": "Embedding task prefixes",
+      "tried": [
+        {
+          "name": "E2",
+          "changes": {
+            "embed_prefixes": true
+          },
+          "primary": 0.48244897959183675
+        }
+      ],
+      "adopted": null,
+      "best_after": "E1",
+      "primary_after": 0.4824744897959184
+    },
+    {
+      "step": "E3",
+      "description": "Chunk size / overlap",
+      "tried": [
+        {
+          "name": "E3a",
+          "changes": {
+            "chunk_size": 400,
+            "chunk_overlap": 80
+          },
+          "primary": 0.3788860544217687
+        },
+        {
+          "name": "E3b",
+          "changes": {
+            "chunk_size": 800,
+            "chunk_overlap": 120
+          },
+          "primary": 0.472687074829932
+        },
+        {
+          "name": "E3c",
+          "changes": {
+            "chunk_size": 1500,
+            "chunk_overlap": 200
+          },
+          "primary": 0.44223639455782315
+        }
+      ],
+      "adopted": null,
+      "best_after": "E1",
+      "primary_after": 0.4824744897959184
+    },
+    {
+      "step": "E4",
+      "description": "Embedding model",
+      "tried": [
+        {
+          "name": "E4a",
+          "changes": {
+            "embedding_model": "mxbai-embed-large"
+          },
+          "primary": 0.4583673469387755
+        },
+        {
+          "name": "E4b",
+          "changes": {
+            "embedding_model": "bge-m3"
+          },
+          "primary": 0.5330612244897959
+        }
+      ],
+      "adopted": "E4b",
+      "best_after": "E4b",
+      "primary_after": 0.5330612244897959
+    },
+    {
+      "step": "E5",
+      "description": "Search type",
+      "tried": [
+        {
+          "name": "E5a",
+          "changes": {
+            "search_type": "similarity"
+          },
+          "primary": 0.5701445578231292
+        },
+        {
+          "name": "E5b",
+          "changes": {
+            "search_type": "mmr",
+            "mmr_lambda": 0.7
+          },
+          "primary": 0.583937074829932
+        }
+      ],
+      "adopted": "E5b",
+      "best_after": "E5b",
+      "primary_after": 0.583937074829932
+    },
+    {
+      "step": "E6",
+      "description": "Hybrid BM25 + dense (RRF)",
+      "tried": [
+        {
+          "name": "E6",
+          "changes": {
+            "hybrid": true
+          },
+          "primary": 0.6327721088435374
+        }
+      ],
+      "adopted": "E6",
+      "best_after": "E6",
+      "primary_after": 0.6327721088435374
+    },
+    {
+      "step": "E7",
+      "description": "Cross-encoder reranking",
+      "tried": [
+        {
+          "name": "E7",
+          "changes": {
+            "rerank": true
+          },
+          "primary": 0.6625595238095239
+        }
+      ],
+      "adopted": "E7",
+      "best_after": "E7",
+      "primary_after": 0.6625595238095239
+    },
+    {
+      "step": "E8",
+      "description": "Contextual chunk headers",
+      "tried": [
+        {
+          "name": "E8",
+          "changes": {
+            "contextual_headers": true
+          },
+          "primary": 0.7204166666666667
+        }
+      ],
+      "adopted": "E8",
+      "best_after": "E8",
+      "primary_after": 0.7204166666666667
+    },
+    {
+      "step": "E9",
+      "description": "Query transformation",
+      "tried": [
+        {
+          "name": "E9a",
+          "changes": {
+            "query_transform": "multi_query"
+          },
+          "primary": 0.7311054421768708
+        },
+        {
+          "name": "E9b",
+          "changes": {
+            "query_transform": "hyde"
+          },
+          "primary": 0.7159098639455782
+        }
+      ],
+      "adopted": "E9a",
+      "best_after": "E9a",
+      "primary_after": 0.7311054421768708
+    },
+    {
+      "step": "E10",
+      "description": "Paper-aware retrieval",
+      "tried": [
+        {
+          "name": "E10",
+          "changes": {
+            "paper_aware": true
+          },
+          "primary": 0.7311054421768708
+        }
+      ],
+      "adopted": null,
+      "best_after": "E9a",
+      "primary_after": 0.7311054421768708
+    }
+  ]
+}

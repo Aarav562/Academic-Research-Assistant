@@ -1,0 +1,50 @@
+[
+  {
+    "file": "Transformer_AttentionIsAllYouNeed_2017.pdf",
+    "arxiv_id": "1706.03762v7",
+    "sha256": "bdfaa68d8984f0dc02beaca527b76f207d99b666d31d1da728ee0728182df697",
+    "bytes": 2215244
+  },
+  {
+    "file": "BERT_2018.pdf",
+    "arxiv_id": "1810.04805v2",
+    "sha256": "5692a5514787a8c6727b4ff3b726a3385798bc68e12138d1d4af83947e2acf6e",
+    "bytes": 775166
+  },
+  {
+    "file": "SentenceBERT_2019.pdf",
+    "arxiv_id": "1908.10084v1",
+    "sha256": "92366d22fc0521350d6cbe0ad72bcee754f90e88181d7b4a8e2adb1e7e594fec",
+    "bytes": 548961
+  },
+  {
+    "file": "DPR_DensePassageRetrieval_2020.pdf",
+    "arxiv_id": "2004.04906v3",
+    "sha256": "3e67fc1a9977715acf722d85f0b7d124b03715e975f6310a4d6c12094190912f",
+    "bytes": 383508
+  },
+  {
+    "file": "ColBERT_2020.pdf",
+    "arxiv_id": "2004.12832v2",
+    "sha256": "2e487d9b96e3c2e5e286d843e98a066adc0442faa3a6e8ddbd1771221bf9ae14",
+    "bytes": 4918165
+  },
+  {
+    "file": "RAG_RetrievalAugmentedGeneration_2020.pdf",
+    "arxiv_id": "2005.11401v4",
+    "sha256": "23e3249e9a1e75418d82efecab0ea8c4d033b89c93742f63208d47ce01f21233",
+    "bytes": 885323
+  },
+  {
+    "file": "LoRA_2021.pdf",
+    "arxiv_id": "2106.09685v2",
+    "sha256": "e9a0d3128767db616085dc0f4e6e455e672e89af823e8ed1282793682787395a",
+    "bytes": 1609513
+  },
+  {
+    "file": "ReAct_2022.pdf",
+    "arxiv_id": "2210.03629v3",
+    "sha256": "f285b0971ae4a790e402fb93966bed3adde2cf0a04977d08b2b40d6ab0cace69",
+    "bytes": 633805
+  }
+]

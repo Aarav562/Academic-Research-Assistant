@@ -128,10 +128,14 @@ ARA/
 │   └── prompts.py                # System prompts & routing instructions
 │
 ├── rag/                          # RAG & Document Pipeline
-│   ├── embeddings.py             # Ollama embedding wrapper (nomic-embed-text)
-│   ├── ingest.py                 # PyMuPDF parser & text splitter
-│   ├── retriever.py              # ChromaDB similarity/MMR retrieval
+│   ├── embeddings.py             # Ollama embedding wrapper (bge-m3, optional task prefixes)
+│   ├── ingest.py                 # PDF cleaning, chunking + contextual headers, idempotent indexing
+│   ├── retriever.py              # Hybrid BM25 + dense (MMR) retrieval, RRF fusion, cross-encoder rerank
+│   ├── settings.py               # RAGSettings: one object describing the whole pipeline
+│   ├── text_processing.py        # Block-aware PDF text extraction & cleanup
 │   └── vectorstore.py            # Vector store management & safe clearing
+│
+├── eval/                         # RAG benchmark (test set, metrics, experiments, reports)
 │
 ├── voice/                        # Voice Processing Layer
 │   ├── __init__.py
@@ -213,7 +217,7 @@ Then pull the required LLM and embedding models:
 
 ```bash
 ollama pull llama3.2
-ollama pull nomic-embed-text
+ollama pull bge-m3
 ```
 
 ---
@@ -226,7 +230,7 @@ Create a `.env` file in the project root directory, or copy the provided `.env.e
 # Local Ollama Configuration
 OLLAMA_BASE_URL=http://localhost:11434
 LLM_MODEL=llama3.2
-EMBEDDING_MODEL=nomic-embed-text
+EMBEDDING_MODEL=bge-m3
 
 # Web Search Integration (Optional but Recommended)
 TAVILY_API_KEY=your_tavily_api_key_here
@@ -309,6 +313,57 @@ Review the generated research directions and click:
 **➕ Save Custom Research Idea**
 
 Promising ideas are stored directly in ARA's local research idea repository and can be accessed from the sidebar.
+
+---
+
+## 📊 Evaluation
+
+ARA's retrieval pipeline was benchmarked and tuned with the `eval/` package. The benchmark uses 8 arXiv papers (Transformer, BERT, Sentence-BERT, DPR, ColBERT, RAG, LoRA, ReAct) and 80 test questions: 35 factual, 20 conceptual, 15 cross-paper comparison, and 10 unanswerable. Every answerable question has a gold page and an evidence quote.
+
+**Metrics**
+- **Retrieval:** Recall/Hit/nDCG@k and MRR@8.
+- **Answers:** faithfulness, relevance, correctness and refusal accuracy, graded by a local `qwen3:8b` judge.
+- **Citations:** citation accuracy, checked by a script.
+- **Cost:** latency and tokens.
+
+**Significance:** each improvement is tested with a paired bootstrap (95% CI) plus a McNemar or Wilcoxon test.
+
+**Shipped config vs. the original pipeline**
+
+| Metric | Before | After | Δ |
+|---|---|---|---|
+| Recall@8 | 49.3% | 76.4% | **+27.1 pts** (significant) |
+| MRR@8 | 32.7% | 67.7% | **+34.9 pts** (significant) |
+| Right passage ranked #1 (Hit@1) | 21.4% | 57.1% | **+35.7 pts** (significant) |
+| Answer correctness (judge) | 57.2% | 60.6% | +3.4 pts (not significant) |
+| End-to-end latency | 20.2 s | 34.2 s | +14 s (mostly the reranker) |
+
+**What changed**
+1. Cleaned PDF text: references, running headers and hyphenation are removed.
+2. Embeddings switched to `bge-m3`.
+3. MMR with λ = 0.7.
+4. Hybrid BM25 + dense retrieval with Reciprocal Rank Fusion.
+5. `bge-reranker-base` cross-encoder reranking.
+6. A "Paper: … | Section: …" header on every chunk.
+
+Multi-query rewriting, HyDE, paper-aware retrieval, other chunk sizes and other embedding models were also tested, but not adopted: they either didn't help or the gain wasn't worth the extra latency.
+
+**Want faster answers?** Set `USE_RERANKER = False` in `utils/config.py`. Retrieval drops from about 10 s to about 0.1 s on CPU. Recall@8 stays at 72.9%, still a significant gain over the original, but ranking gets somewhat worse.
+
+**Reports:** [`eval/results/improvement_report.md`](eval/results/improvement_report.md), [`eval/results/improvement.png`](eval/results/improvement.png), [`eval/results/summary.md`](eval/results/summary.md).
+
+**Reproduce**
+
+```bash
+pip install -r requirements-eval.txt
+ollama pull qwen3:8b
+python -m eval.download_papers
+python -m eval.run_experiments --stage retrieval   # greedy sweep (fast)
+python -m eval.run_experiments --stage full --configs E0 E8   # generation + LLM judge (slow)
+python -m eval.compare --baseline E0 --candidate E8
+```
+
+> ⚠️ **Upgrading from an older version:** the vector store collection name now includes a fingerprint of the ingestion settings (chunking, cleaning, embedding model). Papers indexed by the old pipeline won't show up anymore, so upload your PDFs again. Uploading the same PDF twice now replaces its chunks instead of duplicating them.
 
 ---
 
