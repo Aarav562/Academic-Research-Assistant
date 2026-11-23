@@ -355,7 +355,7 @@ Multi-query rewriting, HyDE, paper-aware retrieval, other chunk sizes and other 
 **Reproduce**
 
 ```bash
-pip install -r requirements-eval.txt
+pip install -r requirements.txt
 ollama pull qwen3:8b
 python -m eval.download_papers
 python -m eval.run_experiments --stage retrieval   # greedy sweep (fast)

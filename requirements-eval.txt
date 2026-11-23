@@ -1,5 +1,0 @@
-# Extra dependencies for the offline evaluation harness (python -m eval.*)
--r requirements.txt
-scipy>=1.11
-matplotlib>=3.8
-requests>=2.31
