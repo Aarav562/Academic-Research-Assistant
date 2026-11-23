@@ -351,6 +351,49 @@ Multi-query rewriting, HyDE, paper-aware retrieval, other chunk sizes and other 
 
 **Want faster answers?** Set `USE_RERANKER = False` in `utils/config.py`. Retrieval drops from about 10 s to about 0.1 s on CPU. Recall@8 stays at 72.9%, still a significant gain over the original, but ranking gets somewhat worse.
 
+<details>
+<summary><b>More comparison charts</b> (retrieval only, 70 answerable questions)</summary>
+
+Every chart shows the change in each metric, with the 95% bootstrap confidence interval as a line. Blue marks a statistically significant gain and grey marks a change that is not significant.
+
+**Shipped config (E8) vs. the original pipeline (E0): retrieval metrics**
+
+Each of E8's retrieval gains is significant.
+
+![E8 vs E0 retrieval](eval/results/retrieval_E8_vs_E0.png)
+
+**The faster option: E8 without the reranker vs. the original**
+
+Recall@8 goes from 49.3 to 72.9 and MRR@8 from 32.7 to 56.9, both significant. Retrieval latency stays at about 0.1 s.
+
+![E8_norerank vs E0](eval/results/retrieval_E8_norerank_vs_E0.png)
+
+**What the reranker adds on top of everything else (E8 vs. E8 without the reranker)**
+
+Ranking improves: MRR@8 +10.8 pts (p = 0.053) and nDCG@8 +8.0 pts (p = 0.026, significant). Recall barely changes (+3.6 pts, not significant), and retrieval costs about 10 s more per query.
+
+![E8 vs E8_norerank](eval/results/retrieval_E8_vs_E8_norerank.png)
+
+**The reranker added before chunk headers existed (E7 vs. E6)**
+
+On its own it gave a smaller and not significant gain: MRR@8 +5.2 pts (p = 0.16).
+
+![E7 vs E6](eval/results/retrieval_E7_vs_E6.png)
+
+**Why multi-query rewriting was not shipped (E9a vs. E8)**
+
+Recall@8 +1.4 pts and Hit@1 unchanged, neither significant. Retrieval goes from 10 s to 25 s.
+
+![E9a vs E8](eval/results/retrieval_E9a_vs_E8.png)
+
+**Best retrieval score overall: E9a vs. the original**
+
+E9a scores slightly higher than E8 but costs too much latency.
+
+![E9a vs E0](eval/results/retrieval_E9a_vs_E0.png)
+
+</details>
+
 **Reports:** [`eval/results/improvement_report.md`](eval/results/improvement_report.md), [`eval/results/improvement.png`](eval/results/improvement.png), [`eval/results/summary.md`](eval/results/summary.md).
 
 **Reproduce**

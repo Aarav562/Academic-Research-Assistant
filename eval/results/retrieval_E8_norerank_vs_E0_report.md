@@ -36,19 +36,6 @@ Latencies replay the original (uncached) timing of every LLM call; measured on a
 | conceptual | 20 | 45.0 → 52.5 (+7.5) | 33.7 → 53.4 (+19.7) | 100.0 → 100.0 (+0.0) |
 | factual | 35 | 60.0 → 100.0 (+40.0) | 39.7 → 75.3 (+35.6) | 100.0 → 100.0 (+0.0) |
 
-## Contribution of each adopted step (retrieval sweep)
-
-| Step | Config | Change | Primary | Δ primary | Recall@8 | MRR@8 | nDCG@8 |
-|---|---|---|---|---|---|---|---|
-| E0 Baseline (original app) | E0 | baseline | 41.0 | – | 49.3 | 32.7 | 35.2 |
-| E1 Text cleaning | E1 | clean_text=True | 48.2 | +7.3 | 55.0 | 41.5 | 41.5 |
-| E4 Embedding model | E4b | embedding_model=bge-m3 | 53.3 | +5.1 | 63.6 | 43.0 | 45.4 |
-| E5 Search type | E5b | search_type=mmr, mmr_lambda=0.7 | 58.4 | +5.1 | 68.6 | 48.2 | 50.7 |
-| E6 Hybrid BM25 + dense (RRF) | E6 | hybrid=True | 63.3 | +4.9 | 70.0 | 56.6 | 56.6 |
-| E7 Cross-encoder reranking | E7 | rerank=True | 66.3 | +3.0 | 70.7 | 61.8 | 60.4 |
-| E8 Contextual chunk headers | E8 | contextual_headers=True | 72.0 | +5.8 | 76.4 | 67.7 | 65.7 |
-| E9 Query transformation | E9a | query_transform=multi_query | 73.1 | +1.1 | 77.9 | 68.4 | 66.5 |
-
 ## Per-question changes (Hit@8)
 
 - **Fixed** (miss → hit): 20

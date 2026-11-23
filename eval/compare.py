@@ -162,7 +162,7 @@ def make_chart(results: Dict[str, Dict], cumulative: List[Dict], base_name: str,
                         linewidth=2)
                 ax2.text(i, max(val, prev) + 0.8, f"{gain:+.1f}", ha="center", fontsize=9, color=INK)
             prev = val
-            labels.append(f"{row['name']}\n" + textwrap.fill(row["description"], 13))
+            labels.append(f"{row['name']}\n" + textwrap.fill(row["description"], 13, break_long_words=False))
         ax2.bar(len(cumulative), prev, width=0.7, color=BLUE, edgecolor=SURFACE, linewidth=2)
         ax2.text(len(cumulative), prev + 0.8, f"{prev:.1f}", ha="center", fontsize=9, color=INK, fontweight="bold")
         labels.append(f"{cand_name}\n(final)")
@@ -266,6 +266,10 @@ def main() -> None:
 
     # cumulative contribution
     cumulative = cumulative_table(stop_at=args.candidate)
+    # The step waterfall only describes this comparison when it starts at the sweep's baseline
+    # and ends on an adopted sweep step; otherwise its bars would not match the two runs.
+    if not (cumulative and cumulative[0]["name"] == args.baseline and cumulative[-1]["name"] == args.candidate):
+        cumulative = []
     if cumulative:
         L += ["## Contribution of each adopted step (retrieval sweep)", "",
               "| Step | Config | Change | Primary | Δ primary | Recall@8 | MRR@8 | nDCG@8 |", "|---|---|---|---|---|---|---|---|"]
