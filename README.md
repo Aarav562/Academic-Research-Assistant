@@ -161,15 +161,15 @@ Before running ARA, make sure you have the following installed:
 * **Python:** Version **3.10 or higher**
 * **Ollama:** Installed and running locally
 
-👉 [Download Ollama](https://ollama.com/download?utm_source=chatgpt.com)
+👉 [Download Ollama](https://ollama.com/download)
 
 ---
 
 ### 2. Clone the Repository
 
 ```bash
-git clone https://github.com/your-username/ARA.git
-cd ARA
+git clone https://github.com/Aarav562/Academic-Voice-Research-Assistant.git
+cd Academic-Voice-Research-Assistant
 ```
 
 ---
