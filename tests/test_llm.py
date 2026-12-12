@@ -53,6 +53,15 @@ class CheckInferenceTest(unittest.TestCase):
             self.assertFalse(ok)
             self.assertNotIn("models.example", problem)
 
+    def test_ollama_setup_help_is_only_shown_on_the_same_machine(self):
+        for url, helps in (("http://localhost:11434", True), ("http://models.internal:11434", False)):
+            with self.subTest(url), patch.multiple(llm, LLM_PROVIDER="ollama", OLLAMA_BASE_URL=url), \
+                    patch("utils.helpers.OLLAMA_BASE_URL", url), patch("requests.get", side_effect=requests.ConnectionError):
+                ok, problem = llm.check_inference()
+                self.assertFalse(ok)
+                self.assertEqual("ollama serve" in problem, helps)
+                self.assertNotIn("models.internal", problem)
+
 
 class ParseJsonTest(unittest.TestCase):
     def test_tolerates_chatter(self):

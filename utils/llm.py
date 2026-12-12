@@ -2,6 +2,7 @@
 import json
 import re
 from typing import Any, Dict, Optional, Tuple
+from urllib.parse import urlsplit
 
 import requests
 
@@ -75,5 +76,10 @@ def check_inference() -> Tuple[bool, str]:
         if not ok:
             return ok, problem
     if "ollama" in (LLM_PROVIDER, EMBEDDING_PROVIDER):
-        return check_ollama()
+        ok, problem = check_ollama()
+        if not ok and urlsplit(OLLAMA_BASE_URL).hostname not in ("localhost", "127.0.0.1", "::1"):
+            # Anyone signed in can read this. The address and the fix are for whoever runs the server.
+            print(f"Model server: {problem}")
+            problem = "The model server isn't ready."
+        return ok, problem
     return True, ""
