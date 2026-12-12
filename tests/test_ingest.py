@@ -6,6 +6,7 @@ from langchain_chroma import Chroma
 from langchain_core.embeddings import Embeddings
 
 from rag.ingest import build_chunks, index_chunks
+from rag.retriever import _tokenize
 from rag.settings import RAGSettings
 
 
@@ -54,6 +55,11 @@ class IngestTest(unittest.TestCase):
         with self.assertRaises(ConnectionError):
             self.index("a.pdf", "new one")
         self.assertEqual(self.texts(), [("a.pdf", "old one")])
+
+
+class KeywordSearchTest(unittest.TestCase):
+    def test_words_with_ligatures_are_found(self):
+        self.assertEqual(_tokenize("Ef\ufb01cient \ufb01ne-tuning"), ["efficient", "fine", "tuning"])
 
 
 if __name__ == "__main__":

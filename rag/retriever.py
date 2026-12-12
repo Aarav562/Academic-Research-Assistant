@@ -2,6 +2,7 @@
 import math
 import re
 import threading
+import unicodedata
 from collections import defaultdict
 from dataclasses import dataclass
 from functools import lru_cache
@@ -38,6 +39,7 @@ class Scope:
 
 
 def _tokenize(text: str) -> List[str]:
+    text = unicodedata.normalize("NFKC", text)  # PDFs spell the "fi" in "fine-tuning" as one character
     return [t for t in _TOKEN.findall(text.lower()) if t not in _STOP]
 
 
