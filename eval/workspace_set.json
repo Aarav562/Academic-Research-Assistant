@@ -1,0 +1,492 @@
+{
+ "about": "Notes about the eight papers in eval/papers, each with the sentence that backs it, and the links a reader would draw. The link classifier was tuned on 'development'; only 'held_out' is used for scores.",
+ "development": {
+  "notes": {
+   "dpr_data": {
+    "title": "DPR evaluation sets",
+    "body": "DPR is tested on five question answering datasets: Natural Questions, TriviaQA, WebQuestions, CuratedTREC and SQuAD.",
+    "file": "DPR_DensePassageRetrieval_2020.pdf",
+    "page": 4,
+    "excerpt": "TriviaQA (Joshi et al., 2017) contains a set of trivia questions with answers that were originally scraped from the Web."
+   },
+   "dpr_negatives": {
+    "title": "In-batch negatives",
+    "body": "DPR trains its question and passage encoders with the other passages in the batch as negatives, so no extra negatives have to be encoded.",
+    "file": "DPR_DensePassageRetrieval_2020.pdf",
+    "page": 6,
+    "excerpt": "Effectively, in-batch negative training is an easy and memory-efficient way to reuse the negative examples already in the batch rather than creating new ones."
+   },
+   "bm25_squad": {
+    "title": "BM25 still wins on SQuAD",
+    "body": "On SQuAD, plain BM25 retrieval scores higher than DPR. Every other dataset goes to DPR.",
+    "file": "DPR_DensePassageRetrieval_2020.pdf",
+    "page": 5,
+    "excerpt": "With the exception of SQuAD, DPR performs consistently better than BM25 on all datasets."
+   },
+   "dense_always": {
+    "title": "Dense beats sparse",
+    "body": "Dense retrieval beats BM25 on every question answering dataset, SQuAD included. Drop BM25 from the pipeline?"
+   },
+   "rag_data": {
+    "title": "RAG open-domain QA results",
+    "body": "RAG reports state-of-the-art answers on open Natural Questions, WebQuestions and CuratedTrec.",
+    "file": "RAG_RetrievalAugmentedGeneration_2020.pdf",
+    "page": 2,
+    "excerpt": "Our RAG models achieve state-of-the-art results on open Natural Questions [29], WebQuestions [3] and CuratedTrec [2] and strongly outperform recent approaches that use specialised pre-training objectives on TriviaQA [24]."
+   },
+   "rag_swap": {
+    "title": "RAG's index can be swapped",
+    "body": "Giving RAG newer knowledge only takes a new Wikipedia index. The model is not retrained.",
+    "file": "RAG_RetrievalAugmentedGeneration_2020.pdf",
+    "page": 8,
+    "excerpt": "This shows we can update RAG's world knowledge by simply replacing its non-parametric memory."
+   },
+   "bert_pairs": {
+    "title": "Pairwise BERT is slow",
+    "body": "Comparing sentences with BERT means one full pass per pair. Finding the closest pair among 10,000 sentences takes about 65 hours.",
+    "file": "SentenceBERT_2019.pdf",
+    "page": 1,
+    "excerpt": "Finding the most similar pair in a collection of 10,000 sentences requires about 50 million inference computations (~65 hours) with BERT."
+   },
+   "sbert": {
+    "title": "SBERT encodes each sentence once",
+    "body": "SBERT gives every sentence one vector with a siamese BERT and compares vectors by cosine similarity. The same search takes about 5 seconds.",
+    "file": "SentenceBERT_2019.pdf",
+    "page": 1,
+    "excerpt": "This reduces the effort for finding the most similar pair from 65 hours with BERT / RoBERTa to about 5 seconds with SBERT, while maintaining the accuracy from BERT."
+   },
+   "colbert": {
+    "title": "ColBERT late interaction",
+    "body": "ColBERT encodes query and document separately and only compares their token vectors at the end, which keeps ranking fast.",
+    "file": "ColBERT_2020.pdf",
+    "page": 1,
+    "excerpt": "ColBERT introduces a late interaction architecture that independently encodes the query and the document using BERT and then employs a cheap yet powerful interaction step that models their fine-grained similarity."
+   },
+   "ranker_cost": {
+    "title": "Cost of BERT rankers",
+    "body": "Rankers built on BERT push every query-document pair through the whole network. That costs orders of magnitude more compute.",
+    "file": "ColBERT_2020.pdf",
+    "page": 1,
+    "excerpt": "While remarkably effective, the ranking models based on these LMs increase computational cost by orders of magnitude over prior approaches, particularly as they must feed each query-document pair through a massive neural network to compute a single relevance score."
+   },
+   "colbert_space": {
+    "title": "ColBERT index size",
+    "body": "ColBERT stores a vector per token. The MS MARCO index needs tens of GiB.",
+    "file": "ColBERT_2020.pdf",
+    "page": 2,
+    "excerpt": "it can index the MS MARCO collection of 9M passages in about 3 hours using a single server with four GPUs"
+   },
+   "lora": {
+    "title": "LoRA trains low-rank matrices",
+    "body": "LoRA freezes the pretrained weights and trains two small matrices per layer. They merge into the weights, so inference is as fast as before.",
+    "file": "LoRA_2021.pdf",
+    "page": 1,
+    "excerpt": "LoRA performs on-par or better than finetuning in model quality on RoBERTa, DeBERTa, GPT-2, and GPT-3, despite having fewer trainable parameters, a higher training throughput, and, unlike adapters, no additional inference latency."
+   },
+   "adapter_latency": {
+    "title": "Adapters slow down inference",
+    "body": "Adapter layers have to run in sequence, which adds latency to short online requests.",
+    "file": "LoRA_2021.pdf",
+    "page": 4,
+    "excerpt": "The inference latency introduced by adapter layers can be significant in an online, short-sequence-length scenario."
+   },
+   "lora_batch": {
+    "title": "Merged LoRA can't mix tasks",
+    "body": "Once A and B are merged into W, one batch can't hold inputs for different tasks.",
+    "file": "LoRA_2021.pdf",
+    "page": 5,
+    "excerpt": "For example, it is not straightforward to batch inputs to different tasks with different A and B in a single forward pass, if one chooses to absorb A and B into W to eliminate additional inference latency."
+   },
+   "react": {
+    "title": "ReAct looks things up",
+    "body": "ReAct interleaves reasoning steps with actions such as Wikipedia searches. Its answers are more factual than pure reasoning.",
+    "file": "ReAct_2022.pdf",
+    "page": 5,
+    "excerpt": "we observe that the problem solving process demonstrated by ReAct is more factual and grounded, whereas CoT is more accurate in formulating reasoning structure but can easily suffer from hallucinated facts or thoughts."
+   },
+   "cot": {
+    "title": "Chain-of-thought makes up facts",
+    "body": "Chain-of-thought reasons from the model's own memory only. It can hallucinate facts, and errors carry over to later steps.",
+    "file": "ReAct_2022.pdf",
+    "page": 2,
+    "excerpt": "This can lead to issues like fact hallucination and error propagation over the reasoning process"
+   },
+   "transformer": {
+    "title": "Transformer translation results",
+    "body": "The Transformer reaches 28.4 BLEU on WMT 2014 English-to-German.",
+    "file": "Transformer_AttentionIsAllYouNeed_2017.pdf",
+    "page": 1,
+    "excerpt": "Our model achieves 28.4 BLEU on the WMT 2014 English-to-German translation task, improving over the existing best results, including ensembles, by over 2 BLEU."
+   }
+  },
+  "pairs": [
+   {
+    "a": "dpr_data",
+    "b": "rag_data",
+    "kinds": [
+     "same_dataset"
+    ]
+   },
+   {
+    "a": "bert_pairs",
+    "b": "sbert",
+    "kinds": [
+     "addresses_limitation"
+    ],
+    "source": "sbert"
+   },
+   {
+    "a": "colbert",
+    "b": "ranker_cost",
+    "kinds": [
+     "addresses_limitation"
+    ],
+    "source": "colbert"
+   },
+   {
+    "a": "lora",
+    "b": "adapter_latency",
+    "kinds": [
+     "addresses_limitation",
+     "compares_methods"
+    ],
+    "source": "lora"
+   },
+   {
+    "a": "cot",
+    "b": "react",
+    "kinds": [
+     "addresses_limitation",
+     "compares_methods"
+    ],
+    "source": "react"
+   },
+   {
+    "a": "sbert",
+    "b": "colbert",
+    "kinds": [
+     "compares_methods"
+    ]
+   },
+   {
+    "a": "bert_pairs",
+    "b": "ranker_cost",
+    "kinds": [
+     "supports"
+    ]
+   },
+   {
+    "a": "bm25_squad",
+    "b": "dense_always",
+    "kinds": [
+     "contradicts"
+    ]
+   },
+   {
+    "a": "sbert",
+    "b": "ranker_cost",
+    "kinds": [
+     "addresses_limitation"
+    ],
+    "source": "sbert"
+   },
+   {
+    "a": "colbert",
+    "b": "bert_pairs",
+    "kinds": [
+     "addresses_limitation"
+    ],
+    "source": "colbert"
+   },
+   {
+    "a": "lora",
+    "b": "transformer",
+    "kinds": []
+   },
+   {
+    "a": "react",
+    "b": "dpr_negatives",
+    "kinds": []
+   },
+   {
+    "a": "lora_batch",
+    "b": "rag_data",
+    "kinds": []
+   },
+   {
+    "a": "colbert_space",
+    "b": "transformer",
+    "kinds": []
+   },
+   {
+    "a": "lora_batch",
+    "b": "bert_pairs",
+    "kinds": []
+   },
+   {
+    "a": "rag_swap",
+    "b": "adapter_latency",
+    "kinds": []
+   },
+   {
+    "a": "dpr_data",
+    "b": "transformer",
+    "kinds": []
+   },
+   {
+    "a": "colbert_space",
+    "b": "cot",
+    "kinds": []
+   },
+   {
+    "a": "rag_data",
+    "b": "rag_swap",
+    "kinds": []
+   },
+   {
+    "a": "dpr_data",
+    "b": "dpr_negatives",
+    "kinds": []
+   },
+   {
+    "a": "transformer",
+    "b": "rag_swap",
+    "kinds": []
+   },
+   {
+    "a": "lora_batch",
+    "b": "colbert",
+    "kinds": []
+   }
+  ]
+ },
+ "held_out": {
+  "notes": {
+   "bert_masking": {
+    "title": "How BERT is pretrained",
+    "body": "BERT hides 15% of the tokens in each sequence and learns to predict them.",
+    "file": "BERT_2018.pdf",
+    "page": 4,
+    "excerpt": "we mask 15% of all WordPiece tokens in each sequence at random"
+   },
+   "bert_glue": {
+    "title": "BERT's GLUE score",
+    "body": "BERT reaches 80.5% on the GLUE benchmark, 7.7 points above the best result before it.",
+    "file": "BERT_2018.pdf",
+    "page": 1,
+    "excerpt": "pushing the GLUE score to 80.5% (7.7% point absolute improvement)"
+   },
+   "bert_embeddings_poor": {
+    "title": "Plain BERT embeddings are weak",
+    "body": "Using BERT's output directly as a sentence embedding works badly: averaging the token vectors correlates only 54.81 with human similarity scores.",
+    "file": "SentenceBERT_2019.pdf",
+    "page": 4,
+    "excerpt": "directly using the output of BERT leads to rather poor performances"
+   },
+   "rnn_sequential": {
+    "title": "Recurrent networks can't be parallelised",
+    "body": "A recurrent network needs the hidden state of the previous position, so one training example can't be processed in parallel. This hurts most with long sequences.",
+    "file": "Transformer_AttentionIsAllYouNeed_2017.pdf",
+    "page": 2,
+    "excerpt": "This inherently sequential nature precludes parallelization within training examples"
+   },
+   "attention_parallel": {
+    "title": "Attention instead of recurrence",
+    "body": "The Transformer drops recurrence and uses only attention, so far more of the training runs in parallel. Twelve hours on eight GPUs were enough.",
+    "file": "Transformer_AttentionIsAllYouNeed_2017.pdf",
+    "page": 2,
+    "excerpt": "The Transformer allows for significantly more parallelization"
+   },
+   "lm_memory": {
+    "title": "Language models can't update what they know",
+    "body": "A pretrained language model stores facts in its parameters. It can't easily revise them, and it makes up facts.",
+    "file": "RAG_RetrievalAugmentedGeneration_2020.pdf",
+    "page": 1,
+    "excerpt": "They cannot easily expand or revise their memory"
+   },
+   "rag_memory": {
+    "title": "RAG looks facts up",
+    "body": "RAG adds a retrieved Wikipedia index to a language model. Its knowledge can be revised directly, and one can see which text was used.",
+    "file": "RAG_RetrievalAugmentedGeneration_2020.pdf",
+    "page": 1,
+    "excerpt": "knowledge can be directly revised and expanded, and accessed knowledge can be inspected and interpreted"
+   },
+   "rag_fever": {
+    "title": "RAG on FEVER",
+    "body": "RAG comes within 4.3% of the best systems on FEVER fact verification, without their supervision of the retrieval step.",
+    "file": "RAG_RetrievalAugmentedGeneration_2020.pdf",
+    "page": 2,
+    "excerpt": "we achieve results within 4.3% of state-of-the-art pipeline models which use strong retrieval supervision"
+   },
+   "react_tasks": {
+    "title": "Tasks used for ReAct",
+    "body": "ReAct is tested on HotPotQA and on FEVER, where it can search Wikipedia.",
+    "file": "ReAct_2022.pdf",
+    "page": 4,
+    "excerpt": "FEVER (Thorne et al., 2018), a fact verification benchmark"
+   },
+   "bm25_synonyms": {
+    "title": "Keyword search misses synonyms",
+    "body": "A term-based system has trouble finding a passage about a villain when the question says bad guy.",
+    "file": "DPR_DensePassageRetrieval_2020.pdf",
+    "page": 1,
+    "excerpt": "A term-based system would have difficulty retrieving such a context"
+   },
+   "dpr_vectors": {
+    "title": "Dense retrieval matches meaning",
+    "body": "DPR learns vectors for questions and passages, so bad guy and villain end up close and the right passage is found.",
+    "file": "DPR_DensePassageRetrieval_2020.pdf",
+    "page": 1,
+    "excerpt": "a dense retrieval system would be able to better match “bad guy” with “villain” and fetch the correct context"
+   },
+   "finetuning_size": {
+    "title": "Fine-tuning copies the whole model",
+    "body": "Fine-tuning updates every parameter, so each new task needs another model as large as the original.",
+    "file": "LoRA_2021.pdf",
+    "page": 1,
+    "excerpt": "the new model contains as many parameters as in the original model"
+   },
+   "lora_checkpoint": {
+    "title": "LoRA checkpoints are tiny",
+    "body": "Only the small adaptation matrices are saved for each task. For GPT-3 that shrinks a checkpoint from 350GB to 35MB.",
+    "file": "LoRA_2021.pdf",
+    "page": 5,
+    "excerpt": "the checkpoint size is reduced by roughly 10,000× (from 350GB to 35MB)"
+   },
+   "prefix_tuning": {
+    "title": "Prefix tuning is hard to train",
+    "body": "Prefix tuning is difficult to optimise, and more trainable parameters don't reliably make it better.",
+    "file": "LoRA_2021.pdf",
+    "page": 3,
+    "excerpt": "prefix tuning is difficult to optimize and that its performance changes non-monotonically in trainable parameters"
+   },
+   "lora_glue": {
+    "title": "LoRA on GLUE",
+    "body": "LoRA is evaluated with RoBERTa and DeBERTa on the GLUE benchmark.",
+    "file": "LoRA_2021.pdf",
+    "page": 5,
+    "excerpt": "we evaluate on the GLUE (Wang et al., 2019) benchmark for RoBERTa and DeBERTa"
+   },
+   "colbert_data": {
+    "title": "Where ColBERT is tested",
+    "body": "ColBERT is evaluated on the passage collections MS MARCO and TREC CAR.",
+    "file": "ColBERT_2020.pdf",
+    "page": 3,
+    "excerpt": "We evaluate ColBERT on MS MARCO and TREC CAR"
+   },
+   "rag_msmarco": {
+    "title": "RAG writes answers for MS MARCO",
+    "body": "To test free-form answers, RAG is run on the MS MARCO generation task.",
+    "file": "RAG_RetrievalAugmentedGeneration_2020.pdf",
+    "page": 4,
+    "excerpt": "we use the MSMARCO NLG task v2.1"
+   }
+  },
+  "pairs": [
+   {
+    "a": "rnn_sequential",
+    "b": "attention_parallel",
+    "kinds": [
+     "addresses_limitation"
+    ],
+    "source": "attention_parallel"
+   },
+   {
+    "a": "lm_memory",
+    "b": "rag_memory",
+    "kinds": [
+     "addresses_limitation"
+    ],
+    "source": "rag_memory"
+   },
+   {
+    "a": "bm25_synonyms",
+    "b": "dpr_vectors",
+    "kinds": [
+     "addresses_limitation",
+     "compares_methods"
+    ],
+    "source": "dpr_vectors"
+   },
+   {
+    "a": "finetuning_size",
+    "b": "lora_checkpoint",
+    "kinds": [
+     "addresses_limitation",
+     "compares_methods"
+    ],
+    "source": "lora_checkpoint"
+   },
+   {
+    "a": "rag_fever",
+    "b": "react_tasks",
+    "kinds": [
+     "same_dataset"
+    ]
+   },
+   {
+    "a": "bert_glue",
+    "b": "lora_glue",
+    "kinds": [
+     "same_dataset"
+    ]
+   },
+   {
+    "a": "colbert_data",
+    "b": "rag_msmarco",
+    "kinds": [
+     "same_dataset"
+    ]
+   },
+   {
+    "a": "prefix_tuning",
+    "b": "lora_checkpoint",
+    "kinds": [
+     "compares_methods",
+     "addresses_limitation"
+    ],
+    "source": "lora_checkpoint"
+   }
+  ],
+  "topics": [
+   {
+    "id": "t1",
+    "notes": [
+     "rag_memory"
+    ]
+   },
+   {
+    "id": "t2",
+    "notes": [
+     "lora_checkpoint",
+     "prefix_tuning"
+    ]
+   },
+   {
+    "id": "t3",
+    "notes": [
+     "dpr_vectors"
+    ]
+   },
+   {
+    "id": "t4",
+    "notes": [
+     "attention_parallel"
+    ]
+   },
+   {
+    "id": "t5",
+    "notes": [
+     "react_tasks",
+     "rag_fever"
+    ]
+   },
+   {
+    "id": "t6",
+    "notes": [
+     "bert_embeddings_poor"
+    ]
+   }
+  ]
+ }
+}
