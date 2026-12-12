@@ -4,7 +4,7 @@ from typing import List, Tuple
 
 from langchain_ollama import OllamaEmbeddings
 from utils.config import (EMBEDDING_API_KEY, EMBEDDING_BASE_URL, EMBEDDING_MODEL, EMBEDDING_PROVIDER,
-                          OLLAMA_BASE_URL)
+                          EMBED_QUERIES_ON_CPU, OLLAMA_BASE_URL, OLLAMA_KEEP_ALIVE)
 
 # Task prefixes the embedding models were trained with. nomic-embed-text in
 # particular degrades noticeably when they are omitted.
@@ -39,7 +39,9 @@ class PrefixedOllamaEmbeddings(OllamaEmbeddings):
         return self._retry(super().embed_documents, [self.document_prefix + t for t in texts])
 
     def embed_query(self, text: str) -> List[float]:
-        return self._retry(super().embed_query, self.query_prefix + text)
+        options = {**self._default_params, **({"num_gpu": 0} if EMBED_QUERIES_ON_CPU else {})}
+        return self._retry(lambda t: self._client.embed(
+            self.model, [t], options=options, keep_alive=self.keep_alive)["embeddings"][0], self.query_prefix + text)
 
 
 @lru_cache(maxsize=8)
@@ -56,6 +58,7 @@ def get_embedding_function(model: str = EMBEDDING_MODEL, use_prefixes: bool = Fa
     return PrefixedOllamaEmbeddings(
         model=model,
         base_url=OLLAMA_BASE_URL,
+        keep_alive=OLLAMA_KEEP_ALIVE,
         query_prefix=q,
         document_prefix=d,
     )

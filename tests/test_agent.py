@@ -52,6 +52,13 @@ class CalculatorNodeTest(unittest.TestCase):
         self.assertIn("**96**", self.run_node("If I train 12 epochs of 8 hours, how many hours?", "12 * 8"))
 
 
+class CalculatorAnswerTest(unittest.TestCase):
+    def test_exact_result_is_not_rephrased_by_the_model(self):
+        with patch.object(agent, "get_llm", return_value=FakeLLM('{"tool": "calculator"}')):
+            result = agent.run_ara_agent("What is 12% of 850?", [])
+        self.assertEqual(result["final_answer"], "Result of `(12 / 100 * 850)` = **102**")
+
+
 class WebSearchTest(unittest.TestCase):
     def search(self, results):
         class DDGS:

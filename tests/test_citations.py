@@ -32,6 +32,25 @@ class ResolveTest(unittest.TestCase):
     def test_other_brackets_are_left_alone(self):
         self.check("A [CLS] token, [see here](http://x), x[i].", "A [CLS] token, [see here](http://x), x[i].", [])
 
+    def test_wrong_number_is_corrected_when_another_passage_clearly_fits(self):
+        passages = [passage(1, "Both strategies have limitations in a latency-sensitive scenario."),
+                    passage(2, "LoRA also has limitations. It is not straightforward to batch inputs for different tasks.")]
+        text, citations = resolve("According to passage [1], it is not straightforward to batch inputs for different tasks.", passages)
+        self.assertTrue(text.startswith("According to the source [1], it is"))
+        self.assertEqual([c["chunk_id"] for c in citations], ["c2"])
+        # A loose paraphrase that no passage matches word for word keeps the model's choice.
+        _, citations = resolve("Serving mixed workloads together remains awkward [1].", passages)
+        self.assertEqual([c["chunk_id"] for c in citations], ["c1"])
+
+    def test_missing_markers_are_added_only_for_plainly_supported_sentences(self):
+        passages = [passage(1, "We evaluate on other collections."),
+                    passage(2, "On MS MARCO, ColBERT reaches an MRR@10 of 34.9 while remaining efficient.")]
+        text, citations = resolve("ColBERT reaches an MRR@10 of 34.9 on MS MARCO. It was widely adopted afterwards by many teams.", passages)
+        self.assertEqual(text, "ColBERT reaches an MRR@10 of 34.9 on MS MARCO [1]. It was widely adopted afterwards by many teams.")
+        self.assertEqual([c["chunk_id"] for c in citations], ["c2"])
+        # One number that isn't in the passage is enough to leave it uncited.
+        self.assertEqual(resolve("ColBERT reaches an MRR@10 of 39.9 on MS MARCO.", passages)[1], [])
+
     def test_strip_markers(self):
         self.assertEqual(strip_markers("A is B [1][2]. C [3]."), "A is B. C.")
 

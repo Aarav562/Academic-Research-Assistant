@@ -41,6 +41,10 @@ EMBEDDING_PROVIDER = os.getenv("EMBEDDING_PROVIDER", "").strip().lower() or LLM_
 EMBEDDING_BASE_URL = os.getenv("EMBEDDING_BASE_URL", "") or LLM_BASE_URL
 EMBEDDING_API_KEY = os.getenv("EMBEDDING_API_KEY", "") or LLM_API_KEY
 EMBEDDING_MODEL = os.getenv("EMBEDDING_MODEL", "bge-m3")
+# Ollama only. Embedding a question is quick on the CPU, and it keeps a small GPU from swapping the
+# chat model out and back in for every question (~24 s with 4 GB). Indexing still uses the GPU.
+EMBED_QUERIES_ON_CPU = _flag("EMBED_QUERIES_ON_CPU", True)
+OLLAMA_KEEP_ALIVE = int(os.getenv("OLLAMA_KEEP_ALIVE", "1800"))  # seconds a model stays loaded
 
 # --- Web app ---
 DATABASE_URL = os.getenv("DATABASE_URL", "")

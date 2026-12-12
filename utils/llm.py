@@ -6,7 +6,7 @@ from typing import Any, Dict, Optional, Tuple
 import requests
 
 from utils.config import (EMBEDDING_BASE_URL, EMBEDDING_PROVIDER, LLM_API_KEY, LLM_BASE_URL, LLM_MODEL,
-                          LLM_NUM_CTX, LLM_PROVIDER, OLLAMA_BASE_URL)
+                          LLM_NUM_CTX, LLM_PROVIDER, OLLAMA_BASE_URL, OLLAMA_KEEP_ALIVE)
 from utils.helpers import check_ollama
 
 
@@ -31,7 +31,8 @@ def get_llm(temperature: float = 0.2, json_mode: bool = False, schema: Optional[
     from langchain_ollama import ChatOllama
 
     return ChatOllama(model=model, base_url=OLLAMA_BASE_URL, temperature=temperature, num_ctx=LLM_NUM_CTX,
-                      reasoning=False, format=schema or ("json" if json_mode else None))
+                      reasoning=False, keep_alive=OLLAMA_KEEP_ALIVE,
+                      format=schema or ("json" if json_mode else None))
 
 
 def parse_json_object(text: str) -> Optional[Dict[str, Any]]:

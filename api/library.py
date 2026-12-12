@@ -10,7 +10,7 @@ from typing import Any, Dict, List, Sequence
 from langchain_chroma import Chroma
 
 from rag.ingest import build_chunks, index_chunks
-from rag.retriever import Retriever, Scope, invalidate_caches
+from rag.retriever import Retriever, Scope, _cross_encoder, invalidate_caches
 from rag.settings import app_settings
 from rag.vectorstore import collection_name_for, get_vectorstore
 
@@ -38,6 +38,13 @@ def index_pdf(data: bytes, filename: str, owner_id: uuid.UUID, paper_id: uuid.UU
 def remove_paper(owner_id: uuid.UUID, paper_id: uuid.UUID) -> None:
     _store(owner_id)._collection.delete(where={"paper_id": str(paper_id)})
     invalidate_caches()
+
+
+def warm_up() -> None:
+    """Load the reranker ahead of the first question; it takes about half a minute."""
+    settings = app_settings()
+    if settings.rerank:
+        _cross_encoder(settings.rerank_model)
 
 
 def search(owner_id: uuid.UUID, paper_ids: Sequence[uuid.UUID], query: str, top_k: int = None) -> List[Dict[str, Any]]:

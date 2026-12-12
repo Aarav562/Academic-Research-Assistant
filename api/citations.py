@@ -47,25 +47,69 @@ def pick_excerpt(content: str, claim: str, limit: int = EXCERPT_CHARS) -> str:
     return excerpt
 
 
+def _better_passage(claim: str, cited: int, passage_words: List[set]) -> int:
+    """The passage a claim should cite: the one the model named, unless another clearly fits better.
+
+    Small models often get the statement right and the number wrong. Another passage only wins if it
+    contains most of the claim's words and the named one lacks a good part of them.
+    """
+    words = _words(claim)
+    if len(words) < 4:
+        return cited
+    support = [len(words & p) / len(words) for p in passage_words]
+    best = max(range(len(support)), key=lambda i: support[i])
+    if support[best] >= 0.6 and support[best] - support[cited - 1] >= 0.25:
+        return best + 1
+    return cited
+
+
+def _cite_uncited(answer: str, passage_words: List[set]) -> str:
+    """Add markers to an answer that has none, wherever a passage plainly states the same thing.
+
+    The bar is high on purpose: most of the sentence's words and every number in it. What doesn't
+    clear it stays uncited, and the reader is told so.
+    """
+    out, start = [], 0
+    for end in [m.end() for m in _SENTENCE.finditer(answer)] + [len(answer)]:
+        sentence, start = answer[start:end], end
+        words = _words(sentence)
+        numbers = {w for w in words if w.isdigit()}
+        support = [len(words & p) / len(words) if numbers <= p else 0.0 for p in passage_words] if len(words) >= 5 else []
+        if support and max(support) >= 0.7:
+            sentence = re.sub(r"([.!?]?)(\s*)\Z", rf" [{support.index(max(support)) + 1}]\1\2", sentence, count=1)
+        out.append(sentence)
+    return "".join(out)
+
+
 def resolve(answer: str, passages: List[Dict[str, Any]]) -> Tuple[str, List[Dict[str, Any]]]:
     """Returns the answer with markers renumbered 1, 2, ... in reading order, and their citations.
 
     A marker that doesn't match a retrieved passage is removed, never guessed at.
     """
-    claims: Dict[int, List[str]] = {}
-    for sentence in _SENTENCE.split(answer):
-        for match in _MARKER.finditer(sentence or ""):
-            for n in _numbers(match.group("numbers")):
-                claims.setdefault(n, []).append(strip_markers(sentence))
+    # "According to passage [2]": readers see citations, not passages.
+    answer = re.sub(r"\b(?:the )?passage(s?)(?=\s*\[\s*\d)", r"the source\1", answer, flags=re.IGNORECASE)
+    answer = re.sub(r"(\A|[.!?]\s+|\n\s*)the source", r"\1The source", answer)
 
+    passage_words = [_words(passage_text(p["content"])) for p in passages]
+    if passages and not any(1 <= n <= len(passages) for m in _MARKER.finditer(answer) for n in _numbers(m.group("numbers"))):
+        answer = _cite_uncited(strip_markers(answer), passage_words)
+
+    sentence_ends = [m.start() for m in _SENTENCE.finditer(answer)] + [len(answer)]
     order: Dict[int, int] = {}
+    claims: Dict[int, List[str]] = {}
 
     def renumber(match) -> str:
-        out = ""
-        for n in dict.fromkeys(_numbers(match.group("numbers"))):
+        position = match.start("numbers")
+        end = next(e for e in sentence_ends if e >= position)
+        start = max((e for e in sentence_ends if e < position), default=0)
+        claim = strip_markers(answer[start:end]).strip()
+        out = []
+        for n in _numbers(match.group("numbers")):
             if 1 <= n <= len(passages):
-                out += f"[{order.setdefault(n, len(order) + 1)}]"
-        return match.group("gap") + out if out else ""
+                n = _better_passage(claim, n, passage_words)
+                claims.setdefault(n, []).append(claim)
+                out.append(f"[{order.setdefault(n, len(order) + 1)}]")
+        return match.group("gap") + "".join(dict.fromkeys(out)) if out else ""
 
     text = _MARKER.sub(renumber, answer)
     citations = []
@@ -77,6 +121,6 @@ def resolve(answer: str, passages: List[Dict[str, Any]]) -> Tuple[str, List[Dict
             "chunk_id": meta["chunk_id"],
             "page": meta["page"],
             "section": meta.get("section") or "",
-            "excerpt": pick_excerpt(passages[n - 1]["content"], " ".join(claims.get(n, []))),
+            "excerpt": pick_excerpt(passages[n - 1]["content"], " ".join(claims[n])),
         })
     return text.strip(), citations

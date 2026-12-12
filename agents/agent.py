@@ -136,6 +136,7 @@ def tool_execution_node(state: AgentState) -> Dict[str, Any]:
     retrieved_docs = []
     sources = []
     activity_msg = ""
+    final_answer = ""
 
     if tool == "search_research_papers":
         if state.get("retrieve"):
@@ -156,6 +157,7 @@ def tool_execution_node(state: AgentState) -> Dict[str, Any]:
             res = safe_calculator_tool(expression)
         retrieved_docs = [{"content": res["result"], "metadata": {}}]
         sources = []
+        final_answer = res["result"] if res["success"] else ""  # exact already; rephrasing only adds mistakes
         activity_msg = ("✓ Executed mathematical calculation tool" if res["success"]
                         else "⚠ Calculator could not find a valid expression")
 
@@ -172,11 +174,14 @@ def tool_execution_node(state: AgentState) -> Dict[str, Any]:
     return {
         "retrieved_documents": retrieved_docs,
         "sources": sources,
+        "final_answer": final_answer,
         "activities": [activity_msg]
     }
 
 def response_generator_node(state: AgentState) -> Dict[str, Any]:
     """Synthesizes final response using LLM and context."""
+    if state.get("final_answer"):
+        return {"activities": []}
     llm = get_llm()
     query = state["query"]
     messages = state.get("messages", [])

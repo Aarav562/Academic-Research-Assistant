@@ -2,6 +2,7 @@
 
 Run it with one worker process: uvicorn api.main:app
 """
+import threading
 import time
 from contextlib import asynccontextmanager
 
@@ -11,7 +12,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
-from api import answering, auth, indexing
+from api import answering, auth, indexing, library
 from api.db import get_db
 from api.models import User
 from api.routes import chats, links, notes, papers
@@ -25,6 +26,7 @@ FRONTEND = config.BASE_DIR / "frontend" / "dist"
 async def lifespan(app: FastAPI):
     answering.recover()
     indexing.start()
+    threading.Thread(target=library.warm_up, name="warm-up", daemon=True).start()
     yield
     indexing.stop()
 
