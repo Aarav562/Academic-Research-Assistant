@@ -47,8 +47,15 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - run: docker compose build app
+      - name: Download the other images
+        run: |
+          for i in 1 2 3; do docker compose --progress plain pull db proxy 2> pull.log && exit 0; cat pull.log; sleep 20; done
+          echo "::error::$(tail -n 3 pull.log | tr '\n' ' ')"; exit 1
       - run: docker compose up -d --wait db
-      - run: docker compose up -d --no-deps app proxy
+      - name: Start the app
+        run: |
+          docker compose --progress plain up -d --no-deps app proxy 2> up.log && exit 0
+          cat up.log; echo "::error::$(tail -n 3 up.log | tr '\n' ' ')"; exit 1
       - name: Wait until the app answers over HTTPS
         run: |
           for i in $(seq 60); do curl -fsk https://localhost/api/health && exit 0; sleep 3; done
