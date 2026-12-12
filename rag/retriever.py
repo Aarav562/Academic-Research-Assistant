@@ -1,7 +1,9 @@
 """Configurable retrieval: dense / MMR / hybrid BM25 + RRF / rerank / query transforms."""
 import math
 import re
+import threading
 from collections import defaultdict
+from dataclasses import dataclass
 from functools import lru_cache
 from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
 
@@ -19,6 +21,20 @@ _STOP = set(
 )
 
 LLMCall = Callable[[str], str]
+
+
+@dataclass(frozen=True)
+class Scope:
+    """Which passages a search may see. Applied to the vector search and to BM25 alike."""
+
+    owner_id: str
+    paper_ids: Tuple[str, ...]
+
+    def where(self) -> Dict[str, Any]:
+        return {"$and": [{"owner_id": self.owner_id}, {"paper_id": {"$in": list(self.paper_ids)}}]}
+
+    def allows(self, meta: Dict[str, Any]) -> bool:
+        return meta.get("owner_id") == self.owner_id and meta.get("paper_id") in self.paper_ids
 
 
 def _tokenize(text: str) -> List[str]:
@@ -118,11 +134,13 @@ def _cross_encoder(model_name: str):
         return CrossEncoder(model_name, max_length=512)
 
 
-def _default_llm_call() -> LLMCall:
-    from langchain_ollama import ChatOllama
-    from utils.config import LLM_MODEL, OLLAMA_BASE_URL
+_RERANK_LOCK = threading.Lock()  # one rerank at a time: they compete for the same CPU cores
 
-    llm = ChatOllama(model=LLM_MODEL, base_url=OLLAMA_BASE_URL, temperature=0)
+
+def _default_llm_call() -> LLMCall:
+    from utils.llm import get_llm
+
+    llm = get_llm(temperature=0)
     return lambda prompt: llm.invoke(prompt).content
 
 
@@ -142,8 +160,10 @@ Question: {query}"""
 
 # ----------------------------------------------------------------- retriever
 class Retriever:
-    def __init__(self, settings: RAGSettings, vectorstore: Chroma, llm_call: Optional[LLMCall] = None):
+    def __init__(self, settings: RAGSettings, vectorstore: Chroma, llm_call: Optional[LLMCall] = None,
+                 scope: Optional[Scope] = None):
         self.s = settings
+        self.scope = scope
         self.vs = vectorstore
         self.emb = vectorstore.embeddings
         self._llm_call = llm_call
@@ -159,6 +179,8 @@ class Retriever:
         corpus = _corpus_for(self.vs)
         if corpus.count == 0:
             return []
+        if self.scope:
+            where = {"$and": [self.scope.where(), where]} if where else self.scope.where()
         include = ["distances"] + (["embeddings"] if with_emb else [])
         res = self.vs._collection.query(
             query_embeddings=[vec], n_results=min(n, corpus.count), where=where, include=include
@@ -172,6 +194,8 @@ class Retriever:
         if corpus.count == 0:
             return []
         scores = corpus.bm25.get_scores(_tokenize(query))
+        if self.scope:
+            scores = np.where([self.scope.allows(m) for m in corpus.metas], scores, 0.0)
         top = np.argsort(-scores)[:n]
         return [(corpus.ids[i], float(scores[i])) for i in top if scores[i] > 0]
 
@@ -248,9 +272,13 @@ class Retriever:
         corpus = _corpus_for(self.vs)
         if not cands:
             return []
-        model = _cross_encoder(self.s.rerank_model)
+        cands = [c for c in cands if c[0] in corpus.index]  # a paper may be deleted mid-search
         texts = [corpus.docs[corpus.index[cid]] for cid, _ in cands]
-        logits = model.predict([(query, t) for t in texts], batch_size=16, show_progress_bar=False)
+        if not texts:
+            return []
+        with _RERANK_LOCK:
+            model = _cross_encoder(self.s.rerank_model)
+            logits = model.predict([(query, t) for t in texts], batch_size=16, show_progress_bar=False)
         # CrossEncoder already applies a sigmoid for single-label models, so these are relevance
         # probabilities in [0, 1]; only squash when the model returns raw logits.
         vals = [float(l) for l in logits]
@@ -310,6 +338,8 @@ class Retriever:
             if i is None:
                 continue
             meta = corpus.metas[i] or {}
+            if self.scope and not self.scope.allows(meta):
+                continue
             results.append(
                 {
                     "content": corpus.docs[i],
@@ -320,6 +350,7 @@ class Retriever:
                         "title": meta.get("title", ""),
                         "section": meta.get("section", ""),
                         "score": round(float(score), 4),
+                        **({"paper_id": meta["paper_id"]} if "paper_id" in meta else {}),
                     },
                 }
             )

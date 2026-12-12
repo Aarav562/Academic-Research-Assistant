@@ -27,8 +27,13 @@ def _section_at(headings, offset: int, carry: str) -> str:
     return section
 
 
-def build_chunks(data: bytes, filename: str, settings: RAGSettings) -> List[Document]:
-    """Turn one PDF into retrieval-ready chunks according to ``settings``."""
+def build_chunks(data: bytes, filename: str, settings: RAGSettings,
+                 paper_id: Optional[str] = None, owner_id: Optional[str] = None) -> List[Document]:
+    """Turn one PDF into retrieval-ready chunks according to ``settings``.
+
+    With ``paper_id`` the chunk IDs are built from it instead of the filename, so they stay
+    the same across re-indexing and never clash between two files that share a name.
+    """
     title, pages = load_pdf_pages(data, filename, clean=settings.clean_text)
     splitter = RecursiveCharacterTextSplitter(
         chunk_size=settings.chunk_size,
@@ -37,6 +42,7 @@ def build_chunks(data: bytes, filename: str, settings: RAGSettings) -> List[Docu
         add_start_index=True,
     )
 
+    ownership = {k: v for k, v in (("paper_id", paper_id), ("owner_id", owner_id)) if v}
     chunks: List[Document] = []
     carry_section = ""
     for page in pages:
@@ -45,9 +51,10 @@ def build_chunks(data: bytes, filename: str, settings: RAGSettings) -> List[Docu
             section = _section_at(page["headings"], chunk.metadata.get("start_index", 0), carry_section)
             chunk.metadata.update(
                 {
-                    "chunk_id": f"{filename}_p{page['page']}_c{i}",
+                    "chunk_id": f"{paper_id or filename}_p{page['page']}_c{i}",
                     "title": title,
                     "section": section,
+                    **ownership,
                 }
             )
             chunk.metadata.pop("start_index", None)
@@ -62,8 +69,11 @@ def build_chunks(data: bytes, filename: str, settings: RAGSettings) -> List[Docu
     return chunks
 
 
-def index_chunks(chunks: List[Document], vectorstore: Chroma, batch_size: int = 256) -> None:
+def index_chunks(chunks: List[Document], vectorstore: Chroma, batch_size: int = 256,
+                 paper_key: str = "source") -> None:
     """Upsert chunks, replacing any previous version of the same papers.
+
+    ``paper_key`` is the metadata field that identifies a paper.
 
     Everything is embedded before the store is touched, so if Ollama fails the previous
     version of each paper stays searchable.
@@ -74,8 +84,8 @@ def index_chunks(chunks: List[Document], vectorstore: Chroma, batch_size: int = 
 
     new_ids = {c.metadata["chunk_id"] for c in chunks}
     stale = []
-    for source in {c.metadata["source"] for c in chunks}:
-        stale += [cid for cid in collection.get(where={"source": source}, include=[])["ids"] if cid not in new_ids]
+    for paper in {c.metadata[paper_key] for c in chunks}:
+        stale += [cid for cid in collection.get(where={paper_key: paper}, include=[])["ids"] if cid not in new_ids]
 
     for batch, embeddings in zip(batches, vectors):
         collection.upsert(

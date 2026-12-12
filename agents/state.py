@@ -1,4 +1,4 @@
-from typing import TypedDict, List, Dict, Any, Annotated
+from typing import TypedDict, List, Dict, Any, Annotated, Callable, Optional
 import operator
 
 class AgentState(TypedDict):
@@ -12,3 +12,5 @@ class AgentState(TypedDict):
     sources: List[Dict[str, Any]]
     activities: Annotated[List[str], operator.add]
     final_answer: str
+    retrieve: Optional[Callable[[str], List[Dict[str, Any]]]]  # paper search limited to what the user may see
+    library: List[str]       # titles of the papers being searched, so the planner can route to them

@@ -6,20 +6,46 @@ load_dotenv()
 
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-DATA_DIR = BASE_DIR / "data"
+# Everything that must survive a restart (PDFs, vector index). Point it at a persistent volume in production.
+DATA_DIR = Path(os.getenv("ARA_DATA_DIR") or BASE_DIR / "data")
 CHROMA_DIR = DATA_DIR / "chroma"
 AUDIO_DIR = DATA_DIR / "audio"
+PAPERS_DIR = DATA_DIR / "papers"
 RESEARCH_IDEAS_FILE = DATA_DIR / "research_ideas.json"
 
 
 DATA_DIR.mkdir(parents=True, exist_ok=True)
 CHROMA_DIR.mkdir(parents=True, exist_ok=True)
 AUDIO_DIR.mkdir(parents=True, exist_ok=True)
+PAPERS_DIR.mkdir(parents=True, exist_ok=True)
 
 
+def _flag(name: str, default: bool) -> bool:
+    value = os.getenv(name, "").strip().lower()
+    return default if not value else value in ("1", "true", "yes", "on")
+
+
+# --- Model inference (see utils/llm.py) ---
+# "ollama" talks to a local Ollama server. "openai" talks to any server with an OpenAI-compatible
+# API (a hosted provider, vLLM, ...), using LLM_BASE_URL and LLM_API_KEY.
+LLM_PROVIDER = os.getenv("LLM_PROVIDER", "ollama").strip().lower()
 OLLAMA_BASE_URL = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434")
+LLM_BASE_URL = os.getenv("LLM_BASE_URL", "")
+LLM_API_KEY = os.getenv("LLM_API_KEY", "")
 LLM_MODEL = os.getenv("LLM_MODEL", "llama3.2")
+# Used for linking notes and suggesting approaches, where a stronger model helps most.
+RESEARCH_MODEL = os.getenv("RESEARCH_MODEL", "") or LLM_MODEL
+LLM_NUM_CTX = int(os.getenv("LLM_NUM_CTX", "8192"))  # Ollama only; its default silently cuts long prompts
+
+EMBEDDING_PROVIDER = os.getenv("EMBEDDING_PROVIDER", "").strip().lower() or LLM_PROVIDER
+EMBEDDING_BASE_URL = os.getenv("EMBEDDING_BASE_URL", "") or LLM_BASE_URL
+EMBEDDING_API_KEY = os.getenv("EMBEDDING_API_KEY", "") or LLM_API_KEY
 EMBEDDING_MODEL = os.getenv("EMBEDDING_MODEL", "bge-m3")
+
+# --- Web app ---
+DATABASE_URL = os.getenv("DATABASE_URL", "")
+MAX_UPLOAD_MB = int(os.getenv("MAX_UPLOAD_MB", "50"))
+ALLOW_SIGNUP = _flag("ALLOW_SIGNUP", True)
 
 
 # --- RAG pipeline (see eval/results/improvement_report.md for how these were chosen) ---
@@ -36,12 +62,12 @@ MMR_LAMBDA = 0.7
 TOP_K = 8
 FETCH_K = 20
 USE_HYBRID = True           # BM25 + dense with Reciprocal Rank Fusion
-USE_RERANKER = True         # cross-encoder reranking (~10 s/query on CPU; False = faster, slightly worse ranking)
+USE_RERANKER = _flag("USE_RERANKER", True)  # cross-encoder reranking (~10 s/query on CPU; False = faster, slightly worse ranking)
 RERANK_MODEL = "BAAI/bge-reranker-base"
 RERANK_FETCH = 30
 QUERY_TRANSFORM = "none"    # "none" | "multi_query" | "hyde"
 PAPER_AWARE = False         # guarantee coverage of papers named in the question
-PROMPT_STYLE = "baseline"   # "baseline" | "cited"
+PROMPT_STYLE = "cited"      # "baseline" | "cited" (the app needs [n] markers to resolve citations)
 
 
 DEFAULT_TTS_VOICE = "en-US-AvaNeural"

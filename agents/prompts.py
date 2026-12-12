@@ -1,3 +1,8 @@
+import re
+
+# The papers' own reference markers. Left in, the model copies them and they look like our citations.
+_REFERENCE_MARKER = re.compile(r"\[(\d+(?:\s*[,;\u2013-]\s*\d+)*)\]")
+
 ARA_SYSTEM_PROMPT = """You are ARA (Academic Research Assistant), an advanced AI academic research assistant.
 
 CRITICAL CONSTRAINTS:
@@ -64,7 +69,7 @@ def build_answer_prompt(query: str, retrieved_docs, messages=None, style: str = 
                 title = meta.get("title") or meta.get("source", "Unknown File")
                 context_str += (
                     f"[{idx}] (Paper: {title} | File: {meta.get('source', 'Unknown')} | "
-                    f"Page: {meta.get('page', 'N/A')})\n{doc['content']}\n\n"
+                    f"Page: {meta.get('page', 'N/A')})\n{_REFERENCE_MARKER.sub(r'(ref. \1)', doc['content'])}\n\n"
                 )
         return f"""{ARA_CITED_SYSTEM_PROMPT}
 {history_str}

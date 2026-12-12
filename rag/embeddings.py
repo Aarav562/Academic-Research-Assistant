@@ -3,7 +3,8 @@ from functools import lru_cache
 from typing import List, Tuple
 
 from langchain_ollama import OllamaEmbeddings
-from utils.config import EMBEDDING_MODEL, OLLAMA_BASE_URL
+from utils.config import (EMBEDDING_API_KEY, EMBEDDING_BASE_URL, EMBEDDING_MODEL, EMBEDDING_PROVIDER,
+                          OLLAMA_BASE_URL)
 
 # Task prefixes the embedding models were trained with. nomic-embed-text in
 # particular degrades noticeably when they are omitted.
@@ -43,7 +44,14 @@ class PrefixedOllamaEmbeddings(OllamaEmbeddings):
 
 @lru_cache(maxsize=8)
 def get_embedding_function(model: str = EMBEDDING_MODEL, use_prefixes: bool = False):
-    """Return a (cached) local Ollama embeddings instance."""
+    """Return a (cached) embeddings instance for the configured provider."""
+    if EMBEDDING_PROVIDER == "openai":
+        from langchain_openai import OpenAIEmbeddings
+
+        # check_embedding_ctx_length=False sends plain text; the default sends OpenAI token IDs,
+        # which other servers with the same API don't understand.
+        return OpenAIEmbeddings(model=model, base_url=EMBEDDING_BASE_URL or None,
+                                api_key=EMBEDDING_API_KEY or "none", check_embedding_ctx_length=False)
     q, d = prefixes_for(model) if use_prefixes else ("", "")
     return PrefixedOllamaEmbeddings(
         model=model,

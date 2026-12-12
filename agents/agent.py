@@ -1,26 +1,16 @@
 import json
 import math
 import re
-from typing import Dict, Any, List
-from langchain_ollama import ChatOllama
+from typing import Callable, Dict, Any, List, Optional
 from langgraph.graph import StateGraph, END
 from agents.state import AgentState
 from agents.prompts import PLANNER_PROMPT, CONDENSE_QUESTION_PROMPT, build_answer_prompt
 from agents.tools import search_research_papers_tool, safe_calculator_tool, web_search_tool, numbers_in
-from utils.config import LLM_MODEL, OLLAMA_BASE_URL, PROMPT_STYLE
+from utils.config import PROMPT_STYLE
+from utils.llm import get_llm
 
 HISTORY_TURNS = 6           # messages of history used for follow-up resolution and answering
 HISTORY_CHARS = 600         # per-message cap when condensing (long answers only need their gist)
-
-
-def get_llm(temperature: float = 0.2, json_mode: bool = False):
-    """Returns configured ChatOllama instance. ``json_mode`` makes Ollama emit valid JSON only."""
-    return ChatOllama(
-        model=LLM_MODEL,
-        base_url=OLLAMA_BASE_URL,
-        temperature=temperature,
-        format="json" if json_mode else None
-    )
 
 
 def _format_history(messages: List[Dict[str, Any]]) -> str:
@@ -114,7 +104,11 @@ def planner_node(state: AgentState) -> Dict[str, Any]:
     llm = get_llm(json_mode=True)
     user_query = state.get("search_query") or state["query"]
 
-    prompt = f"{PLANNER_PROMPT}\n\nUser Question: {user_query}"
+    library = ""
+    if state.get("library"):
+        library = ("\n\nThe user has uploaded these papers. Choose `search_research_papers` for any question they "
+                   "might answer:\n" + "\n".join(f"- {title}" for title in state["library"][:20]))
+    prompt = f"{PLANNER_PROMPT}{library}\n\nUser Question: {user_query}"
 
     expression = ""
     try:
@@ -144,9 +138,13 @@ def tool_execution_node(state: AgentState) -> Dict[str, Any]:
     activity_msg = ""
 
     if tool == "search_research_papers":
-        res = search_research_papers_tool(query)
-        retrieved_docs = res["chunks"]
-        sources = res["sources"]
+        if state.get("retrieve"):
+            retrieved_docs = state["retrieve"](query)
+            sources = [doc["metadata"] for doc in retrieved_docs]
+        else:
+            res = search_research_papers_tool(query)
+            retrieved_docs = res["chunks"]
+            sources = res["sources"]
         activity_msg = f"✓ Searched vector store: Retrieved {len(retrieved_docs)} relevant passages"
 
     elif tool == "calculator":
@@ -185,7 +183,9 @@ def response_generator_node(state: AgentState) -> Dict[str, Any]:
     retrieved_docs = state.get("retrieved_documents", [])
     tool = state["selected_tool"]
 
-    prompt = build_answer_prompt(query, retrieved_docs, messages, style=PROMPT_STYLE)
+    # Numbered citations only make sense for passages from the papers.
+    style = PROMPT_STYLE if tool == "search_research_papers" else "baseline"
+    prompt = build_answer_prompt(query, retrieved_docs, messages, style=style)
 
     response = llm.invoke(prompt)
     answer = response.content.strip()
@@ -216,8 +216,11 @@ def build_ara_graph():
 
 ara_agent = build_ara_graph()
 
-def run_ara_agent(query: str, conversation_history: list) -> Dict[str, Any]:
-    """Runner wrapper for invocation from Streamlit."""
+def run_ara_agent(query: str, conversation_history: list,
+                  retrieve: Optional[Callable[[str], List[Dict[str, Any]]]] = None,
+                  library: Optional[List[str]] = None,
+                  on_activity: Optional[Callable[[List[str]], None]] = None) -> Dict[str, Any]:
+    """Answer ``query``. ``on_activity`` is called with the steps so far after each one."""
     initial_state = {
         "messages": conversation_history,
         "query": query,
@@ -228,8 +231,13 @@ def run_ara_agent(query: str, conversation_history: list) -> Dict[str, Any]:
         "retrieved_documents": [],
         "sources": [],
         "activities": [],
-        "final_answer": ""
+        "final_answer": "",
+        "retrieve": retrieve,
+        "library": library or [],
     }
 
-    final_state = ara_agent.invoke(initial_state)
+    final_state = initial_state
+    for final_state in ara_agent.stream(initial_state, stream_mode="values"):
+        if on_activity and final_state["activities"]:
+            on_activity(final_state["activities"])
     return final_state
