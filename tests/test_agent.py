@@ -52,6 +52,25 @@ class CalculatorNodeTest(unittest.TestCase):
         self.assertIn("**96**", self.run_node("If I train 12 epochs of 8 hours, how many hours?", "12 * 8"))
 
 
+class ContextualizeTest(unittest.TestCase):
+    LIBRARY = ["LoRA", "ColBERT"]
+
+    def resolve(self, query, rewrite="unused", library=LIBRARY):
+        history = [{"role": "user", "content": "What is ColBERT?"}, {"role": "assistant", "content": "A ranker."}]
+        with patch.object(agent, "get_llm", return_value=FakeLLM(rewrite)):
+            return agent.contextualize_node({"query": query, "messages": history, "library": library})["search_query"]
+
+    def test_collective_references_name_every_paper(self):
+        for phrase in ("both papers", "the two papers", "all of my uploaded papers", "each paper", "these papers"):
+            with self.subTest(phrase):
+                self.assertEqual(self.resolve(f"Compare {phrase}."), "Compare LoRA and ColBERT.")
+        self.assertEqual(self.resolve("Summarise the paper", "Summarise ColBERT"), "Summarise ColBERT")
+        self.assertEqual(self.resolve("Compare all papers", "Compare all papers", library=["P"] * 9), "Compare all papers")
+
+    def test_rewrite_that_repeats_an_earlier_question_is_ignored(self):
+        self.assertEqual(self.resolve("Why is it fast?", "What is ColBERT?"), "Why is it fast?")
+
+
 class CalculatorAnswerTest(unittest.TestCase):
     def test_exact_result_is_not_rephrased_by_the_model(self):
         with patch.object(agent, "get_llm", return_value=FakeLLM('{"tool": "calculator"}')):

@@ -72,6 +72,21 @@ def _parse_plan(content: str) -> Dict[str, Any]:
     return plan
 
 
+# "both papers", "the two papers", "all my uploaded papers", "each paper"
+_ALL_PAPERS = re.compile(
+    r"\b(?:(?:both|all|these|those|the|my)(?: of)?(?: (?:the|my|these|those|two|three|four|uploaded|selected|research))* papers"
+    r"|(?:each|every) paper)\b", re.IGNORECASE)
+MAX_NAMED_PAPERS = 4
+
+
+def _name_papers(query: str, library: List[str]) -> str:
+    """Spell out which papers "both papers" means, so that each of them is searched."""
+    if not 2 <= len(library) <= MAX_NAMED_PAPERS:
+        return query
+    names = ", ".join(library[:-1]) + f" and {library[-1]}"
+    return _ALL_PAPERS.sub(lambda _: names, query, count=1)
+
+
 def contextualize_node(state: AgentState) -> Dict[str, Any]:
     """Turns a follow-up ("What are its limitations?") into a standalone query.
 
@@ -80,8 +95,9 @@ def contextualize_node(state: AgentState) -> Dict[str, Any]:
     """
     query = state["query"]
     messages = state.get("messages", [])
-    if not messages:
-        return {"search_query": query}
+    named = _name_papers(query, state.get("library") or [])
+    if named != query or not messages:
+        return {"search_query": named}
 
     prompt = CONDENSE_QUESTION_PROMPT.format(history=_format_history(messages), query=query)
     try:
@@ -89,7 +105,9 @@ def contextualize_node(state: AgentState) -> Dict[str, Any]:
     except Exception:
         rewritten = query
 
-    if rewritten.strip().lower() == query.strip().lower():
+    # Small models sometimes hand back an earlier question instead of rewriting this one.
+    asked_before = {str(m.get("content", "")).strip().lower() for m in messages if m.get("role") == "user"}
+    if rewritten.strip().lower() in asked_before | {query.strip().lower()}:
         return {"search_query": query}
     return {
         "search_query": rewritten,

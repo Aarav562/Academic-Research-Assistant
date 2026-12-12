@@ -70,7 +70,7 @@ USE_RERANKER = _flag("USE_RERANKER", True)  # cross-encoder reranking (~10 s/que
 RERANK_MODEL = "BAAI/bge-reranker-base"
 RERANK_FETCH = 30
 QUERY_TRANSFORM = "none"    # "none" | "multi_query" | "hyde"
-PAPER_AWARE = False         # guarantee coverage of papers named in the question
+PAPER_AWARE = True          # guarantee coverage of papers named in the question, or meant by "both papers"
 PROMPT_STYLE = "cited"      # "baseline" | "cited" (the app needs [n] markers to resolve citations)
 
 
