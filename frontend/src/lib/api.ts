@@ -82,7 +82,25 @@ export interface Link {
   reason: string
   status: 'suggested' | 'accepted'
   origin: 'manual' | 'ai'
-  confidence: number | null
+  similarity: number | null
+}
+
+export interface Approach {
+  question: string
+  why: string
+  test: string
+  /** marker points at a citation. null: no passage in the papers states this. */
+  facts: { text: string; marker: number | null }[]
+}
+
+export interface Exploration {
+  id: string
+  status: 'pending' | 'complete' | 'failed'
+  error: string | null
+  notes: { id: string; name: string; selected: boolean }[]
+  approaches: Approach[]
+  citations: Citation[]
+  created_at: string
 }
 
 export interface User {

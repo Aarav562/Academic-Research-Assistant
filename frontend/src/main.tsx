@@ -44,7 +44,7 @@ function App() {
           <Route path="/papers" element={<PapersPage />} />
           <Route path="/notes" element={<NotesPage />} />
           <Route path="/notes/:id" element={<NotesPage />} />
-          <Route path="/graph" element={<GraphPage />} />
+          <Route path="/graph/:view?" element={<GraphPage />} />
           <Route path="*" element={<Navigate to="/chat" replace />} />
         </Route>
       </Routes>

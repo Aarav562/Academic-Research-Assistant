@@ -41,6 +41,8 @@ interface Workspace {
   clearDraft: () => void
   /** Adds an answer or a citation to the draft and opens the drawer. */
   attach: (what: { message?: Message; citations: Citation[]; session: Draft['session'] }) => void
+  /** Puts text and its sources into the draft, after anything already written there. */
+  startNote: (note: { title: string; body: string; citations: Citation[] }) => void
   uploads: Upload[]
   upload: (files: Iterable<File>, onAccepted?: (paper: Paper) => void) => void
   dismissUpload: (key: string) => void
@@ -96,6 +98,16 @@ export function WorkspaceProvider({ userId, children }: { userId: string; childr
     setNoteOpen(true)
   }, [])
 
+  const startNote = useCallback<Workspace['startNote']>(({ title, body, citations }) => {
+    replaceDraft((d) => ({
+      ...d,
+      title: d.title || (d.body.trim() ? '' : title),
+      body: d.body.trim() ? `${d.body.trimEnd()}\n\n${title}\n${body}` : body,
+      citations: mergeCitations(d.citations, citations),
+    }))
+    setNoteOpen(true)
+  }, [])
+
   const upload = useCallback<Workspace['upload']>(
     (files, onAccepted) => {
       for (const file of files) {
@@ -123,10 +135,10 @@ export function WorkspaceProvider({ userId, children }: { userId: string; childr
   const value = useMemo<Workspace>(
     () => ({
       pdf, openPdf: setPdf, closePdf: () => setPdf(null),
-      noteOpen, setNoteOpen, draft, setDraft, clearDraft, attach,
+      noteOpen, setNoteOpen, draft, setDraft, clearDraft, attach, startNote,
       uploads, upload, dismissUpload,
     }),
-    [pdf, noteOpen, draft, setDraft, clearDraft, attach, uploads, upload, dismissUpload],
+    [pdf, noteOpen, draft, setDraft, clearDraft, attach, startNote, uploads, upload, dismissUpload],
   )
   return <Context value={value}>{children}</Context>
 }

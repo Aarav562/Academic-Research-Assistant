@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { api, ApiError, type Chat, type ChatSummary, type Link, type LinkKind, type Note, type Paper, type User } from './api'
+import { api, ApiError, type Chat, type ChatSummary, type Exploration, type Link, type LinkKind, type Note, type Paper, type User } from './api'
 
 export const useMe = () =>
   useQuery({ queryKey: ['me'], queryFn: () => api<User>('auth/me'), retry: (n, e) => !('status' in e && e.status === 401) && n < 2, staleTime: Infinity })
@@ -35,6 +35,13 @@ export const useChat = (id?: string) =>
 export const useNotes = () => useQuery({ queryKey: ['notes'], queryFn: () => api<Note[]>('notes') })
 
 export const useLinks = () => useQuery({ queryKey: ['links'], queryFn: () => api<Link[]>('links') })
+
+export const useExplorations = () =>
+  useQuery({
+    queryKey: ['explorations'],
+    queryFn: () => api<Exploration[]>('explorations'),
+    refetchInterval: (query) => (query.state.data?.some((e) => e.status === 'pending') ? 1500 : false),
+  })
 
 export interface NoteInput {
   title?: string
@@ -82,7 +89,7 @@ export function useActions() {
     }),
     deletePaper: useMutation({
       mutationFn: (id: string) => api<void>(`papers/${id}`, { method: 'DELETE' }),
-      onSuccess: () => refresh('papers', 'chat', 'notes'),
+      onSuccess: () => refresh('papers', 'chat', 'notes', 'explorations'),
     }),
     createNote: useMutation({
       mutationFn: (json: NoteInput) => api<Note>('notes', { json }),
@@ -118,6 +125,22 @@ export function useActions() {
       mutationFn: ({ id, ...json }: { id: string; kind?: LinkKind; reason?: string; status?: 'accepted' | 'dismissed' }) =>
         api<Link>(`links/${id}`, { method: 'PATCH', json }),
       onSuccess: () => refresh('links'),
+    }),
+    suggestLinks: useMutation({
+      mutationFn: (note_id?: string) => api<{ compared: number; suggested: number }>('links/suggest', { json: { note_id } }),
+      onSettled: () => refresh('links'), // some may be stored even if it fails halfway
+    }),
+    explore: useMutation({
+      mutationFn: (note_ids: string[]) => api<Exploration>('explorations', { json: { note_ids } }),
+      onSuccess: () => refresh('explorations'),
+    }),
+    retryExploration: useMutation({
+      mutationFn: (id: string) => api<Exploration>(`explorations/${id}/retry`, { method: 'POST' }),
+      onSuccess: () => refresh('explorations'),
+    }),
+    deleteExploration: useMutation({
+      mutationFn: (id: string) => api<void>(`explorations/${id}`, { method: 'DELETE' }),
+      onSuccess: () => refresh('explorations'),
     }),
     deleteLink: useMutation({
       mutationFn: (id: string) => api<void>(`links/${id}`, { method: 'DELETE' }),

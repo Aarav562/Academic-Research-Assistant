@@ -1,7 +1,6 @@
-import { expect, test } from 'vitest'
 import type { Citation } from './api'
 import { citeMarkers } from './citeMarkers'
-import { layoutGraph, NODE } from './graphLayout'
+import { labelWidth, layoutGraph, NODE } from './graphLayout'
 import { describeStep, progress } from './steps'
 import { mergeCitations } from './workspace'
 
@@ -39,12 +38,29 @@ test('the same passage is attached to a note once', () => {
   expect(mergeCitations([cite('a', 1)], [cite('b', 1), cite('c', 2)]).map((c) => c.id)).toEqual(['a', 'c'])
 })
 
-test('notes never overlap in the graph, and it looks the same every time', () => {
+const edge = (source: string, target: string, label = 'addresses limitation') => ({ id: `${source}>${target}`, source, target, label })
+
+test('notes and labels never cover each other, and the graph looks the same every time', () => {
   const ids = Array.from({ length: 30 }, (_, i) => `n${i}`)
-  const links = ids.slice(1).map((target, i) => ({ source: ids[i >> 1]!, target }))
-  const graph = layoutGraph(ids, links)
-  const points = [...graph.positions.values()]
-  points.forEach((a, i) => points.slice(i + 1).forEach((b) =>
-    expect(Math.abs(a.x - b.x) >= NODE.width || Math.abs(a.y - b.y) >= NODE.height).toBe(true)))
-  expect(layoutGraph(ids, links)).toEqual(graph)
+  const edges = ids.slice(1).map((target, i) => edge(ids[i >> 1]!, target))
+  const graph = layoutGraph(ids, edges)
+  const boxes = [...graph.positions].map(([id, p]) => ({ ...p, ...(id.includes('>') ? { width: labelWidth('addresses limitation'), height: 18 } : NODE) }))
+  const covered = boxes.flatMap((a, i) => boxes.slice(i + 1).filter((b) =>
+    Math.abs(a.x - b.x) < (a.width + b.width) / 2 - 1 && Math.abs(a.y - b.y) < (a.height + b.height) / 2 - 1))
+  expect(covered).toEqual([])
+  expect(layoutGraph(ids, edges)).toEqual(graph)
 })
+
+test('removing a link leaves the other notes about where they were', () => {
+  const ids = ['a', 'b', 'c', 'd', 'e', 'f']
+  const edges = [edge('a', 'b'), edge('b', 'c'), edge('c', 'd'), edge('d', 'a'), edge('e', 'f')]
+  const before = layoutGraph(ids, edges).positions
+  const after = layoutGraph(ids, edges.slice(0, -1), before).positions
+  // Compared relative to one note, since the whole picture may shift inside its frame.
+  const from = (p: typeof before, id: string) => ({ x: p.get(id)!.x - p.get('a')!.x, y: p.get(id)!.y - p.get('a')!.y })
+  for (const id of ['b', 'c', 'd']) {
+    expect(Math.hypot(from(after, id).x - from(before, id).x, from(after, id).y - from(before, id).y)).toBeLessThan(60)
+  }
+})
+
+test('an empty graph has no size', () => expect(layoutGraph([], [])).toEqual({ positions: new Map(), width: 0, height: 0 }))

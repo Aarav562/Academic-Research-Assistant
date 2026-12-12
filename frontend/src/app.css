@@ -270,6 +270,21 @@ label { font-size: 14px; }
 .link-form { display: grid; gap: 8px; justify-items: start; }
 .link-form label { display: grid; gap: 3px; width: 100%; font-size: 13px; color: var(--ink-2); }
 .link-form :is(select, textarea) { width: 100%; font-size: 14px; color: var(--ink); }
+/* Approaches */
+.graph-page.reading { grid-template-columns: minmax(0, 1fr); }
+.graph-page.reading ~ .new-note { right: 20px; }
+.approaches { flex: 1; min-height: 0; overflow-y: auto; padding-block: 16px 96px; }
+.exploration { border-bottom: 1px solid var(--line); padding-bottom: 12px; margin-bottom: 12px; }
+.exploration > summary { cursor: pointer; padding: 4px 0; font-size: 14px; }
+.exploration-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 32px; }
+.approach { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 16px 0 20px; }
+.approach + .approach { border-top: 1px solid var(--line); }
+.approach h3 { font-size: 17px; }
+.approach h4 { font-size: 13px; font-weight: 600; margin: 0; }
+.facts { display: grid; gap: 4px; padding-left: 1.2em; list-style: disc; }
+.gap { color: var(--ink-2); font-size: 13px; border-bottom: 1px dashed var(--line-strong); }
+.suggest { display: flex; align-items: center; gap: 4px 10px; flex-wrap: wrap; }
+
 .evidence-group + .evidence-group { margin-top: 8px; }
 .connection { width: 100%; display: grid; gap: 1px; text-align: left; font-size: 14px; line-height: 1.45; border: 0; border-radius: var(--radius); background: none; padding: 6px 8px; margin-inline: -8px; width: calc(100% + 16px); }
 .connection:hover, .connection[aria-pressed='true'] { background: var(--sunken); }
@@ -278,7 +293,7 @@ label { font-size: 14px; }
 .graph-list h2 { font-size: 14px; margin: 12px 0 4px; }
 .map { flex: 1; min-height: 0; overflow: auto; display: grid; padding-bottom: 64px; }
 .map svg { margin: auto; display: block; max-width: 100%; height: auto; }
-.node, .edge { cursor: pointer; outline: none; }
+.node, .edge { cursor: pointer; outline: none; user-select: none; }
 .node rect { fill: var(--surface); stroke: var(--line-strong); }
 .node:hover rect { stroke: var(--ink); }
 .node.selected rect { stroke: var(--ink); stroke-width: 2.5; }
