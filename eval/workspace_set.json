@@ -389,7 +389,8 @@
     "kinds": [
      "addresses_limitation"
     ],
-    "source": "attention_parallel"
+    "source": "attention_parallel",
+    "reason": "Recurrence blocks parallel training; attention removes the recurrence."
    },
    {
     "a": "lm_memory",
@@ -397,7 +398,8 @@
     "kinds": [
      "addresses_limitation"
     ],
-    "source": "rag_memory"
+    "source": "rag_memory",
+    "reason": "A language model can't revise its stored facts; RAG keeps them in an index that can be changed."
    },
    {
     "a": "bm25_synonyms",
@@ -406,7 +408,8 @@
      "addresses_limitation",
      "compares_methods"
     ],
-    "source": "dpr_vectors"
+    "source": "dpr_vectors",
+    "reason": "Keyword search fails on the bad guy / villain example that dense vectors handle."
    },
    {
     "a": "finetuning_size",
@@ -415,28 +418,32 @@
      "addresses_limitation",
      "compares_methods"
     ],
-    "source": "lora_checkpoint"
+    "source": "lora_checkpoint",
+    "reason": "Fine-tuning stores a full model per task; LoRA stores only small matrices."
    },
    {
     "a": "rag_fever",
     "b": "react_tasks",
     "kinds": [
      "same_dataset"
-    ]
+    ],
+    "reason": "Both report results on FEVER."
    },
    {
     "a": "bert_glue",
     "b": "lora_glue",
     "kinds": [
      "same_dataset"
-    ]
+    ],
+    "reason": "Both report results on GLUE."
    },
    {
     "a": "colbert_data",
     "b": "rag_msmarco",
     "kinds": [
      "same_dataset"
-    ]
+    ],
+    "reason": "Both use MS MARCO."
    },
    {
     "a": "prefix_tuning",
@@ -445,7 +452,8 @@
      "compares_methods",
      "addresses_limitation"
     ],
-    "source": "lora_checkpoint"
+    "source": "lora_checkpoint",
+    "reason": "Two ways to adapt a model by training only a few parameters."
    }
   ],
   "topics": [

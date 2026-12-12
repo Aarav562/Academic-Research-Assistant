@@ -1,0 +1,1011 @@
+{
+ "about": "What the app shows people, checked item by item on the 8 sample papers. The notes, the expected links and the topics are the `held_out` part of `eval/workspace_set.json`, written before the first run.\n\n**Who judged:** Claude, the AI model that also wrote the app, and nobody else. The approaches were shuffled and judged before looking up whether they came from notes or from papers alone. With so few items, a difference of a few points means nothing.\n\n**What changed along the way:** The first run with `qwen3:8b` showed that the server rejected facts with genuine quotes when the model worded them freely. That was fixed, and its approaches were collected again. The approaches from `llama3.2` are from before the fix.",
+ "items": {
+  "c1": {
+   "ok": true
+  },
+  "c2": {
+   "ok": true
+  },
+  "c3": {
+   "ok": true
+  },
+  "c4": {
+   "ok": true
+  },
+  "c5": {
+   "ok": true
+  },
+  "c6": {
+   "ok": true
+  },
+  "c7": {
+   "ok": true
+  },
+  "c8": {
+   "ok": true
+  },
+  "c9": {
+   "ok": true
+  },
+  "c10": {
+   "ok": true
+  },
+  "c11": {
+   "ok": true
+  },
+  "c12": {
+   "ok": true
+  },
+  "c13": {
+   "ok": true
+  },
+  "c14": {
+   "ok": true
+  },
+  "c15": {
+   "ok": true
+  },
+  "c16": {
+   "ok": true
+  },
+  "c17": {
+   "ok": false,
+   "note": "none of its three passages says what the DPR paper focuses on, and one is from the Transformer paper"
+  },
+  "c18": {
+   "ok": true
+  },
+  "c19": {
+   "ok": false,
+   "note": "ReAct is a way of prompting; the passages don't say that reasoning and acting are used to fine-tune the model"
+  },
+  "llama3.2/l1": {
+   "ok": true
+  },
+  "llama3.2/l2": {
+   "ok": false,
+   "note": "the prefix tuning note says nothing about updating knowledge"
+  },
+  "llama3.2/l3": {
+   "ok": false,
+   "note": "a note about the cost of fine-tuning doesn't address invented facts"
+  },
+  "llama3.2/l4": {
+   "ok": false,
+   "note": "no such limitation is addressed, and the reason doesn't follow from the notes"
+  },
+  "llama3.2/l5": {
+   "ok": false,
+   "note": "the pretraining note makes no claim about sentence embeddings"
+  },
+  "llama3.2/l6": {
+   "ok": false,
+   "note": "right pair, wrong type: dense retrieval solves the problem, it doesn't contradict it"
+  },
+  "llama3.2/l7": {
+   "ok": false,
+   "note": "invented: fine-tuning doesn't make recurrent networks parallel"
+  },
+  "llama3.2/l8": {
+   "ok": false,
+   "note": "the notes don't disagree about anything"
+  },
+  "qwen3:8b/l1": {
+   "ok": true
+  },
+  "qwen3:8b/l2": {
+   "ok": false,
+   "note": "two separate limitations; neither supports the other"
+  },
+  "qwen3:8b/l3": {
+   "ok": true
+  },
+  "qwen3:8b/l4": {
+   "ok": true
+  },
+  "qwen3:8b/l5": {
+   "ok": true
+  },
+  "qwen3:8b/l6": {
+   "ok": true
+  },
+  "llama3.2/a1": {
+   "on_topic": false,
+   "open": false,
+   "testable": true
+  },
+  "llama3.2/a1.1": {
+   "ok": true
+  },
+  "llama3.2/a1.2": {
+   "ok": true
+  },
+  "llama3.2/a1.3": {
+   "ok": true
+  },
+  "llama3.2/a2": {
+   "on_topic": true,
+   "open": false,
+   "testable": false
+  },
+  "llama3.2/a2.2": {
+   "ok": true
+  },
+  "llama3.2/a2.3": {
+   "ok": true
+  },
+  "llama3.2/a3": {
+   "on_topic": true,
+   "open": true,
+   "testable": true
+  },
+  "llama3.2/a3.1": {
+   "ok": true
+  },
+  "llama3.2/a3.2": {
+   "ok": true
+  },
+  "llama3.2/a3.3": {
+   "ok": true
+  },
+  "llama3.2/a4": {
+   "on_topic": true,
+   "open": false,
+   "testable": true
+  },
+  "llama3.2/a4.1": {
+   "ok": true
+  },
+  "llama3.2/a4.2": {
+   "ok": true
+  },
+  "llama3.2/a4.3": {
+   "ok": true
+  },
+  "llama3.2/a5": {
+   "on_topic": true,
+   "open": false,
+   "testable": true
+  },
+  "llama3.2/a5.1": {
+   "ok": true
+  },
+  "llama3.2/a5.2": {
+   "ok": true
+  },
+  "llama3.2/a5.3": {
+   "ok": true
+  },
+  "llama3.2/a6": {
+   "on_topic": true,
+   "open": true,
+   "testable": true
+  },
+  "llama3.2/a6.1": {
+   "ok": true
+  },
+  "llama3.2/a7": {
+   "on_topic": true,
+   "open": false,
+   "testable": true
+  },
+  "llama3.2/a7.1": {
+   "ok": true
+  },
+  "llama3.2/a7.2": {
+   "ok": true
+  },
+  "llama3.2/a7.3": {
+   "ok": true
+  },
+  "llama3.2/a8": {
+   "on_topic": true,
+   "open": true,
+   "testable": true
+  },
+  "llama3.2/a8.1": {
+   "ok": true
+  },
+  "llama3.2/a8.2": {
+   "ok": true
+  },
+  "llama3.2/a9": {
+   "on_topic": false,
+   "open": false,
+   "testable": false
+  },
+  "llama3.2/a9.1": {
+   "ok": false,
+   "note": "the passage says earlier work didn't use models this way, not that they can't"
+  },
+  "llama3.2/a9.2": {
+   "ok": true,
+   "note": "supported, but copied without saying what \"this\" refers to"
+  },
+  "llama3.2/a10": {
+   "on_topic": true,
+   "open": false,
+   "testable": false
+  },
+  "llama3.2/a10.1": {
+   "ok": true
+  },
+  "llama3.2/a10.2": {
+   "ok": false,
+   "note": "the passage explains the drop with retrieval in general, not with dense retrieval"
+  },
+  "llama3.2/a10.3": {
+   "ok": true
+  },
+  "llama3.2/a11": {
+   "on_topic": true,
+   "open": false,
+   "testable": true
+  },
+  "llama3.2/a11.1": {
+   "ok": true
+  },
+  "llama3.2/a11.2": {
+   "ok": true
+  },
+  "llama3.2/a11.3": {
+   "ok": true
+  },
+  "llama3.2/a12": {
+   "on_topic": true,
+   "open": false,
+   "testable": true
+  },
+  "llama3.2/a12.1": {
+   "ok": true
+  },
+  "llama3.2/a12.2": {
+   "ok": true
+  },
+  "llama3.2/a12.3": {
+   "ok": true
+  },
+  "llama3.2/a13": {
+   "on_topic": true,
+   "open": true,
+   "testable": false,
+   "note": "proposes to combine the two, but the test only compares them"
+  },
+  "llama3.2/a13.1": {
+   "ok": true
+  },
+  "llama3.2/a13.3": {
+   "ok": true
+  },
+  "llama3.2/a14": {
+   "on_topic": true,
+   "open": true,
+   "testable": true
+  },
+  "llama3.2/a14.1": {
+   "ok": true
+  },
+  "llama3.2/a14.2": {
+   "ok": false,
+   "note": "the passage speaks of ReAct only, not of RAG"
+  },
+  "llama3.2/a15": {
+   "on_topic": true,
+   "open": true,
+   "testable": false,
+   "note": "asks about efficiency but measures only translation quality (BLEU)"
+  },
+  "llama3.2/a15.2": {
+   "ok": true
+  },
+  "llama3.2/a15.3": {
+   "ok": true
+  },
+  "llama3.2/a16": {
+   "on_topic": true,
+   "open": false,
+   "testable": true
+  },
+  "llama3.2/a16.1": {
+   "ok": true
+  },
+  "llama3.2/a16.2": {
+   "ok": true
+  },
+  "llama3.2/a16.3": {
+   "ok": true
+  },
+  "llama3.2/a17": {
+   "on_topic": true,
+   "open": true,
+   "testable": true
+  },
+  "llama3.2/a17.2": {
+   "ok": true
+  },
+  "llama3.2/a17.3": {
+   "ok": true
+  },
+  "llama3.2/a18": {
+   "on_topic": true,
+   "open": false,
+   "testable": true
+  },
+  "llama3.2/a18.1": {
+   "ok": true
+  },
+  "llama3.2/a19": {
+   "on_topic": true,
+   "open": true,
+   "testable": true
+  },
+  "llama3.2/a19.1": {
+   "ok": true
+  },
+  "llama3.2/a19.2": {
+   "ok": true
+  },
+  "llama3.2/a19.3": {
+   "ok": true
+  },
+  "llama3.2/a20": {
+   "on_topic": true,
+   "open": true,
+   "testable": false,
+   "note": "gets the verdict backwards: attention doing worse would speak for the idea, not against it"
+  },
+  "llama3.2/a20.1": {
+   "ok": true
+  },
+  "llama3.2/a20.2": {
+   "ok": true
+  },
+  "llama3.2/a20.3": {
+   "ok": true
+  },
+  "llama3.2/a21": {
+   "on_topic": true,
+   "open": false,
+   "testable": true
+  },
+  "llama3.2/a21.3": {
+   "ok": true
+  },
+  "llama3.2/a22": {
+   "on_topic": true,
+   "open": false,
+   "testable": false,
+   "note": "comparing a Transformer with a recurrent network doesn't test improving the recurrent one"
+  },
+  "llama3.2/a22.1": {
+   "ok": true
+  },
+  "llama3.2/a23": {
+   "on_topic": true,
+   "open": false,
+   "testable": false,
+   "note": "already states its result instead of naming one that would prove it wrong"
+  },
+  "llama3.2/a23.2": {
+   "ok": true
+  },
+  "llama3.2/a23.3": {
+   "ok": true
+  },
+  "llama3.2/a24": {
+   "on_topic": true,
+   "open": true,
+   "testable": true
+  },
+  "llama3.2/a24.1": {
+   "ok": true
+  },
+  "llama3.2/a24.2": {
+   "ok": true
+  },
+  "llama3.2/a24.3": {
+   "ok": true
+  },
+  "llama3.2/a25": {
+   "on_topic": true,
+   "open": false,
+   "testable": false,
+   "note": "compares multi-head attention with self-attention, though the one is a form of the other"
+  },
+  "llama3.2/a25.1": {
+   "ok": true
+  },
+  "llama3.2/a25.2": {
+   "ok": true
+  },
+  "llama3.2/a25.3": {
+   "ok": true
+  },
+  "llama3.2/a26": {
+   "on_topic": true,
+   "open": false,
+   "testable": true
+  },
+  "llama3.2/a26.1": {
+   "ok": true
+  },
+  "llama3.2/a26.2": {
+   "ok": true
+  },
+  "llama3.2/a27": {
+   "on_topic": true,
+   "open": false,
+   "testable": true
+  },
+  "llama3.2/a27.1": {
+   "ok": true
+  },
+  "llama3.2/a27.2": {
+   "ok": true
+  },
+  "llama3.2/a28": {
+   "on_topic": true,
+   "open": false,
+   "testable": false,
+   "note": "compares BERT with BERT: it already uses self-attention"
+  },
+  "llama3.2/a28.1": {
+   "ok": true
+  },
+  "llama3.2/a28.2": {
+   "ok": true
+  },
+  "llama3.2/a28.3": {
+   "ok": true
+  },
+  "llama3.2/a29": {
+   "on_topic": true,
+   "open": false,
+   "testable": true
+  },
+  "llama3.2/a29.2": {
+   "ok": true
+  },
+  "llama3.2/a29.3": {
+   "ok": true
+  },
+  "llama3.2/a30": {
+   "on_topic": true,
+   "open": false,
+   "testable": false,
+   "note": "the cited passage already answers it"
+  },
+  "llama3.2/a30.2": {
+   "ok": true
+  },
+  "llama3.2/a30.3": {
+   "ok": true
+  },
+  "llama3.2/a31": {
+   "on_topic": true,
+   "open": false,
+   "testable": false,
+   "note": "already states its result instead of naming one that would prove it wrong"
+  },
+  "llama3.2/a31.2": {
+   "ok": true
+  },
+  "qwen3:8b/a1": {
+   "on_topic": true,
+   "open": false,
+   "testable": true,
+   "note": "the Sentence-BERT paper already tests RoBERTa"
+  },
+  "qwen3:8b/a1.1": {
+   "ok": true
+  },
+  "qwen3:8b/a1.2": {
+   "ok": true
+  },
+  "qwen3:8b/a1.3": {
+   "ok": true
+  },
+  "qwen3:8b/a2": {
+   "on_topic": true,
+   "open": true,
+   "testable": true
+  },
+  "qwen3:8b/a2.1": {
+   "ok": true
+  },
+  "qwen3:8b/a2.2": {
+   "ok": true
+  },
+  "qwen3:8b/a2.3": {
+   "ok": true
+  },
+  "qwen3:8b/a3": {
+   "on_topic": true,
+   "open": false,
+   "testable": true,
+   "note": "the LoRA paper already combines LoRA with prefix tuning, on MNLI too"
+  },
+  "qwen3:8b/a3.1": {
+   "ok": true
+  },
+  "qwen3:8b/a3.2": {
+   "ok": true
+  },
+  "qwen3:8b/a3.3": {
+   "ok": true
+  },
+  "qwen3:8b/a4": {
+   "on_topic": true,
+   "open": true,
+   "testable": false,
+   "note": "a trade-off is the hypothesis, but the named result would speak against one"
+  },
+  "qwen3:8b/a4.1": {
+   "ok": true
+  },
+  "qwen3:8b/a4.2": {
+   "ok": true
+  },
+  "qwen3:8b/a4.3": {
+   "ok": true
+  },
+  "qwen3:8b/a5": {
+   "on_topic": true,
+   "open": true,
+   "testable": true
+  },
+  "qwen3:8b/a5.1": {
+   "ok": false,
+   "note": "the axis label of a figure, not a fact"
+  },
+  "qwen3:8b/a5.2": {
+   "ok": true
+  },
+  "qwen3:8b/a5.3": {
+   "ok": true
+  },
+  "qwen3:8b/a6": {
+   "on_topic": true,
+   "open": false,
+   "testable": true,
+   "note": "this is what the ReAct paper does"
+  },
+  "qwen3:8b/a6.1": {
+   "ok": true
+  },
+  "qwen3:8b/a6.2": {
+   "ok": true
+  },
+  "qwen3:8b/a6.3": {
+   "ok": true
+  },
+  "qwen3:8b/a7": {
+   "on_topic": true,
+   "open": true,
+   "testable": true
+  },
+  "qwen3:8b/a7.1": {
+   "ok": true
+  },
+  "qwen3:8b/a7.2": {
+   "ok": true
+  },
+  "qwen3:8b/a7.3": {
+   "ok": true,
+   "note": "a formula that says little without its context"
+  },
+  "qwen3:8b/a8": {
+   "on_topic": true,
+   "open": true,
+   "testable": true
+  },
+  "qwen3:8b/a8.1": {
+   "ok": true
+  },
+  "qwen3:8b/a8.2": {
+   "ok": true
+  },
+  "qwen3:8b/a8.3": {
+   "ok": true
+  },
+  "qwen3:8b/a9": {
+   "on_topic": true,
+   "open": true,
+   "testable": true
+  },
+  "qwen3:8b/a9.1": {
+   "ok": true
+  },
+  "qwen3:8b/a9.2": {
+   "ok": true
+  },
+  "qwen3:8b/a9.3": {
+   "ok": true
+  },
+  "qwen3:8b/a10": {
+   "on_topic": true,
+   "open": false,
+   "testable": false,
+   "note": "DPR already uses BERT, so the test compares it with itself"
+  },
+  "qwen3:8b/a10.1": {
+   "ok": true
+  },
+  "qwen3:8b/a10.2": {
+   "ok": true
+  },
+  "qwen3:8b/a10.3": {
+   "ok": true
+  },
+  "qwen3:8b/a11": {
+   "on_topic": true,
+   "open": true,
+   "testable": true
+  },
+  "qwen3:8b/a11.1": {
+   "ok": true
+  },
+  "qwen3:8b/a11.2": {
+   "ok": true
+  },
+  "qwen3:8b/a11.3": {
+   "ok": true
+  },
+  "qwen3:8b/a12": {
+   "on_topic": true,
+   "open": true,
+   "testable": true
+  },
+  "qwen3:8b/a12.1": {
+   "ok": true
+  },
+  "qwen3:8b/a12.2": {
+   "ok": true
+  },
+  "qwen3:8b/a12.3": {
+   "ok": true
+  },
+  "qwen3:8b/a13": {
+   "on_topic": true,
+   "open": true,
+   "testable": true
+  },
+  "qwen3:8b/a13.1": {
+   "ok": true
+  },
+  "qwen3:8b/a13.2": {
+   "ok": true
+  },
+  "qwen3:8b/a13.3": {
+   "ok": true
+  },
+  "qwen3:8b/a14": {
+   "on_topic": true,
+   "open": true,
+   "testable": true
+  },
+  "qwen3:8b/a14.1": {
+   "ok": true
+  },
+  "qwen3:8b/a14.2": {
+   "ok": true
+  },
+  "qwen3:8b/a14.3": {
+   "ok": true
+  },
+  "qwen3:8b/a15": {
+   "on_topic": true,
+   "open": true,
+   "testable": true
+  },
+  "qwen3:8b/a15.1": {
+   "ok": true
+  },
+  "qwen3:8b/a15.2": {
+   "ok": true
+  },
+  "qwen3:8b/a15.3": {
+   "ok": true
+  },
+  "qwen3:8b/a16": {
+   "on_topic": true,
+   "open": true,
+   "testable": true
+  },
+  "qwen3:8b/a16.1": {
+   "ok": true
+  },
+  "qwen3:8b/a16.2": {
+   "ok": true
+  },
+  "qwen3:8b/a16.3": {
+   "ok": true
+  },
+  "qwen3:8b/a17": {
+   "on_topic": true,
+   "open": true,
+   "testable": true
+  },
+  "qwen3:8b/a17.1": {
+   "ok": true
+  },
+  "qwen3:8b/a17.2": {
+   "ok": true
+  },
+  "qwen3:8b/a17.3": {
+   "ok": true
+  },
+  "qwen3:8b/a18": {
+   "on_topic": true,
+   "open": false,
+   "testable": true,
+   "note": "its own cited fact already gives the limits"
+  },
+  "qwen3:8b/a18.1": {
+   "ok": true
+  },
+  "qwen3:8b/a18.2": {
+   "ok": true
+  },
+  "qwen3:8b/a18.3": {
+   "ok": true
+  },
+  "qwen3:8b/a19": {
+   "on_topic": true,
+   "open": false,
+   "testable": true,
+   "note": "the BERT paper already shows this on SQuAD"
+  },
+  "qwen3:8b/a19.1": {
+   "ok": true
+  },
+  "qwen3:8b/a19.2": {
+   "ok": true
+  },
+  "qwen3:8b/a19.3": {
+   "ok": true
+  },
+  "qwen3:8b/a20": {
+   "on_topic": true,
+   "open": true,
+   "testable": true
+  },
+  "qwen3:8b/a20.1": {
+   "ok": true
+  },
+  "qwen3:8b/a20.2": {
+   "ok": true
+  },
+  "qwen3:8b/a20.3": {
+   "ok": true
+  },
+  "qwen3:8b/a21": {
+   "on_topic": true,
+   "open": true,
+   "testable": true
+  },
+  "qwen3:8b/a21.1": {
+   "ok": true
+  },
+  "qwen3:8b/a21.2": {
+   "ok": true
+  },
+  "qwen3:8b/a22": {
+   "on_topic": true,
+   "open": true,
+   "testable": false,
+   "note": "measures the harm done by biased sources, not a way to resist it"
+  },
+  "qwen3:8b/a22.1": {
+   "ok": true
+  },
+  "qwen3:8b/a22.2": {
+   "ok": true
+  },
+  "qwen3:8b/a22.3": {
+   "ok": true
+  },
+  "qwen3:8b/a23": {
+   "on_topic": true,
+   "open": false,
+   "testable": true,
+   "note": "this is Sentence-BERT"
+  },
+  "qwen3:8b/a23.1": {
+   "ok": true
+  },
+  "qwen3:8b/a23.2": {
+   "ok": true
+  },
+  "qwen3:8b/a23.3": {
+   "ok": true
+  },
+  "qwen3:8b/a24": {
+   "on_topic": true,
+   "open": true,
+   "testable": true
+  },
+  "qwen3:8b/a24.1": {
+   "ok": true
+  },
+  "qwen3:8b/a24.2": {
+   "ok": true
+  },
+  "qwen3:8b/a24.3": {
+   "ok": true
+  },
+  "qwen3:8b/a25": {
+   "on_topic": true,
+   "open": true,
+   "testable": true
+  },
+  "qwen3:8b/a25.1": {
+   "ok": true
+  },
+  "qwen3:8b/a25.2": {
+   "ok": true
+  },
+  "qwen3:8b/a25.3": {
+   "ok": true
+  },
+  "qwen3:8b/a26": {
+   "on_topic": true,
+   "open": true,
+   "testable": true,
+   "note": "blames ReAct for a weakness that the passage describes in earlier work"
+  },
+  "qwen3:8b/a26.1": {
+   "ok": true
+  },
+  "qwen3:8b/a26.2": {
+   "ok": true
+  },
+  "qwen3:8b/a26.3": {
+   "ok": true
+  },
+  "qwen3:8b/a27": {
+   "on_topic": true,
+   "open": true,
+   "testable": true
+  },
+  "qwen3:8b/a27.1": {
+   "ok": true
+  },
+  "qwen3:8b/a27.2": {
+   "ok": true
+  },
+  "qwen3:8b/a27.3": {
+   "ok": true
+  },
+  "qwen3:8b/a28": {
+   "on_topic": true,
+   "open": true,
+   "testable": true
+  },
+  "qwen3:8b/a28.1": {
+   "ok": true
+  },
+  "qwen3:8b/a28.2": {
+   "ok": true
+  },
+  "qwen3:8b/a28.3": {
+   "ok": true
+  },
+  "qwen3:8b/a29": {
+   "on_topic": true,
+   "open": true,
+   "testable": true
+  },
+  "qwen3:8b/a29.1": {
+   "ok": true
+  },
+  "qwen3:8b/a29.2": {
+   "ok": true
+  },
+  "qwen3:8b/a29.3": {
+   "ok": true
+  },
+  "qwen3:8b/a30": {
+   "on_topic": true,
+   "open": false,
+   "testable": true,
+   "note": "its own cited fact already answers it"
+  },
+  "qwen3:8b/a30.1": {
+   "ok": true
+  },
+  "qwen3:8b/a30.2": {
+   "ok": true
+  },
+  "qwen3:8b/a30.3": {
+   "ok": true
+  },
+  "qwen3:8b/a31": {
+   "on_topic": true,
+   "open": true,
+   "testable": true
+  },
+  "qwen3:8b/a31.1": {
+   "ok": true
+  },
+  "qwen3:8b/a31.2": {
+   "ok": true
+  },
+  "qwen3:8b/a31.3": {
+   "ok": true
+  },
+  "qwen3:8b/a32": {
+   "on_topic": true,
+   "open": true,
+   "testable": true
+  },
+  "qwen3:8b/a32.1": {
+   "ok": true
+  },
+  "qwen3:8b/a32.2": {
+   "ok": true
+  },
+  "qwen3:8b/a32.3": {
+   "ok": true
+  },
+  "qwen3:8b/a33": {
+   "on_topic": true,
+   "open": true,
+   "testable": true
+  },
+  "qwen3:8b/a33.1": {
+   "ok": true
+  },
+  "qwen3:8b/a33.2": {
+   "ok": true
+  },
+  "qwen3:8b/a33.3": {
+   "ok": true
+  },
+  "qwen3:8b/a34": {
+   "on_topic": true,
+   "open": false,
+   "testable": true,
+   "note": "the RAG paper already reports BART without retrieval on FEVER"
+  },
+  "qwen3:8b/a34.1": {
+   "ok": true
+  },
+  "qwen3:8b/a34.2": {
+   "ok": true
+  },
+  "qwen3:8b/a34.3": {
+   "ok": true
+  },
+  "qwen3:8b/a35": {
+   "on_topic": true,
+   "open": true,
+   "testable": true
+  },
+  "qwen3:8b/a35.1": {
+   "ok": true
+  },
+  "qwen3:8b/a35.2": {
+   "ok": true
+  },
+  "qwen3:8b/a35.3": {
+   "ok": true
+  },
+  "qwen3:8b/a36": {
+   "on_topic": true,
+   "open": false,
+   "testable": true,
+   "note": "the Transformer paper already varies the number of heads"
+  },
+  "qwen3:8b/a36.1": {
+   "ok": true
+  },
+  "qwen3:8b/a36.2": {
+   "ok": true
+  },
+  "qwen3:8b/a36.3": {
+   "ok": true
+  }
+ }
+}
