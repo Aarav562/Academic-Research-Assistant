@@ -23,3 +23,12 @@ eval/papers/*.pdf
 eval/.cache/
 eval/.chroma/
 alembic.ini
+
+# Uploaded PDFs
+data/papers/
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/test-results/
+frontend/playwright-report/

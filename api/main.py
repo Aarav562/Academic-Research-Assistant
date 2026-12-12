@@ -2,6 +2,7 @@
 
 Run it with one worker process: uvicorn api.main:app
 """
+import mimetypes
 import threading
 import time
 from contextlib import asynccontextmanager
@@ -20,6 +21,8 @@ from utils import config
 from utils.llm import check_inference
 
 FRONTEND = config.BASE_DIR / "frontend" / "dist"
+for extension in (".js", ".mjs"):  # Windows may have these registered as text/plain, which browsers refuse to run
+    mimetypes.add_type("text/javascript", extension)
 
 
 @asynccontextmanager
