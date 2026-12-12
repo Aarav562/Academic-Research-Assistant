@@ -548,7 +548,7 @@ class ExplorationTest(ApiTest):
         self.assertIn("Add a paper", self.ok(self.ann.post("/api/explorations", json={"note_ids": [self.note("A")]}), 409)["detail"])
 
     def test_failures_can_be_retried(self):
-        self.ready(self.ann, "Alpha improves recall.")
+        self.ready(self.ann, "Alpha improves recall on every benchmark.")
         note = self.note("Alpha")
         with patch("api.explorations.propose_approaches", side_effect=ConnectionError("down")), \
                 patch("api.explorations.check_inference", return_value=(False, "The model server isn't ready.")):
@@ -556,8 +556,17 @@ class ExplorationTest(ApiTest):
         self.assertEqual((failed["status"], failed["error"]), ("failed", "The model server isn't ready."))
         self.ok(self.ann.post(f"/api/explorations/{failed['id']}/retry"), 202)
         self.assertEqual(self.finished(failed["id"])["status"], "complete")
-        with patch("api.explorations.propose_approaches", return_value=[]):
-            self.assertIn("usable approach", self.explore(note)["error"])
+
+    def test_an_approach_without_any_support_is_not_shown(self):
+        self.ready(self.ann, "Alpha improves recall on every benchmark.")
+        note = self.note("Alpha")
+        approach = lambda question, facts: {"question": question, "why": "W", "test": "T", "facts": facts}
+        made_up, real = approach("Made up?", self.FACTS[1:]), approach("Real?", self.FACTS)
+        with patch("api.explorations.propose_approaches", side_effect=[[made_up], [made_up, real]]) as propose:
+            self.assertEqual([a["question"] for a in self.explore(note)["approaches"]], ["Real?"])
+            self.assertEqual(propose.call_count, 2)  # nothing usable the first time
+        with patch("api.explorations.propose_approaches", return_value=[made_up]):
+            self.assertIn("backed by your papers", self.explore(note)["error"])
 
     def test_one_at_a_time_and_restart(self):
         from api import explorations

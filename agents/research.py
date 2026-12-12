@@ -165,26 +165,9 @@ _PHRASES = {
     "addresses_limitation": "addresses a limitation in", "supports": "supports", "contradicts": "contradicts",
 }
 
-APPROACH_PROMPT = """You help a researcher decide what to study next. You get their notes, how the notes are connected, \
-and numbered evidence from their papers. Propose {count} different research approaches.
-
-For each approach give:
-- "facts": the 2 or 3 facts it builds on. "evidence" is the ID of the passage that states the fact, "quote" is the \
-sentence copied from that passage, and "text" says the same in your own words. For a fact that no passage states, use \
-evidence "none" and an empty quote.
-- "question": one research question or hypothesis about something these papers did not test: a new combination, \
-condition, dataset or trade-off. It must be possible that the answer is no.
-- "why": one sentence on how the question follows from the notes and their connection. Call the notes by their titles.
-- "test": two or three sentences. Name the data, the methods to compare and what to measure. End with the result that \
-would prove the idea wrong.
-
-Example from another field, for notes titled "YOLO predicts per grid cell" and "Small objects in COCO":
-{{"facts": [{{"evidence": "E2", "quote": "Our model struggles with small objects that appear in groups, such as flocks of birds.", \
-"text": "YOLO has trouble with groups of small objects."}}], \
-"question": "Does a finer grid close YOLO's accuracy gap on small objects without losing its speed advantage?", \
-"why": "\"YOLO predicts per grid cell\" explains the weakness that \"Small objects in COCO\" measures, and the grid size is the part that can be changed.", \
-"test": "Train YOLO with 7x7, 14x14 and 28x28 grids on COCO. Compare average precision on small objects and frames per second. \
-If precision on small objects stays flat as the grid gets finer, the idea is wrong."}}
+# No worked example in here: small models copy its topic instead of using the notes.
+APPROACH_PROMPT = """You help a researcher decide what to study next. These are their notes, how the notes are connected, \
+and numbered evidence from their papers.
 
 NOTES
 {notes}
@@ -195,7 +178,17 @@ CONNECTIONS
 EVIDENCE
 {evidence}
 
-Now propose {count} approaches from these notes, connections and evidence. Use evidence IDs only in the "evidence" fields."""
+Propose {count} different research approaches that come out of these notes and their connections. For each one give:
+- "facts": 2 or 3 facts from the evidence that the approach builds on. "evidence" is the ID of the passage that states \
+the fact, "quote" is the sentence copied exactly from that passage, and "text" says it in your own words. For a fact that \
+no passage states, use evidence "none" and an empty quote.
+- "question": one research question or hypothesis about something these papers did not test: a new combination, \
+condition, dataset or trade-off. It must be possible that the answer is no.
+- "why": one sentence on how the question follows from the notes and their connection. Call the notes by their titles.
+- "test": two or three sentences. Name the data, the methods to compare and what to measure. End with the result that \
+would prove the idea wrong.
+
+Use evidence IDs only in the "evidence" fields."""
 
 _ID_LIST = r"(?:evidence\s*)?\[?\bE\d+\b\]?(?:(?:\s*,\s*|\s*,?\s+and\s+)(?:evidence\s*)?\[?\bE\d+\b\]?)*"
 _ID_CLAUSE = re.compile(rf"\s*(?:,?\s*\(?\bas\s+\w+\s+(?:in|by)\s+{_ID_LIST}\)?|(?<!evidence)[(\[]\s*{_ID_LIST}\s*[)\]])", re.IGNORECASE)

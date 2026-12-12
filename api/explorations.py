@@ -66,6 +66,7 @@ def resolve_facts(approaches: List[Dict[str, Any]], passages: Sequence[Dict[str,
     """Replace the evidence the model named with citations that were checked. Returns (approaches, citations).
 
     A fact that no retrieved passage states keeps its text but gets no marker, so readers see the gap.
+    An approach without a single supported fact is dropped.
     """
     citations: Dict[Tuple[str, str], Dict[str, Any]] = {}
     resolved = []
@@ -81,7 +82,8 @@ def resolve_facts(approaches: List[Dict[str, Any]], passages: Sequence[Dict[str,
                     "page": meta["page"], "section": meta.get("section") or "", "excerpt": match[1]})
                 marker = citation["marker"]
             facts.append({"text": fact["text"], "marker": marker})
-        resolved.append({**{k: approach[k] for k in ("question", "why", "test")}, "facts": facts})
+        if any(f["marker"] for f in facts):
+            resolved.append({**{k: approach[k] for k in ("question", "why", "test")}, "facts": facts})
     return resolved, list(citations.values())
 
 
@@ -106,9 +108,12 @@ def explore(exploration_id: uuid.UUID) -> None:
         first=library.passages(owner_id, paper_ids, cited))
     if not passages:
         raise CannotExplore("Your papers have no passages on these notes. Add a paper about them and try again.")
-    approaches, citations = resolve_facts(propose_approaches(texts, link_texts, passages), passages)
-    if not approaches:
-        raise CannotExplore("The model didn't return a usable approach. Try again, or select other notes.")
+    for _ in range(2):  # the model writes something else the second time
+        approaches, citations = resolve_facts(propose_approaches(texts, link_texts, passages), passages)
+        if approaches:
+            break
+    else:
+        raise CannotExplore("None of the model's ideas were backed by your papers. Try again, or select other notes.")
 
     with new_session() as db:
         exploration = db.scalar(select(Exploration).where(Exploration.id == exploration_id, Exploration.status == "pending")
