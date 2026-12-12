@@ -5,6 +5,7 @@ import { CitedText, Sources } from '../components/Answer'
 import { inScope, PaperPicker, type Selection } from '../components/PaperPicker'
 import { Account, ChatList } from '../components/Shell'
 import { IconButton, Notice, Panel, useIsMobile } from '../components/ui'
+import { askedAloud, ListenButton, MicButton, Player, RecordingRow, useDictation } from '../components/Voice'
 import { errorText, paperName, plural, type Chat, type Message, type Paper } from '../lib/api'
 import { isIndexing, isPending, useActions, useChat, usePapers, useStatus } from '../lib/queries'
 import { describeStep, progress } from '../lib/steps'
@@ -33,6 +34,13 @@ function Conversation({ id }: { id?: string }) {
   const isMobile = useIsMobile()
   const [text, setText] = useState('')
   const [dragging, setDragging] = useState(false)
+  const field = useRef<HTMLTextAreaElement>(null)
+  const spoken = useRef(false) // a spoken question gets a spoken answer
+  const dictation = useDictation((words) => {
+    spoken.current = true
+    setText((t) => (t.trim() ? `${t.trimEnd()} ${words}` : words))
+    requestAnimationFrame(() => field.current?.focus())
+  })
   // The selection of a chat that doesn't exist yet. Saved with the first question.
   const [unsaved, setUnsaved] = useState<Selection>(() => (state as Selection | null) ?? { all_papers: true, paper_ids: [] })
 
@@ -42,7 +50,7 @@ function Conversation({ id }: { id?: string }) {
   const waiting = scope.filter(isIndexing)
   const pending = isPending(chat)
   const sending = ask.isPending || createChat.isPending
-  const canAsk = !!text.trim() && !pending && !sending && !(scope.length && !ready.length) && (!id || !!chat)
+  const canAsk = !!text.trim() && dictation.state === 'idle' && !pending && !sending && !(scope.length && !ready.length) && (!id || !!chat)
 
   const select = (s: Selection) => (id ? updateChat.mutate({ id, all_papers: s.all_papers, paper_ids: s.paper_ids }) : setUnsaved(s))
   const addFiles = (files: Iterable<File>) =>
@@ -54,7 +62,9 @@ function Conversation({ id }: { id?: string }) {
   const send = async (content: string) => {
     try {
       const target = id ?? (await createChat.mutateAsync(unsaved)).id
-      await ask.mutateAsync({ id: target, content })
+      const asked = await ask.mutateAsync({ id: target, content })
+      if (spoken.current) askedAloud.add(asked.messages.at(-1)!.id)
+      spoken.current = false
       setText('')
       uploads.forEach((u) => papers.some((p) => p.id === u.paperId && p.status === 'ready') && dismissUpload(u.key))
       if (!id) navigate(`/chat/${target}`, { replace: true })
@@ -116,18 +126,20 @@ function Conversation({ id }: { id?: string }) {
         <UploadRows papers={papers} />
         {status && !status.inference_ok && <Notice tone="error">{status.problem} Questions and indexing won't work until it's back.</Notice>}
         {failure && <Notice tone="error">{errorText(failure)}</Notice>}
+        {dictation.error && <Notice tone="error">{dictation.error}</Notice>}
         <form onSubmit={(e) => { e.preventDefault(); if (canAsk) send(text) }}>
-          <textarea aria-label="Question" rows={1} value={text} placeholder={chat?.messages.length ? 'Ask a follow-up' : 'Ask about your papers'}
-            onChange={(e) => setText(e.target.value)}
+          <textarea ref={field} aria-label="Question" rows={1} value={text} placeholder={chat?.messages.length ? 'Ask a follow-up' : 'Ask about your papers'}
+            onChange={(e) => { setText(e.target.value); dictation.clearError(); spoken.current &&= !!e.target.value.trim() }}
             onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); e.currentTarget.form!.requestSubmit() } }} />
-          <div className="composer-row">
+          {dictation.state === 'recording' || dictation.state === 'transcribing' ? <RecordingRow dictation={dictation} /> : <div className="composer-row">
             <AddPdf className="button quiet" onFiles={addFiles} />
             {papers.length > 0 && <PaperPicker papers={papers} selection={selection} onChange={select} />}
             <span className="detail composer-hint">
               {scope.length > 0 && !ready.length ? 'You can ask once a paper is ready.' : waiting.length > 0 && `${plural(waiting.length, 'paper')} still indexing, not searched yet`}
             </span>
+            <MicButton dictation={dictation} disabled={pending || sending} />
             <button type="submit" className="button primary" disabled={!canAsk}>Ask</button>
-          </div>
+          </div>}
         </form>
       </div>
     </div>
@@ -195,6 +207,11 @@ function Reply({ message, chat, paperCount }: { message: Message; chat: Chat; pa
   const { attach } = useWorkspace()
   const { retryAnswer } = useActions()
   const [copied, setCopied] = useState(false)
+  const [listening, setListening] = useState(false)
+  const complete = message.status === 'complete'
+  useEffect(() => {
+    if (complete && askedAloud.delete(message.id)) setListening(true)
+  }, [complete, message.id])
   const session = { id: chat.id, title: chat.title }
 
   if (message.status === 'pending') {
@@ -238,11 +255,13 @@ function Reply({ message, chat, paperCount }: { message: Message; chat: Chat; pa
         }}>
           {copied ? <Check size={15} aria-hidden /> : <Copy size={15} aria-hidden />} {copied ? 'Copied' : 'Copy'}
         </button>
+        {!listening && <ListenButton onClick={() => setListening(true)} />}
         <details className="steps">
           <summary>Steps</summary>
           <ol>{message.activities.map((a, i) => <li key={i}>{describeStep(a)}</li>)}</ol>
         </details>
       </div>
+      {listening && <Player messageId={message.id} onClose={() => setListening(false)} />}
     </div>
   )
 }

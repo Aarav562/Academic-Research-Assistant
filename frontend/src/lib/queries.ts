@@ -7,7 +7,7 @@ export const useMe = () =>
 export const useStatus = () =>
   useQuery({
     queryKey: ['status'],
-    queryFn: () => api<{ inference_ok: boolean; problem: string; max_upload_mb: number }>('status'),
+    queryFn: () => api<{ inference_ok: boolean; problem: string; max_upload_mb: number; voices: Record<string, string> | null }>('status'),
     refetchInterval: 30_000,
   })
 

@@ -22,6 +22,7 @@ from sqlalchemy import create_engine, func, select, text
 
 from api import db, indexing, library, storage
 from utils import config
+from voice import SpeechError
 
 ROOT = Path(__file__).resolve().parent.parent
 PASSWORD = "correct horse"
@@ -86,6 +87,7 @@ class ApiTest(unittest.TestCase):
         cls.enter(patch("rag.vectorstore.CHROMA_DIR", Path(tmp.name) / "chroma"))
         cls.enter(patch("rag.vectorstore.get_embedding_function", lambda *a: FakeEmbeddings()))
         cls.enter(patch.object(config, "USE_RERANKER", False))
+        cls.enter(patch("voice.speech_to_text.warm_up"))
         cls.enter(patch("agents.agent.get_llm", lambda temperature=0.2, json_mode=False, **k: FakeLLM(json_mode)))
         for cached in (db.get_engine, db._session_factory, library._store):
             cached.cache_clear()
@@ -179,7 +181,8 @@ class AuthTest(ApiTest):
     def test_everything_needs_a_login(self):
         anonymous = TestClient(self.app)
         some_id = uuid.uuid4()
-        for path in ("papers", f"papers/{some_id}/file", "chats", f"chats/{some_id}", "notes", "links", "explorations", "status"):
+        for path in ("papers", f"papers/{some_id}/file", "chats", f"chats/{some_id}", "notes", "links", "explorations", "status",
+                     f"voice/messages/{some_id}"):
             with self.subTest(path):
                 self.ok(anonymous.get(f"/api/{path}"), 401)
         self.ok(anonymous.get("/api/health"))
@@ -580,6 +583,37 @@ class ExplorationTest(ApiTest):
         self.assertEqual(self.finished(started["id"])["status"], "failed")
 
 
+class VoiceTest(ApiTest):
+    def send(self, audio=b"recording"):
+        return self.ann.post("/api/voice/transcriptions", files={"file": ("question.webm", audio, "audio/webm")})
+
+    def test_recording_becomes_text(self):
+        self.settled(self.ann, self.upload(self.ann, pdf("Alpha improves recall.", title="ColBERT: Late Interaction"))["id"])
+        with patch("voice.transcribe_audio", return_value="How does ColBERT work?") as transcribe:
+            self.assertEqual(self.ok(self.send()), {"text": "How does ColBERT work?"})
+            transcribe.assert_called_once_with(b"recording", ["ColBERT: Late Interaction"])
+            self.ok(self.send(b"x" * (5 * 1024 * 1024 + 1)), 422)
+        for retryable, status in ((False, 422), (True, 503)):
+            with patch("voice.transcribe_audio", side_effect=SpeechError("Reason.", retryable)):
+                self.assertEqual(self.ok(self.send(), status)["detail"], "Reason.")
+
+    def test_answers_are_read_aloud(self):
+        self.ready(self.ann, "Alpha improves recall.")
+        question, reply = self.ask(self.ann)["messages"]
+        with patch("voice.synthesize_speech", return_value=b"mp3") as speak:
+            response = self.ann.get(f"/api/voice/messages/{reply['id']}?voice=en-GB-RyanNeural")
+            self.assertEqual((response.status_code, response.content, response.headers["content-type"]), (200, b"mp3", "audio/mpeg"))
+            speak.assert_called_once_with(reply["content"], "en-GB-RyanNeural")
+            self.ok(self.ann.get(f"/api/voice/messages/{reply['id']}?voice=nobody"), 422)
+            self.ok(self.ann.get(f"/api/voice/messages/{question['id']}"), 409)
+
+    def test_can_be_turned_off(self):
+        self.assertIn("en-GB-RyanNeural", self.ok(self.ann.get("/api/status"))["voices"])
+        with patch.object(config, "VOICE_ENABLED", False):
+            self.assertIsNone(self.ok(self.ann.get("/api/status"))["voices"])
+            self.ok(self.send(), 404)
+
+
 class IsolationTest(ApiTest):
     def test_two_users_never_see_each_other(self):
         bob = self.user()
@@ -601,6 +635,7 @@ class IsolationTest(ApiTest):
             ("GET", f"chats/{chat['id']}", None), ("PATCH", f"chats/{chat['id']}", {"title": "x"}),
             ("POST", f"chats/{chat['id']}/messages", {"content": "x"}), ("DELETE", f"chats/{chat['id']}", None),
             ("POST", f"chats/{chat['id']}/messages/{reply['id']}/retry", None),
+            ("GET", f"voice/messages/{reply['id']}", None),
             ("POST", "chats", {"all_papers": False, "paper_ids": [mine["id"]]}),
             ("PATCH", f"notes/{note['id']}", {"title": "x"}), ("DELETE", f"notes/{note['id']}", None),
             ("POST", "notes", {"title": "x", "session_id": chat["id"]}), ("POST", "notes", {"title": "x", "message_id": reply["id"]}),

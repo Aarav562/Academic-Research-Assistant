@@ -16,9 +16,10 @@ from sqlalchemy.orm import Session
 from api import answering, auth, explorations, indexing, library
 from api.db import get_db
 from api.models import User
-from api.routes import chats, explorations as exploration_routes, links, notes, papers
+from api.routes import chats, explorations as exploration_routes, links, notes, papers, voice
 from utils import config
 from utils.llm import check_inference
+from voice import speech_to_text
 
 FRONTEND = config.BASE_DIR / "frontend" / "dist"
 for extension in (".js", ".mjs"):  # Windows may have these registered as text/plain, which browsers refuse to run
@@ -31,12 +32,14 @@ async def lifespan(app: FastAPI):
     explorations.recover()
     indexing.start()
     threading.Thread(target=library.warm_up, name="warm-up", daemon=True).start()
+    if config.VOICE_ENABLED:
+        threading.Thread(target=speech_to_text.warm_up, name="warm-up-speech", daemon=True).start()
     yield
     indexing.stop()
 
 
 app = FastAPI(title="ARA", lifespan=lifespan, docs_url="/api/docs", openapi_url="/api/openapi.json", redoc_url=None)
-for module in (auth, papers, chats, notes, links, exploration_routes):
+for module in (auth, papers, chats, notes, links, exploration_routes, voice):
     app.include_router(module.router)
 
 
@@ -68,7 +71,8 @@ def status(user: User = Depends(auth.current_user)):
     if _inference["checked"] is None or now - _inference["checked"] > 15:
         _inference.update(result=check_inference(), checked=now)
     ok, problem = _inference["result"]
-    return {"inference_ok": ok, "problem": problem, "max_upload_mb": config.MAX_UPLOAD_MB}
+    return {"inference_ok": ok, "problem": problem, "max_upload_mb": config.MAX_UPLOAD_MB,
+            "voices": config.AVAILABLE_VOICES if config.VOICE_ENABLED else None}
 
 
 @app.get("/{path:path}", include_in_schema=False)

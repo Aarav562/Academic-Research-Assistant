@@ -1,48 +1,90 @@
-import os
-import tempfile
-from typing import Optional
+"""Speech to text with Whisper on this server's CPU. Recordings are neither stored nor sent anywhere."""
+import io
+import threading
+import time
+from functools import lru_cache
+from typing import Sequence
 
-def transcribe_audio(audio_bytes: bytes) -> Optional[str]:
-    """
-    Transcribes raw audio bytes to text.
-    Prioritizes SpeechRecognition to avoid Hugging Face download freezes.
-    """
-    if not audio_bytes:
-        return None
+import av
+import numpy as np
 
-    with tempfile.NamedTemporaryFile(delete=False, suffix=".wav") as temp_audio:
-        temp_audio.write(audio_bytes)
-        temp_path = temp_audio.name
+from utils import config
+from voice.errors import SpeechError
 
-    transcript = None
+SAMPLE_RATE = 16_000  # what Whisper expects
+MAX_SECONDS = 125  # the browser stops recording after 120
 
+_LOCK = threading.Lock()  # one at a time: they compete for the same CPU cores
+
+
+@lru_cache(maxsize=1)
+def _model():
+    from faster_whisper import WhisperModel
+    from faster_whisper.utils import download_model
+
+    try:  # the local copy if there is one, without asking the Hub about it on every start
+        path = download_model(config.WHISPER_MODEL, local_files_only=True)
+    except Exception:
+        for attempt in range(5):
+            try:
+                path = download_model(config.WHISPER_MODEL)
+                break
+            except Exception as e:  # finished files are kept, so another attempt continues from there
+                print(f"Downloading the speech model failed (attempt {attempt + 1} of 5): {e}")
+                if attempt == 4:
+                    raise
+                time.sleep(attempt + 1)
+    return WhisperModel(path, device="cpu", compute_type="int8")
+
+
+def warm_up() -> None:
+    """Load the model, and download it on the first start."""
     try:
-        import speech_recognition as sr
-        recognizer = sr.Recognizer()
-        with sr.AudioFile(temp_path) as source:
-            audio_data = recognizer.record(source)
-            transcript = recognizer.recognize_google(audio_data)
-            if transcript:
-                print(f"[STT] Transcribed via SpeechRecognition: {transcript}")
+        with _LOCK:
+            _model()
     except Exception as e:
-        print(f"[STT] SpeechRecognition pass skipped or failed: {e}")
+        print(f"The speech model could not be loaded and will be tried again on the next recording: {e}")
 
-    if not transcript:
+
+def _decode(audio: bytes) -> np.ndarray:
+    """Any format a browser records (WebM, MP4, WAV, ...) as mono 16 kHz samples.
+
+    faster-whisper can do this too, but its call doesn't fit current versions of PyAV.
+    """
+    samples, total = [], 0
+    try:
+        with av.open(io.BytesIO(audio)) as container:
+            resampler = av.AudioResampler(format="s16", layout="mono", rate=SAMPLE_RATE)
+            for frame in container.decode(audio=0):
+                for part in resampler.resample(frame):
+                    samples.append(part.to_ndarray().ravel())
+                    total += len(samples[-1])
+                if total > MAX_SECONDS * SAMPLE_RATE:
+                    raise SpeechError("Recordings can be up to two minutes long.")
+            samples += [part.to_ndarray().ravel() for part in resampler.resample(None)]
+    except (av.FFmpegError, IndexError, ValueError) as e:
+        print(f"Unreadable recording: {e}")
+        raise SpeechError("This recording can't be read. Record your question again.")
+    return np.concatenate(samples).astype(np.float32) / 32768 if samples else np.zeros(0, np.float32)
+
+
+def transcribe_audio(audio: bytes, hints: Sequence[str] = ()) -> str:
+    """The words in a recording. ``hints`` are names that may come up, such as the titles of papers.
+
+    Without them Whisper writes "coal bear" for ColBERT.
+    """
+    samples = _decode(audio)
+    text = ""
+    if len(samples):
         try:
-            from faster_whisper import WhisperModel
-            model = WhisperModel("tiny", device="cpu", compute_type="int8")
-            segments, _ = model.transcribe(temp_path, beam_size=5)
-            text_segments = [segment.text for segment in segments]
-            transcript = " ".join(text_segments).strip()
-            if transcript:
-                print(f"[STT] Transcribed via Faster-Whisper: {transcript}")
+            with _LOCK:
+                segments, _ = _model().transcribe(samples, beam_size=5, vad_filter=True,
+                                                  hotwords=", ".join(hints) or None)
+                text = " ".join(s.text.strip() for s in segments).strip()
         except Exception as e:
-            print(f"[STT] Faster-Whisper unavailable: {e}")
-
-    if os.path.exists(temp_path):
-        try:
-            os.remove(temp_path)
-        except OSError:
-            pass
-
-    return transcript if transcript and transcript.strip() else None
+            print(f"Speech to text failed: {e}")
+            raise SpeechError("Speech recognition isn't ready. Try again in a minute, or type your question.",
+                              retryable=True)
+    if not text:
+        raise SpeechError("No words recognised. Check your microphone and record your question again.")
+    return text

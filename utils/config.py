@@ -9,14 +9,12 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # Everything that must survive a restart (PDFs, vector index). Point it at a persistent volume in production.
 DATA_DIR = Path(os.getenv("ARA_DATA_DIR") or BASE_DIR / "data")
 CHROMA_DIR = DATA_DIR / "chroma"
-AUDIO_DIR = DATA_DIR / "audio"
 PAPERS_DIR = DATA_DIR / "papers"
 RESEARCH_IDEAS_FILE = DATA_DIR / "research_ideas.json"
 
 
 DATA_DIR.mkdir(parents=True, exist_ok=True)
 CHROMA_DIR.mkdir(parents=True, exist_ok=True)
-AUDIO_DIR.mkdir(parents=True, exist_ok=True)
 PAPERS_DIR.mkdir(parents=True, exist_ok=True)
 
 
@@ -77,12 +75,16 @@ PAPER_AWARE = True          # guarantee coverage of papers named in the question
 PROMPT_STYLE = "cited"      # "baseline" | "cited" (the app needs [n] markers to resolve citations)
 
 
+# --- Voice ---
+# Speech is turned into text on this server. Answers read aloud are sent to Microsoft's speech service.
+VOICE_ENABLED = _flag("VOICE_ENABLED", True)
+WHISPER_MODEL = os.getenv("WHISPER_MODEL", "") or "base"  # "tiny" is faster, "small" hears better
 DEFAULT_TTS_VOICE = "en-US-AvaNeural"
 AVAILABLE_VOICES = {
-    "Ava (Female - Natural)": "en-US-AvaNeural",
-    "Andrew (Male - Natural)": "en-US-AndrewNeural",
-    "Sonia (Female - UK)": "en-GB-SoniaNeural",
-    "Ryan (Male - UK)": "en-GB-RyanNeural"
+    "en-US-AvaNeural": "Ava (US)",
+    "en-US-AndrewNeural": "Andrew (US)",
+    "en-GB-SoniaNeural": "Sonia (UK)",
+    "en-GB-RyanNeural": "Ryan (UK)",
 }
 
 TAVILY_API_KEY = os.getenv("TAVILY_API_KEY", "")

@@ -173,6 +173,10 @@ label { font-size: 14px; }
 .steps summary { padding: 6px 8px; cursor: pointer; line-height: 1.4; }
 .steps ol { padding: 0 8px 4px 24px; font-size: 13px; }
 .web-sources { font-size: 14px; display: grid; gap: 4px; }
+.player { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.player :is(audio, .working) { flex: 1 1 240px; min-width: 0; height: 36px; }
+.player .working { line-height: 36px; }
+.player p { margin: 0; flex-basis: 100%; }
 .empty { display: grid; gap: 12px; justify-items: start; padding-top: 18vh; }
 .starters { padding-top: 18vh; display: grid; }
 .starters button { width: 100%; text-align: left; padding: 10px 0; background: none; border: 0; border-bottom: 1px solid var(--line); }
@@ -184,7 +188,10 @@ label { font-size: 14px; }
 .composer textarea { border: 0; background: none; padding: 6px 8px; field-sizing: content; min-height: 37px; max-height: 30dvh; }
 .composer textarea:focus-visible { outline: none; }
 .composer-row { display: flex; align-items: center; gap: 4px; }
-.composer-row > [type='submit'] { margin-left: auto; }
+.composer-row > :is([type='submit'], .icon-button) { margin-left: auto; }
+.composer-row > .icon-button + [type='submit'] { margin-left: 0; }
+.recording { min-height: 32px; padding-left: 8px; margin: 0; gap: 8px; font-size: 14px; }
+.recording > .button.quiet { margin-left: auto; }
 .composer-hint { flex: 1; text-align: right; padding-inline: 8px; min-width: 0; }
 .picker { position: relative; min-width: 0; }
 .picker-button { max-width: 240px; flex-shrink: 1; min-width: 0; }
