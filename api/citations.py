@@ -1,13 +1,15 @@
 """Turns the [n] markers a model writes into citations of passages that were really retrieved."""
 import re
-from typing import Any, Dict, List, Tuple
+import unicodedata
+from typing import Any, Dict, List, Optional, Sequence, Tuple
+
+from rag.text_processing import passage_text
 
 _MARKER = re.compile(r"(?P<gap>[ \t]*)\[\s*(?:passages?\s*)?"
                      r"(?P<numbers>\d+(?:\s*(?:,|;|and|&|-|\u2013)\s*(?:passages?\s*)?\d+)*)\s*\]", re.IGNORECASE)
 _RANGE = re.compile(r"(\d+)\s*[-–]\s*(\d+)")
 _SENTENCE = re.compile(r"(?<=[.!?])\s+(?=[A-Z\"(])|\n+")  # not before "[", so "It works. [1]" stays together
 _WORD = re.compile(r"[a-z0-9]+")
-_HEADER = re.compile(r"\APaper: [^\n]*\n")
 EXCERPT_CHARS = 320
 
 
@@ -17,17 +19,16 @@ def _numbers(group: str) -> List[int]:
     return [int(n) for n in re.findall(r"\d+", expanded)]
 
 
-def passage_text(content: str) -> str:
-    """A chunk without the "Paper: ... | Section: ..." line that was added for indexing."""
-    return _HEADER.sub("", content).strip()
-
-
 def strip_markers(text: str) -> str:
     return _MARKER.sub("", text)
 
 
+def _tokens(text: str) -> List[str]:
+    return _WORD.findall(unicodedata.normalize("NFKC", text).lower())  # PDFs spell "fi" as one character
+
+
 def _words(text: str) -> set:
-    return {w for w in _WORD.findall(text.lower()) if len(w) > 3 or w.isdigit()}
+    return {w for w in _tokens(text) if len(w) > 3 or w.isdigit()}
 
 
 def pick_excerpt(content: str, claim: str, limit: int = EXCERPT_CHARS) -> str:
@@ -124,3 +125,40 @@ def resolve(answer: str, passages: List[Dict[str, Any]]) -> Tuple[str, List[Dict
             "excerpt": pick_excerpt(passages[n - 1]["content"], " ".join(claims[n])),
         })
     return text.strip(), citations
+
+
+def _contains(passage: str, quote: str) -> bool:
+    """Whether the quote is in the passage, give or take a word or two."""
+    words, wanted = _tokens(passage), _tokens(quote)
+    if len(wanted) < 4:
+        return False
+    matches = (sum(a == b for a, b in zip(wanted, words[i:])) for i in range(len(words)))
+    return max(matches, default=0) >= 0.85 * len(wanted)
+
+
+def _same_point(fact: str, quote: str) -> bool:
+    """Whether a quote can be what a fact restates: its numbers are there, and most of its words."""
+    words, quoted = _words(fact), _words(quote)
+    if not {w for w in words if w.isdigit()} <= quoted:
+        return False
+    stems = {w[:5] for w in quoted}
+    return bool(words) and sum(w[:5] in stems for w in words) >= 0.6 * len(words)
+
+
+def check_fact(fact: str, quote: str, named: Optional[int], passages: Sequence[Dict[str, Any]]) -> Optional[Tuple[int, str]]:
+    """Find the passage that states a fact. Returns its position and the excerpt to show, or None.
+
+    The quote has to be in a retrieved passage, normally the one the model named. Without a usable
+    quote, the named passage still counts if it plainly states the fact itself.
+    """
+    order = sorted(range(len(passages)), key=lambda i: i != named)
+    if _same_point(fact, quote):
+        for i in order:
+            if _contains(passage_text(passages[i]["content"]), quote):
+                return i, pick_excerpt(passages[i]["content"], quote)
+    words = _words(fact)
+    if named is not None and len(words) >= 5:
+        support = _words(passage_text(passages[named]["content"]))
+        if {w for w in words if w.isdigit()} <= support and len(words & support) >= 0.7 * len(words):
+            return named, pick_excerpt(passages[named]["content"], fact)
+    return None

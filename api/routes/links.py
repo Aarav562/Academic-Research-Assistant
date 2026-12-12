@@ -7,11 +7,13 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from api import suggestions
 from api.auth import current_user
 from api.db import get_db
 from api.models import Note, NoteLink, User
 from api.routes.common import owned
 from api.schemas import LinkOut
+from utils.llm import check_inference
 
 router = APIRouter(prefix="/api/links", tags=["links"])
 
@@ -59,9 +61,31 @@ def create_link(body: LinkIn, user: User = Depends(current_user), db: Session = 
         link = NoteLink(owner_id=user.id, kind=body.kind)
         db.add(link)
     link.source_id, link.target_id = pair
-    link.reason, link.status, link.origin, link.confidence = body.reason.strip(), "accepted", "manual", None
+    link.reason, link.status, link.origin, link.similarity = body.reason.strip(), "accepted", "manual", None
     _commit(db)
     return link
+
+
+class SuggestIn(BaseModel):
+    note_id: Optional[uuid.UUID] = None  # only links with this note; otherwise the most similar notes overall
+
+
+class SuggestOut(BaseModel):
+    compared: int
+    suggested: int
+
+
+@router.post("/suggest", response_model=SuggestOut)
+def suggest(body: SuggestIn, user: User = Depends(current_user), db: Session = Depends(get_db)):
+    """Compare similar notes and store the links the model proposes. They stay suggestions until accepted."""
+    if body.note_id:
+        owned(db, Note, body.note_id, user, "Note")
+    try:
+        return suggestions.suggest_links(db, user.id, body.note_id)
+    except Exception as e:
+        print(f"Suggesting links failed: {type(e).__name__}: {e}")
+        ok, problem = check_inference()
+        raise HTTPException(500 if ok else 503, "Something went wrong while comparing notes." if ok else problem)
 
 
 @router.patch("/{link_id}", response_model=LinkOut)

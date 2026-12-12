@@ -15,6 +15,12 @@ _HEADING_NAMED = re.compile(
 _REFERENCES = re.compile(r"^(references|bibliography)$", re.IGNORECASE)
 _APPENDIX = re.compile(r"^(appendix\b.*|[A-H](?:\.\d+)?\.?\s+[A-Z][A-Za-z].{0,70})$", re.IGNORECASE)
 _PAGE_NUMBER = re.compile(r"^\s*(page\s*)?\d{1,4}\s*$", re.IGNORECASE)
+_CHUNK_HEADER = re.compile(r"\APaper: [^\n]*\n")
+
+
+def passage_text(content: str) -> str:
+    """A chunk without the "Paper: ... | Section: ..." line that was added for indexing."""
+    return _CHUNK_HEADER.sub("", content).strip()
 
 
 def _is_heading(line: str) -> bool:

@@ -4,6 +4,7 @@ Each owner has a Chroma collection of their own, which also keeps BM25 word stat
 and every search is filtered by owner and paper on top of that.
 """
 import uuid
+from dataclasses import replace
 from functools import lru_cache
 from typing import Any, Dict, List, Sequence
 
@@ -40,6 +41,16 @@ def remove_paper(owner_id: uuid.UUID, paper_id: uuid.UUID) -> None:
     invalidate_caches()
 
 
+def passages(owner_id: uuid.UUID, paper_ids: Sequence[uuid.UUID], chunk_ids: Sequence[str]) -> List[Dict[str, Any]]:
+    """Passages by ID, e.g. the ones a note cites. IDs that are gone, or out of scope, are left out."""
+    if not paper_ids or not chunk_ids:
+        return []
+    where = {"$and": [Scope(str(owner_id), tuple(str(p) for p in paper_ids)).where(),
+                      {"chunk_id": {"$in": list(dict.fromkeys(chunk_ids))}}]}
+    found = _store(owner_id)._collection.get(where=where, include=["documents", "metadatas"])
+    return [{"content": content, "metadata": meta} for content, meta in zip(found["documents"], found["metadatas"])]
+
+
 def warm_up() -> None:
     """Load the reranker ahead of the first question; it takes about half a minute."""
     settings = app_settings()
@@ -47,13 +58,18 @@ def warm_up() -> None:
         _cross_encoder(settings.rerank_model)
 
 
-def search(owner_id: uuid.UUID, paper_ids: Sequence[uuid.UUID], query: str, top_k: int = None) -> List[Dict[str, Any]]:
+def search(owner_id: uuid.UUID, paper_ids: Sequence[uuid.UUID], query: str, top_k: int = None,
+           rerank: bool = True) -> List[Dict[str, Any]]:
     """Passages from the given papers of this owner, best first.
 
+    Reranking takes 10 to 20 seconds per query without a GPU. Skip it when running several queries.
     Unlike rag.retriever.retrieve_documents, errors are raised: "the model server is down" must
     not look like "your papers don't cover this".
     """
     if not paper_ids:
         return []
     scope = Scope(owner_id=str(owner_id), paper_ids=tuple(str(p) for p in paper_ids))
-    return Retriever(app_settings(), _store(owner_id), scope=scope).retrieve(query, top_k)
+    settings = app_settings()
+    if not rerank:
+        settings = replace(settings, rerank=False)
+    return Retriever(settings, _store(owner_id), scope=scope).retrieve(query, top_k)

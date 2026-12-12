@@ -89,5 +89,15 @@ class LinkOut(_Out):
     reason: str
     status: str
     origin: str
-    confidence: Optional[float]
+    similarity: Optional[float]
+    created_at: datetime
+
+
+class ExplorationOut(_Out):
+    id: uuid.UUID
+    status: str
+    error: Optional[str]
+    notes: List[Any]
+    approaches: List[Any]
+    citations: List[CitationOut]
     created_at: datetime

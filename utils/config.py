@@ -44,6 +44,9 @@ EMBEDDING_MODEL = os.getenv("EMBEDDING_MODEL", "bge-m3")
 # Ollama only. Embedding a question is quick on the CPU, and it keeps a small GPU from swapping the
 # chat model out and back in for every question (~24 s with 4 GB). Indexing still uses the GPU.
 EMBED_QUERIES_ON_CPU = _flag("EMBED_QUERIES_ON_CPU", True)
+# How alike two notes must be (0 to 1) before the model is asked how they relate. Unrelated notes score
+# 0.35 to 0.47 with bge-m3 and related ones 0.56 and up; other embedding models need another value.
+LINK_MIN_SIMILARITY = float(os.getenv("LINK_MIN_SIMILARITY", "0.55"))
 OLLAMA_KEEP_ALIVE = int(os.getenv("OLLAMA_KEEP_ALIVE", "1800"))  # seconds a model stays loaded
 
 # --- Web app ---

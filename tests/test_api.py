@@ -179,7 +179,7 @@ class AuthTest(ApiTest):
     def test_everything_needs_a_login(self):
         anonymous = TestClient(self.app)
         some_id = uuid.uuid4()
-        for path in ("papers", f"papers/{some_id}/file", "chats", f"chats/{some_id}", "notes", "links", "status"):
+        for path in ("papers", f"papers/{some_id}/file", "chats", f"chats/{some_id}", "notes", "links", "explorations", "status"):
             with self.subTest(path):
                 self.ok(anonymous.get(f"/api/{path}"), 401)
         self.ok(anonymous.get("/api/health"))
@@ -426,6 +426,151 @@ class NoteTest(ApiTest):
         self.ok(self.ann.post("/api/notes/import", json={"not": "a list"}), 422)
 
 
+class TopicEmbeddings(Embeddings):
+    """Notes that share a first word are alike."""
+
+    def embed_documents(self, texts):
+        if FakeEmbeddings.down:
+            raise ConnectionError("model server down")
+        return [[1.0, 0.1] if t.startswith("Alpha") else [0.1, 1.0] for t in texts]
+
+    def embed_query(self, text):
+        return self.embed_documents([text])[0]
+
+
+class SuggestTest(ApiTest):
+    def setUp(self):
+        super().setUp()
+        self.compared = []
+        for target, value in (("api.suggestions.get_embedding_function", lambda: TopicEmbeddings()),
+                              ("api.suggestions.classify_link", self.classify)):
+            patcher = patch(target, value)
+            patcher.start()
+            self.addCleanup(patcher.stop)
+
+    def classify(self, a, b):
+        from agents.research import ProposedLink
+        self.compared.append({a.name, b.name})
+        return None if "Alpha 3" in (a.name, b.name) else ProposedLink(b.id, a.id, "supports", "Same finding.")
+
+    def note(self, title, client=None):
+        return self.ok((client or self.ann).post("/api/notes", json={"title": title, "body": "text"}), 201)
+
+    def suggest(self, **body):
+        return tuple(self.ok(self.ann.post("/api/links/suggest", json=body)).values())
+
+    def test_similar_notes_get_suggestions_once(self):
+        one, two = self.note("Alpha 1"), self.note("Alpha 2")
+        self.note("Beta")
+        self.note("Alpha stolen", self.user())
+        before = [n["updated_at"] for n in self.ok(self.ann.get("/api/notes"))]
+        self.assertEqual(self.suggest(), (1, 1))
+        self.assertEqual(self.compared, [{"Alpha 1", "Alpha 2"}])
+        self.assertEqual([n["updated_at"] for n in self.ok(self.ann.get("/api/notes"))], before)
+        link = self.ok(self.ann.get("/api/links"))[0]
+        self.assertEqual((link["status"], link["origin"], link["reason"], {link["source_id"], link["target_id"]}),
+                         ("suggested", "ai", "Same finding.", {one["id"], two["id"]}))
+        self.assertGreater(link["similarity"], 0.9)
+        self.ok(self.ann.patch(f"/api/links/{link['id']}", json={"status": "dismissed"}))
+        self.assertEqual(self.suggest(), (0, 0))  # a dismissed suggestion doesn't come back
+
+    def test_pairs_without_a_link_are_compared_again_only_after_an_edit(self):
+        one = self.note("Alpha 1")
+        three = self.note("Alpha 3")
+        self.assertEqual([self.suggest(), self.suggest()], [(1, 0), (0, 0)])
+        self.ok(self.ann.patch(f"/api/notes/{one['id']}", json={"body": "new text"}))
+        self.assertEqual(self.suggest(note_id=three["id"]), (1, 0))
+
+    def test_one_note_can_be_singled_out(self):
+        notes = [self.note(f"Alpha {i}") for i in (1, 2, 4)]
+        self.assertEqual(self.suggest(note_id=notes[0]["id"]), (2, 2))
+        self.assertTrue(all("Alpha 1" in pair for pair in self.compared))
+
+    def test_model_server_down(self):
+        self.note("Alpha 1")
+        FakeEmbeddings.down = True
+        with patch("api.routes.links.check_inference", return_value=(False, "The model server isn't ready.")):
+            self.assertEqual(self.ok(self.ann.post("/api/links/suggest", json={}), 503)["detail"], "The model server isn't ready.")
+
+
+class ExplorationTest(ApiTest):
+    FACTS = [{"text": "Alpha improves recall.", "quote": "Alpha improves recall on every benchmark.", "evidence": 0},
+             {"text": "Alpha is cheap to run.", "quote": "Alpha is the cheapest method.", "evidence": 0}]
+
+    def setUp(self):
+        super().setUp()
+        self.asked = []
+        patcher = patch("api.explorations.propose_approaches", self.propose)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def propose(self, notes, links, passages):
+        self.asked.append(([n.name for n in notes], [l.describe() for l in links], passages))
+        return [{"question": "Does Alpha help Beta?", "why": "W", "test": "T", "facts": self.FACTS}]
+
+    def note(self, title, client=None):
+        return self.ok((client or self.ann).post("/api/notes", json={"title": title}), 201)["id"]
+
+    def explore(self, *note_ids):
+        started = self.ok(self.ann.post("/api/explorations", json={"note_ids": note_ids}), 202)
+        return self.finished(started["id"])
+
+    def finished(self, exploration_id):
+        def check():
+            found = next(e for e in self.ok(self.ann.get("/api/explorations")) if e["id"] == exploration_id)
+            return found if found["status"] != "pending" else None
+        return self.wait(check, "approaches")
+
+    def test_facts_are_cited_or_flagged(self):
+        paper = self.ready(self.ann, "Alpha improves recall on every benchmark.")
+        a, b, c, d = (self.note(t) for t in ("Alpha", "Beta", "Gamma", "Delta"))
+        link = lambda source, target, kind: self.ok(self.ann.post("/api/links", json={
+            "source_id": source, "target_id": target, "kind": kind, "reason": "R"}), 201)["id"]
+        link(a, b, "supports")
+        self.ok(self.ann.patch(f"/api/links/{link(a, c, 'contradicts')}", json={"status": "dismissed"}))
+        result = self.explore(a)
+
+        self.assertEqual((result["status"], result["error"]), ("complete", None))
+        self.assertEqual([(n["name"], n["selected"]) for n in result["notes"]], [("Alpha", True), ("Beta", False)])
+        self.assertEqual(self.asked[0][:2], (["Alpha", "Beta"], ['"Alpha" supports "Beta": R']))
+        approach = result["approaches"][0]
+        self.assertEqual([(f["text"], f["marker"]) for f in approach["facts"]], [("Alpha improves recall.", 1), ("Alpha is cheap to run.", None)])
+        citation = result["citations"][0]
+        self.assertEqual((citation["marker"], citation["paper"]["id"], citation["page"], citation["excerpt"]),
+                         (1, paper["id"], 1, "Alpha improves recall on every benchmark."))
+        # Its evidence can go into a note like that of an answer.
+        note = self.ok(self.ann.post("/api/notes", json={"title": "Idea", "citation_ids": [citation["id"]]}), 201)
+        self.ok(self.ann.delete(f"/api/explorations/{result['id']}"), 204)
+        self.assertEqual(self.ok(self.ann.get("/api/explorations")), [])
+        self.assertEqual(next(n for n in self.ok(self.ann.get("/api/notes")) if n["id"] == note["id"])["citations"][0]["page"], 1)
+
+    def test_needs_a_paper(self):
+        self.assertIn("Add a paper", self.ok(self.ann.post("/api/explorations", json={"note_ids": [self.note("A")]}), 409)["detail"])
+
+    def test_failures_can_be_retried(self):
+        self.ready(self.ann, "Alpha improves recall.")
+        note = self.note("Alpha")
+        with patch("api.explorations.propose_approaches", side_effect=ConnectionError("down")), \
+                patch("api.explorations.check_inference", return_value=(False, "The model server isn't ready.")):
+            failed = self.explore(note)
+        self.assertEqual((failed["status"], failed["error"]), ("failed", "The model server isn't ready."))
+        self.ok(self.ann.post(f"/api/explorations/{failed['id']}/retry"), 202)
+        self.assertEqual(self.finished(failed["id"])["status"], "complete")
+        with patch("api.explorations.propose_approaches", return_value=[]):
+            self.assertIn("usable approach", self.explore(note)["error"])
+
+    def test_one_at_a_time_and_restart(self):
+        from api import explorations
+        self.ready(self.ann, "Alpha improves recall.")
+        note = self.note("Alpha")
+        with patch("api.explorations.submit"):
+            send = lambda: self.ann.post("/api/explorations", json={"note_ids": [note]})
+            started = self.ok(send(), 202)
+            self.ok(send(), 409)
+        explorations.recover()
+        self.assertEqual(self.finished(started["id"])["status"], "failed")
+
+
 class IsolationTest(ApiTest):
     def test_two_users_never_see_each_other(self):
         bob = self.user()
@@ -438,6 +583,8 @@ class IsolationTest(ApiTest):
         citation = reply["citations"][0]["id"]
         note = self.ok(self.ann.post("/api/notes", json={"title": "Private", "citation_ids": [citation]}), 201)
         bobs_note = self.ok(bob.post("/api/notes", json={"title": "Bob"}), 201)
+        with patch("api.explorations.submit"):
+            exploration = self.ok(self.ann.post("/api/explorations", json={"note_ids": [note["id"]]}), 202)
 
         for method, path, body in (
             ("GET", f"papers/{mine['id']}/file", None), ("GET", f"papers/{mine['id']}/locate?page=1&text=Alpha", None),
@@ -450,11 +597,14 @@ class IsolationTest(ApiTest):
             ("POST", "notes", {"title": "x", "session_id": chat["id"]}), ("POST", "notes", {"title": "x", "message_id": reply["id"]}),
             ("POST", "notes", {"title": "x", "citation_ids": [citation]}),
             ("POST", "links", {"source_id": bobs_note["id"], "target_id": note["id"], "kind": "supports", "reason": "x"}),
+            ("POST", "links/suggest", {"note_id": note["id"]}), ("POST", "explorations", {"note_ids": [note["id"]]}),
+            ("POST", f"explorations/{exploration['id']}/retry", None), ("DELETE", f"explorations/{exploration['id']}", None),
         ):
             with self.subTest(f"{method} {path}"):
                 self.ok(bob.request(method, f"/api/{path}", json=body), 404)
         self.assertEqual([p["id"] for p in self.ok(bob.get("/api/papers"))], [theirs["id"]])
         self.assertEqual(self.ok(bob.get("/api/chats")), [])
+        self.assertEqual(self.ok(bob.get("/api/explorations")), [])
         self.assertEqual([n["title"] for n in self.ok(bob.get("/api/notes"))], ["Bob"])
 
     def test_vector_search_is_scoped(self):

@@ -13,10 +13,10 @@ from fastapi.responses import FileResponse, JSONResponse
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
-from api import answering, auth, indexing, library
+from api import answering, auth, explorations, indexing, library
 from api.db import get_db
 from api.models import User
-from api.routes import chats, links, notes, papers
+from api.routes import chats, explorations as exploration_routes, links, notes, papers
 from utils import config
 from utils.llm import check_inference
 
@@ -28,6 +28,7 @@ for extension in (".js", ".mjs"):  # Windows may have these registered as text/p
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     answering.recover()
+    explorations.recover()
     indexing.start()
     threading.Thread(target=library.warm_up, name="warm-up", daemon=True).start()
     yield
@@ -35,7 +36,7 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(title="ARA", lifespan=lifespan, docs_url="/api/docs", openapi_url="/api/openapi.json", redoc_url=None)
-for module in (auth, papers, chats, notes, links):
+for module in (auth, papers, chats, notes, links, exploration_routes):
     app.include_router(module.router)
 
 

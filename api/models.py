@@ -9,7 +9,7 @@ from typing import Any, List, Optional
 
 from sqlalchemy import (BigInteger, Boolean, CheckConstraint, DateTime, Float, ForeignKey, ForeignKeyConstraint,
                         Identity, Index, Integer, String, Text, UniqueConstraint, func, text)
-from sqlalchemy.dialects.postgresql import JSONB, UUID
+from sqlalchemy.dialects.postgresql import ARRAY, JSONB, REAL, UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from api.db import Base
@@ -169,6 +169,9 @@ class Note(Base):
     session_id: Mapped[Optional[uuid.UUID]] = mapped_column(ForeignKey("chat_sessions.id", ondelete="SET NULL"), index=True)
     message_id: Mapped[Optional[uuid.UUID]] = mapped_column(ForeignKey("messages.id", ondelete="SET NULL"), index=True)
     legacy_id: Mapped[Optional[str]] = mapped_column(Text)
+    # For finding similar notes. The key says which text and model the vector was made from.
+    embedding: Mapped[Optional[List[float]]] = mapped_column(ARRAY(REAL), deferred=True)
+    embedding_key: Mapped[Optional[str]] = mapped_column(String(64))
     created_at: Mapped[datetime] = _created()
     updated_at: Mapped[datetime] = _updated()
 
@@ -178,8 +181,30 @@ class Note(Base):
         order_by="Citation.marker", cascade="all, delete-orphan", passive_deletes=True)
 
 
+class Exploration(Base):
+    """One request for research approaches, and what came back."""
+
+    __tablename__ = "explorations"
+    __table_args__ = (
+        CheckConstraint(_one_of("status", MESSAGE_STATUSES), name="explorations_status_check"),
+        Index("uq_explorations_one_pending", "owner_id", unique=True, postgresql_where=text("status = 'pending'")),
+    )
+
+    id: Mapped[uuid.UUID] = _id()
+    owner_id: Mapped[uuid.UUID] = _owner()
+    status: Mapped[str] = mapped_column(String(10), default="pending")
+    error: Mapped[Optional[str]] = mapped_column(Text)
+    # The notes as they were called then: [{id, name, selected}]. Unselected ones came in through a link.
+    notes: Mapped[List[Any]] = mapped_column(JSONB, default=list, server_default=text("'[]'"))
+    # [{question, why, test, facts: [{text, marker}]}]. No marker: no passage in the papers states this.
+    approaches: Mapped[List[Any]] = mapped_column(JSONB, default=list, server_default=text("'[]'"))
+    created_at: Mapped[datetime] = _created()
+
+    citations: Mapped[List["Citation"]] = relationship(order_by="Citation.marker", passive_deletes=True)
+
+
 class Citation(Base):
-    """A passage that was really retrieved, attached to one answer or one note.
+    """A passage that was really retrieved, attached to one answer, one note or one exploration.
 
     Notes get their own copy, so deleting the chat does not take the evidence away.
     """
@@ -187,7 +212,7 @@ class Citation(Base):
     __tablename__ = "citations"
     __table_args__ = (
         ForeignKeyConstraint(["paper_id", "owner_id"], ["papers.id", "papers.owner_id"], ondelete="CASCADE"),
-        CheckConstraint("num_nonnulls(message_id, note_id) = 1", name="citations_one_parent_check"),
+        CheckConstraint("num_nonnulls(message_id, note_id, exploration_id) = 1", name="citations_one_parent_check"),
     )
 
     id: Mapped[uuid.UUID] = _id()
@@ -195,6 +220,7 @@ class Citation(Base):
     paper_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), index=True)
     message_id: Mapped[Optional[uuid.UUID]] = mapped_column(ForeignKey("messages.id", ondelete="CASCADE"), index=True)
     note_id: Mapped[Optional[uuid.UUID]] = mapped_column(ForeignKey("notes.id", ondelete="CASCADE"), index=True)
+    exploration_id: Mapped[Optional[uuid.UUID]] = mapped_column(ForeignKey("explorations.id", ondelete="CASCADE"), index=True)
     marker: Mapped[int] = mapped_column(Integer)  # the n in [n]
     chunk_id: Mapped[str] = mapped_column(Text)
     page: Mapped[int] = mapped_column(Integer)
@@ -227,6 +253,22 @@ class NoteLink(Base):
     reason: Mapped[str] = mapped_column(Text, default="")
     status: Mapped[str] = mapped_column(String(10), default="accepted")
     origin: Mapped[str] = mapped_column(String(10), default="manual")
-    confidence: Mapped[Optional[float]] = mapped_column(Float)
+    similarity: Mapped[Optional[float]] = mapped_column(Float)  # of the two notes, for suggested links
     created_at: Mapped[datetime] = _created()
     updated_at: Mapped[datetime] = _updated()
+
+
+class NoteComparison(Base):
+    """Two notes the model has already compared, so that it moves on to other pairs next time."""
+
+    __tablename__ = "note_comparisons"
+    __table_args__ = (
+        ForeignKeyConstraint(["first_id", "owner_id"], ["notes.id", "notes.owner_id"], ondelete="CASCADE"),
+        ForeignKeyConstraint(["second_id", "owner_id"], ["notes.id", "notes.owner_id"], ondelete="CASCADE"),
+        CheckConstraint("first_id < second_id", name="note_comparisons_order_check"),
+    )
+
+    first_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True)
+    second_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, index=True)
+    owner_id: Mapped[uuid.UUID] = _owner()
+    text_key: Mapped[str] = mapped_column(String(64))  # of both texts: an edited note is compared again

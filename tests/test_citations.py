@@ -1,6 +1,6 @@
 import unittest
 
-from api.citations import pick_excerpt, resolve, strip_markers
+from api.citations import check_fact, pick_excerpt, resolve, strip_markers
 
 
 def passage(n, content="Text."):
@@ -71,6 +71,35 @@ class ExcerptTest(unittest.TestCase):
     def test_long_sentences_are_cut_at_a_word(self):
         excerpt = pick_excerpt("word " * 200, "word")
         self.assertTrue(len(excerpt) <= 320 and excerpt.endswith("word"))
+
+
+
+class CheckFactTest(unittest.TestCase):
+    PASSAGES = [passage(1, "We train on 9 million passages. Indexing takes 3 hours on four GPUs."),
+                passage(2, "SBERT is com\u00adputationally ef\ufb01cient. On a GPU it is 9% faster than InferSent.")]
+
+    def check(self, fact, quote, named):
+        match = check_fact(fact, quote, named, self.PASSAGES)
+        return match and (match[0], match[1][:20])
+
+    def test_the_quote_is_looked_up_in_the_passages(self):
+        quote = "On a GPU it is 9% faster than InferSent."
+        self.assertEqual(self.check("SBERT is 9% faster than InferSent.", quote, 1), (1, "On a GPU it is 9% fa"))
+        self.assertEqual(self.check("SBERT is 9% faster than InferSent.", quote, 0), (1, "On a GPU it is 9% fa"))  # wrong ID
+        self.assertEqual(self.check("SBERT is 9% faster than InferSent.", quote, None), (1, "On a GPU it is 9% fa"))
+
+    def test_unsupported_facts_get_no_citation(self):
+        for fact, quote, named in (
+            ("SBERT is 90% faster than InferSent.", "On a GPU it is 9% faster than InferSent.", 1),  # other number
+            ("SBERT training costs 9% less than InferSent training.", "Training SBERT costs 9% less than training InferSent.", 1),  # made-up quote
+            ("LoRA freezes pretrained weights.", "Indexing takes 3 hours on four GPUs.", 0),  # real quote, other topic
+            ("LoRA freezes pretrained weights.", "", None),
+        ):
+            with self.subTest(fact, quote=quote):
+                self.assertIsNone(self.check(fact, quote, named))
+
+    def test_a_missing_quote_is_fine_if_the_passage_states_the_fact(self):
+        self.assertEqual(self.check("Indexing takes 3 hours on four GPUs.", "", 0), (0, "Indexing takes 3 hou"))
 
 
 if __name__ == "__main__":
