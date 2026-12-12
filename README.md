@@ -1,331 +1,198 @@
-# 🔬 ARA — Academic Research Assistant
+# ARA, a workspace for reading research papers
 
-> **Voice-first & text-capable agentic AI research assistant for academic literature synthesis, RAG, and research gap discovery.**
+Upload papers, ask questions about them, and check every answer against the cited page. Write notes while you read, connect them, and ask for research approaches that build on them.
 
-![Python](https://img.shields.io/badge/Python-3.10%2B-blue?logo=python)
-![Streamlit](https://img.shields.io/badge/UI-Streamlit-FF4B4B?logo=streamlit)
-![LangGraph](https://img.shields.io/badge/Agent-LangGraph-0055FF)
-![Ollama](https://img.shields.io/badge/LLM-Ollama%20%28llama3.2%29-black)
-![ChromaDB](https://img.shields.io/badge/VectorDB-ChromaDB-purple)
-![Edge-TTS](https://img.shields.io/badge/TTS-Edge--TTS-green)
+- **Chat** answers from the papers you choose. Each citation opens the PDF at the page, with the cited lines marked. If the papers don't answer a question, ARA says so.
+- **Papers** shows what is indexed, what failed and why.
+- **Notes** keep the answers and passages they came from.
+- **Graph** connects notes, for example "addresses a limitation in" or "uses the same dataset as". ARA suggests links with a reason, and you accept, edit or dismiss them. From selected notes it suggests research approaches. Their facts cite a page or are marked as having no passage in your papers.
+- **Voice**: ask by speaking, and have answers read aloud.
 
----
+Every account has its own papers, chats and notes.
 
-## 📌 Overview
+## How it is built
 
-**ARA (Academic Research Assistant)** is designed to help students, researchers, and academics interact naturally with dense academic literature.
+| Part | Where |
+|---|---|
+| Web app (React, TypeScript) | `frontend/` |
+| API (FastAPI), which also serves the built web app | `api/` |
+| Database schema (Postgres, Alembic) | `api/models.py`, `migrations/` |
+| Question answering (LangGraph), suggested links and approaches | `agents/` |
+| PDF processing and search (Chroma, BM25, reranker) | `rag/` |
+| Speech | `voice/` |
+| Model server and other settings | `utils/`, `.env` |
+| Benchmarks | `eval/` |
 
-Instead of manually skimming hundreds of PDF pages, users can **speak directly to ARA or type queries** to:
+Postgres holds accounts, papers, chats, notes, citations and links. The data folder holds the PDFs and the Chroma index. Indexing and answering run in background threads of the API, so **run exactly one API process**.
 
-* 📚 Retrieve information from academic papers
-* 🔍 Receive grounded, source-backed answers
-* ⚖️ Compare methodologies across papers
-* ⚠️ Analyze limitations and weaknesses
-* 💡 Discover potential research gaps
-* 💾 Store promising research ideas locally
+A citation is never taken from the model as is. The model can only refer to passages the search returned, and the server turns these references into a paper, a page and an excerpt. For research approaches the model also has to quote the sentence it relies on, and the server compares that quote with the passage.
 
-ARA uses **LangGraph** to implement an agentic workflow that dynamically decides whether to:
+## Run it on your computer
 
-* Retrieve relevant PDF passages from the local knowledge base
-* Perform web searches for recent advancements
-* Execute mathematical calculations
-* Use conversation memory to understand contextual follow-up questions
-
----
-
-## 🏗️ System Architecture
-
-```text
-                         ┌─────────────────────────┐
-                         │    User Interaction     │
-                         │   (Voice / Keyboard)    │
-                         └────────────┬────────────┘
-                                      │
-                ┌─────────────────────┴─────────────────────┐
-                ▼                                           ▼
-       🎙️ Spoken Audio                               ⌨️ Typed Query
-                │                                           │
-       ┌────────▼─────────┐                                 │
-       │  Speech-to-Text  │                                 │
-       │ Whisper /        │                                 │
-       │ SpeechRecognition│                                 │
-       └────────┬─────────┘                                 │
-                │                                           │
-                └─────────────────────┬─────────────────────┘
-                                      │
-                                      ▼
-                         ┌─────────────────────────┐
-                         │   ARA LangGraph Agent   │
-                         │      Planner Node       │
-                         └────────────┬────────────┘
-                                      │
-          ┌───────────────────────────┼───────────────────────────┐
-          ▼                           ▼                           ▼
-   ┌──────────────┐           ┌──────────────┐           ┌──────────────┐
-   │   ChromaDB   │           │  Tavily AI   │           │  Safe Math   │
-   │   Paper RAG  │           │  Web Search  │           │  Calculator  │
-   └───────┬──────┘           └───────┬──────┘           └───────┬──────┘
-           │                          │                          │
-           └──────────────────────────┼──────────────────────────┘
-                                      │
-                                      ▼
-                         ┌─────────────────────────┐
-                         │    LLM Response Node    │
-                         │        (Ollama)         │
-                         └────────────┬────────────┘
-                                      │
-                    ┌─────────────────┴─────────────────┐
-                    ▼                                   ▼
-        📄 Text Response + Citations             🔊 Text-to-Speech
-          (Streamlit UI)                          (Edge-TTS Audio)
-```
-
----
-
-## ✨ Key Features
-
-### 🎙️ Dual Interaction Mode
-
-Seamlessly switch between **hands-free voice commands** and traditional **keyboard-based chat**.
-
-### 📄 Page-Grounded RAG
-
-Retrieves relevant paper passages using **ChromaDB** and **PyMuPDF**, providing exact **file name and page number citations**.
-
-### 🌐 Enhanced Web Research
-
-Uses the **Tavily AI API** for real-time web discovery, with **DuckDuckGo** as a fallback.
-
-### 🧠 Agentic Workflow
-
-LangGraph-driven routing follows a:
-
-**Planner ➔ Tool Execution ➔ Synthesis**
-
-workflow, with visible execution trails directly in the UI.
-
-### 💡 Research Gap Analysis & Idea Saver
-
-Synthesizes underexplored research directions from uploaded literature and saves promising research ideas to local **JSON storage**.
-
----
-
-## 📂 Project Structure
-
-```text
-ARA/
-│
-├── app.py                        # Main Streamlit web UI & event controller
-├── requirements.txt              # Python dependencies
-├── .gitignore                    # Git exclusion configuration
-├── README.md                     # Project documentation
-│
-├── agents/                       # Agentic Intelligence (LangGraph)
-│   ├── agent.py                  # Graph nodes, workflow builder, & runner
-│   ├── state.py                  # AgentState TypedDict schema
-│   ├── tools.py                  # Tools (RAG search, Tavily web search, calculator)
-│   └── prompts.py                # System prompts & routing instructions
-│
-├── rag/                          # RAG & Document Pipeline
-│   ├── embeddings.py             # Ollama embedding wrapper (bge-m3, optional task prefixes)
-│   ├── ingest.py                 # PDF cleaning, chunking + contextual headers, idempotent indexing
-│   ├── retriever.py              # Hybrid BM25 + dense (MMR) retrieval, RRF fusion, cross-encoder rerank
-│   ├── settings.py               # RAGSettings: one object describing the whole pipeline
-│   ├── text_processing.py        # Block-aware PDF text extraction & cleanup
-│   └── vectorstore.py            # Vector store management & safe clearing
-│
-├── eval/                         # RAG benchmark (test set, metrics, experiments, reports)
-│
-├── tests/                        # Unit and UI tests
-│
-├── voice/                        # Voice Processing Layer
-│   ├── __init__.py
-│   ├── speech_to_text.py         # Speech recognition & Whisper handler
-│   ├── text_to_speech.py         # Edge-TTS synthesizer & text cleaner
-│   └── audio_utils.py            # Temporary audio file pathing & auto-cleanup
-│
-├── data/                         
-│   └── research_ideas.json       # Saved research ideas database
-│
-└── utils/                        # Helper Utilities
-    ├── config.py                 # Central configuration & path constants
-    └── helpers.py                # Research idea CRUD JSON helpers
-```
-
----
-
-## ⚙️ Prerequisites & Installation
-
-### 1. Requirements
-
-Before running ARA, make sure you have the following installed:
-
-* **Python:** Version **3.10 or higher**
-* **Ollama:** Installed and running locally
-
-👉 [Download Ollama](https://ollama.com/download)
-
----
-
-### 2. Clone the Repository
+You need Python 3.12, Node.js 24, Postgres (tested with 17 and 19), and [Ollama](https://ollama.com/download).
 
 ```bash
 git clone https://github.com/Aarav562/Academic-Voice-Research-Assistant.git
 cd Academic-Voice-Research-Assistant
-```
 
----
-
-### 3. Create a Virtual Environment
-
-```bash
 python -m venv venv
-```
+source venv/bin/activate          # Windows: venv\Scripts\activate
+pip install -r requirements.txt -c constraints.txt
 
-#### Windows
-
-```bash
-venv\Scripts\activate
-```
-
-#### macOS / Linux
-
-```bash
-source venv/bin/activate
-```
-
----
-
-### 4. Install Python Dependencies
-
-```bash
-pip install -r requirements.txt
-```
-
----
-
-### 5. Download Local Ollama Models
-
-Ensure Ollama is running:
-
-```bash
-ollama serve
-```
-
-Then pull the required LLM and embedding models:
-
-```bash
 ollama pull llama3.2
 ollama pull bge-m3
+
+createdb ara
+cp .env.example .env              # then fill in DATABASE_URL
+alembic upgrade head
+
+cd frontend
+npm ci
+npm run build
+cd ..
+uvicorn api.main:app
 ```
 
----
+Open http://localhost:8000 and create an account. The first start downloads the reranker and the speech model, about 1.3 GB.
 
-## 🔑 Environment Variables
+On Linux without a GPU, add `--extra-index-url https://download.pytorch.org/whl/cpu` to the `pip install` line. It saves several GB.
 
-Create a `.env` file in the project root directory, or copy the provided `.env.example` file.
+To work on the code, run `uvicorn api.main:app --reload` and, in `frontend/`, `npm run dev`. The development server at http://localhost:5173 passes API calls on to port 8000.
 
-```env
-# Local Ollama Configuration
-OLLAMA_BASE_URL=http://localhost:11434
-LLM_MODEL=llama3.2
-EMBEDDING_MODEL=bge-m3
+After `git pull`, repeat `pip install`, `alembic upgrade head`, `npm ci` and `npm run build`.
 
-# Web Search Integration (Optional but Recommended)
-TAVILY_API_KEY=your_tavily_api_key_here
-```
+### Settings
 
-> **Note:** If `TAVILY_API_KEY` is omitted, ARA automatically falls back to **DuckDuckGo** for web search.
+`.env.example` lists all settings. The ones that matter most:
 
----
+| Setting | Meaning |
+|---|---|
+| `DATABASE_URL` | The Postgres database. Required. |
+| `LLM_PROVIDER` | `ollama`, or `openai` for any server with an OpenAI-compatible API |
+| `LLM_BASE_URL`, `LLM_API_KEY`, `LLM_MODEL` | Where the chat model runs. The key stays on the server. |
+| `RESEARCH_MODEL` | The model for links and approaches, if it isn't `LLM_MODEL`. `llama3.2` is too weak for links; `qwen3:8b` works well but is slower ([results](#citations-links-and-research-approaches)). |
+| `ARA_DATA_DIR` | Where PDFs and the index are kept |
+| `USE_RERANKER` | `false` makes answers faster and saves memory, and ranks passages somewhat worse |
+| `ALLOW_SIGNUP` | `false` stops new accounts |
+| `VOICE_ENABLED` | `false` hides the microphone and Listen buttons |
 
-## 🚀 Running the Application
+### Coming from the Streamlit version
 
-Launch the Streamlit application:
+Upload your papers again, because the new index belongs to an account. To bring over saved ideas, open Notes, choose "Import ideas" and pick `data/research_ideas.json`.
+
+## Checks
 
 ```bash
-streamlit run app.py
+python -m unittest discover -s tests       # needs DATABASE_URL; uses a temporary schema in that database
+cd frontend
+npm test
+npm run build
 ```
 
-Once started, the application will be available at:
+Models are replaced by stand-ins in these tests. GitHub Actions runs them on every push, and also builds the production image and starts it.
 
-```text
-http://localhost:8501
-```
-
-The application should open automatically in your default browser.
-
----
-
-## ✅ Tests
+The end-to-end test uses real models. It uploads two papers, asks, opens the cited page, saves notes, accepts a suggested link, requests an approach, and checks that a second account sees none of it. Start the app first, then:
 
 ```bash
-python -m unittest discover -s tests -t .
+python -m eval.download_papers
+cd frontend
+npm run e2e                                # E2E_BASE_URL=... for another address
 ```
 
-The tests use stand-ins for Ollama, audio and web search, so nothing else needs to be running.
+It needs Chrome and creates accounts, so don't run it against a server whose data matters.
 
----
+## Deployment
 
-## 🧪 Example Demo Walkthrough
+### Where the models run
 
-### 📄 1. Upload Documents
+The chat model needs a GPU or a hosted provider. With `llama3.2` (3B), one answer took 43 seconds on a laptop CPU (Core i5-12500H) and 2.7 seconds on its 4 GB GPU, and every question needs more than one call. Embedding is different: `bge-m3` was as fast on the CPU (1.7 passages per second) as on the GPU.
 
-Open the sidebar and upload research papers such as:
+So the default for production is:
 
-* `FedAvg.pdf`
-* `FedProx.pdf`
+- **Chat model:** a hosted provider with an OpenAI-compatible API, set with `LLM_BASE_URL`, `LLM_API_KEY` and `LLM_MODEL`. It has to support JSON schema output (`response_format`).
+- **Embeddings:** `bge-m3` in Ollama, on the same server as the app.
 
-Then click:
+On a server with a GPU, Ollama can run both (see below).
 
-**Process & Index Papers**
+### One server with Docker
 
----
+`docker-compose.yml` runs everything: Caddy for HTTPS, the app, Postgres, and Ollama. Plan for 4 CPU cores and 8 GB of memory. The app alone used up to 3.5 GB with the reranker and speech model loaded.
 
-### 🎙️ 2. Ask a Voice Query
+1. Point a domain at the server, and open ports 80 and 443.
+2. `cp deploy/.env.example .env`, then fill in the domain, a database password and the chat model.
+3. `docker compose up -d --build`. The app migrates the database at each start.
+4. Check `https://your-domain/api/health`. It returns `{"status": "ok"}` when the app can reach its database.
+5. Create your account, then set `ALLOW_SIGNUP=false` and run `docker compose up -d` again, unless anyone may join.
 
-Click the microphone button under **Talk to ARA** and say:
+To update: `git pull`, then `docker compose up -d --build`.
 
-> **"Compare FedAvg and FedProx based on the uploaded papers."**
+With an NVIDIA GPU and the NVIDIA Container Toolkit, set the Ollama block in `.env` and start with `docker compose -f docker-compose.yml -f deploy/gpu.yml up -d --build`.
 
-After stopping the recording, ARA will:
+**Backups.** The volumes `database` and `papers` belong together: papers, notes and citations are in Postgres, the PDFs and the index in `papers`.
 
-1. 🎙️ Transcribe your voice query.
-2. 🧠 Route the query through the RAG pipeline.
-3. 🔍 Retrieve relevant passages from ChromaDB.
-4. ✍️ Generate a grounded answer.
-5. 📄 Display the source **file names and page numbers**.
-6. 🔊 Read the response aloud.
+```bash
+docker compose stop app
+docker compose exec -T db pg_dump -U ara ara > ara.sql
+docker compose cp app:/data ./ara-data
+docker compose start app
+```
 
----
+### Other hosts
 
-### 💬 3. Contextual Follow-Up
+Any service that runs a container works if it offers these:
 
-Ask another question using either voice or text:
+- a persistent disk, mounted at `/data`
+- one instance that is always on, with 4 GB of memory
+- Postgres, as `DATABASE_URL`
+- HTTPS, because browsers only allow the microphone and secure cookies with it
+- an embedding server: Ollama with `bge-m3`, or `EMBEDDING_PROVIDER=openai` with a provider that has it
 
-> **"What are its main limitations?"**
+Use `/api/health` as the health check. If you change the embedding model, the app indexes all papers again at its next start. `LINK_MIN_SIMILARITY`, which limits the pairs of notes that are compared, then needs a new value too.
 
-ARA uses the conversation history to resolve **"its"** to the previously discussed topic.
+### What leaves the server
 
-This allows conversations to remain contextual instead of requiring users to repeat the complete question every time.
+| What | Where to | When |
+|---|---|---|
+| Questions, notes and the passages found for them | Your chat model's provider | Each question, suggested link or approach, unless the model runs in Ollama |
+| The text of an answer | Microsoft's speech service | When someone listens to it |
+| A search query | Tavily, or DuckDuckGo without a key | When a question needs the web |
 
----
+Recordings are turned into text on the server and not kept.
 
-### 💡 4. Research Gap Synthesis & Saving Ideas
+## Evaluation
 
-Click:
+### Citations, links and research approaches
 
-**💡 Suggest Research Gaps & Directions**
+A small check of what the app shows people: 12 questions, 17 notes with 8 links a reader would make, and 6 topics for research approaches, all about the 8 papers listed below. Claude, the AI model that also wrote this app, made the judgments, and no person has checked them. Treat the numbers as a rough guide.
 
-Review the generated research directions and click:
+| | `llama3.2` (3B) | `qwen3:8b` |
+|---|---|---|
+| Cited claims in answers that the passage supports | 17 of 19 | not tested |
+| Suggested links that are meaningful | 1 of 8 | 5 of 6 |
+| Expected links that were suggested | 0 of 8 | 4 of 8 |
+| Cited facts in approaches that the passage supports | 68 of 71 | 106 of 107 |
+| Sound approaches, from notes and their links | 3 of 14 | 12 of 18 |
+| Sound approaches, from the papers alone | 4 of 17 | 12 of 18 |
 
-**➕ Save Custom Research Idea**
+An approach is sound if it fits the notes, asks something these papers don't already answer, and names a test that could prove it wrong.
 
-Promising ideas are stored directly in ARA's local research idea repository and can be accessed from the sidebar.
+- **Use a model with 8B parameters or more for links and approaches** (`RESEARCH_MODEL`). On a 4 GB GPU, `qwen3:8b` took about 15 seconds per pair of notes and 5 minutes for a set of approaches, against 6 seconds and 1 minute with `llama3.2`.
+- **Notes and links didn't lead to better approaches** than giving only the titles of the notes and searching the papers for them.
+- The most common fault with `qwen3:8b` is a question that one of the papers already answers (10 of 36 approaches).
+- Both questions that the papers can't answer were answered from the web, without a citation from the papers.
 
----
+Every item with its judgment and reason is in [`eval/results/workspace/`](eval/results/workspace/report.md). To repeat it, start the app and run:
 
-## 📊 Evaluation
+```bash
+python -m eval.download_papers
+python -m eval.workspace_eval chat
+python -m eval.workspace_eval links --label qwen3:8b        # the label should name the app's RESEARCH_MODEL
+python -m eval.workspace_eval approaches --label qwen3:8b
+# judge to_judge.json in judgments.json, then:
+python -m eval.workspace_eval report
+```
+
+### Retrieval
 
 ARA's retrieval pipeline was benchmarked and tuned with the `eval/` package. The benchmark uses 8 arXiv papers (Transformer, BERT, Sentence-BERT, DPR, ColBERT, RAG, LoRA, ReAct) and 80 test questions: 35 factual, 20 conceptual, 15 cross-paper comparison, and 10 unanswerable. Every answerable question has a gold page and an evidence quote.
 
@@ -361,7 +228,7 @@ ARA's retrieval pipeline was benchmarked and tuned with the `eval/` package. The
 
 Multi-query rewriting, HyDE, paper-aware retrieval, other chunk sizes and other embedding models were also tested, but not adopted: they either didn't help or the gain wasn't worth the extra latency.
 
-**Want faster answers?** Set `USE_RERANKER = False` in `utils/config.py`. Retrieval drops from about 10 s to about 0.1 s on CPU. Recall@8 stays at 72.9%, still a significant gain over the original, but ranking gets somewhat worse.
+**Want faster answers?** Set `USE_RERANKER=false` in `.env`. Retrieval drops from about 10 s to about 0.1 s on CPU. Recall@8 stays at 72.9%, still a significant gain over the original, but ranking gets somewhat worse.
 
 <details>
 <summary><b>More comparison charts</b> (retrieval only, 70 answerable questions)</summary>
@@ -419,87 +286,7 @@ python -m eval.run_experiments --stage full --configs E0 E8   # generation + LLM
 python -m eval.compare --baseline E0 --candidate E8
 ```
 
-> ⚠️ **Upgrading from an older version:** the vector store collection name now includes a fingerprint of the ingestion settings (chunking, cleaning, embedding model). Papers indexed by the old pipeline won't show up anymore, so upload your PDFs again. Uploading the same PDF twice now replaces its chunks instead of duplicating them.
-
----
-
-## 🛡️ Troubleshooting & Notes
-
-### 🪟 Windows File Lock When Clearing the Database
-
-ChromaDB can keep SQLite file locks open while the application is running.
-
-To avoid requiring a server restart, ARA uses an API-level collection clearance through:
-
-```python
-collection.delete()
-```
-
-inside:
-
-```text
-rag/vectorstore.py
-```
-
-This allows the **Clear KB** functionality to work immediately on Windows.
-
----
-
-### 🌐 Offline & Network Reliability
-
-`voice/speech_to_text.py` prioritizes fast web-based speech recognition and falls back to **local faster-whisper** when necessary.
-
-If Hugging Face network requests fail, ARA automatically switches to the fallback mechanism so that speech recognition does not remain stuck waiting for a network response.
-
----
-
-### 🎙️ Microphone Permissions
-
-If voice input is not working:
-
-1. Check that your microphone is connected.
-2. Ensure your browser has permission to access the microphone.
-3. Refresh the application after granting permission.
-4. Check your operating system's microphone permissions.
-
----
-
-## 📝 Notes
-
-* The **Ollama LLM and embedding models run locally**, reducing dependence on external LLM APIs.
-* **Tavily AI** is optional and is used for enhanced web research.
-* **DuckDuckGo** provides a fallback when Tavily is unavailable.
-* ChromaDB stores the local vector database used by the document RAG pipeline.
-* Research ideas are stored locally in `data/research_ideas.json`.
-
----
-
-## 🎯 Intended Use
-
-ARA is designed primarily for:
-
-* 🎓 Students conducting literature reviews
-* 🔬 Academic researchers exploring research gaps
-* 📚 Researchers comparing multiple papers
-* 🧠 Literature synthesis and knowledge discovery
-* 💡 Brainstorming potential research directions
-* 🎙️ Hands-free academic research workflows
-
----
-
-## ⭐ Why ARA?
-
-Traditional document-based AI workflows often require users to repeatedly upload papers and manually formulate questions.
-
-ARA aims to provide a more **persistent, agentic, and interactive research experience** by combining:
-
-**Voice + RAG + Web Search + Agentic Routing + Conversation Memory + Research Gap Discovery**
-
-into a single academic research workflow.
-
----
-
-## 📜 License
+## License
 
 This project is intended for **academic and educational purposes**.
 
