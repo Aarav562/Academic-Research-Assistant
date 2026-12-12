@@ -1,0 +1,68 @@
+name: Checks
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: test
+          POSTGRES_DB: ara
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-retries 20
+    env:
+      DATABASE_URL: postgresql://postgres:test@localhost:5432/ara
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.12", cache: pip }
+      - run: pip install torch -c constraints.txt --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install -r requirements.txt -c constraints.txt
+      - run: python -m unittest discover -s tests
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run: { working-directory: frontend }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v6
+        with: { node-version: 24, cache: npm, cache-dependency-path: frontend/package-lock.json }
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+
+  # Builds the production image and checks that it starts, migrates its database and serves the app.
+  image:
+    runs-on: ubuntu-latest
+    env:
+      POSTGRES_PASSWORD: test
+      LLM_BASE_URL: http://models.invalid/v1
+      LLM_MODEL: none
+    steps:
+      - uses: actions/checkout@v5
+      - run: docker compose build app
+      - run: docker compose up -d --wait db
+      - run: docker compose up -d --no-deps app proxy
+      - name: Wait until the app answers over HTTPS
+        run: |
+          for i in $(seq 60); do curl -fsk https://localhost/api/health && exit 0; sleep 3; done
+          docker compose logs; exit 1
+      - name: The page, sign-up and a secure cookie
+        run: |
+          curl -fsk https://localhost/ | grep -q '<div id="root">'
+          curl -fsk -D headers -H 'Content-Type: application/json' -d '{"email":"ci@example.com","password":"password1"}' https://localhost/api/auth/signup
+          grep -i '^set-cookie:.*Secure' headers
+      - name: The reranker and speech model load without a download
+        run: >-
+          docker compose exec -T -e HF_HUB_OFFLINE=1 app python -c
+          "from rag.retriever import _cross_encoder; from utils import config; from voice import speech_to_text;
+          _cross_encoder(config.RERANK_MODEL); speech_to_text._model(); print('ok')"
+      - if: failure()
+        run: docker compose logs app

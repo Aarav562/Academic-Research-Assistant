@@ -1,0 +1,74 @@
+# Everything on one server: HTTPS, the app, Postgres, and Ollama for embeddings.
+# Copy deploy/.env.example to .env, fill it in, then: docker compose up -d --build
+# See README.md, "Deployment".
+services:
+  proxy:
+    image: caddy:2
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    environment:
+      DOMAIN: ${DOMAIN:-localhost}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - certificates:/data
+    depends_on: [app]
+
+  app:
+    build: .
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql://ara:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@db:5432/ara
+      LLM_PROVIDER: ${LLM_PROVIDER:-openai}
+      LLM_BASE_URL: ${LLM_BASE_URL:-}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_MODEL: ${LLM_MODEL:?Set LLM_MODEL in .env}
+      RESEARCH_MODEL: ${RESEARCH_MODEL:-}
+      EMBEDDING_PROVIDER: ollama
+      EMBEDDING_MODEL: bge-m3
+      OLLAMA_BASE_URL: http://ollama:11434
+      ALLOW_SIGNUP: ${ALLOW_SIGNUP:-true}
+      MAX_UPLOAD_MB: ${MAX_UPLOAD_MB:-50}
+      USE_RERANKER: ${USE_RERANKER:-true}
+      VOICE_ENABLED: ${VOICE_ENABLED:-true}
+      TAVILY_API_KEY: ${TAVILY_API_KEY:-}
+    volumes:
+      - papers:/data # uploaded PDFs and the vector index
+    depends_on:
+      db: { condition: service_healthy }
+      ollama: { condition: service_started }
+
+  db:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ara
+      POSTGRES_DB: ara
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - database:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ara"]
+      interval: 5s
+      retries: 20
+
+  ollama:
+    image: ollama/ollama
+    restart: unless-stopped
+    volumes:
+      - models:/root/.ollama
+
+  # Runs once and exits: downloads the models that Ollama serves.
+  models:
+    image: ollama/ollama
+    depends_on: [ollama]
+    environment:
+      OLLAMA_HOST: ollama:11434
+      MODELS: ${OLLAMA_MODELS_TO_PULL:-bge-m3}
+    entrypoint: ["/bin/sh", "-c", "until ollama list >/dev/null 2>&1; do sleep 1; done; for m in $$MODELS; do ollama pull $$m || exit 1; done"]
+    restart: on-failure
+
+volumes:
+  certificates:
+  papers:
+  database:
+  models:

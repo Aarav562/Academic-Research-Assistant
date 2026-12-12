@@ -1,0 +1,17 @@
+.git
+.github
+.env
+.venv
+venv
+**/__pycache__
+data
+eval
+tests
+frontend/node_modules
+frontend/dist
+frontend/e2e
+frontend/test-results
+frontend/playwright-report
+docker-compose.yml
+deploy
+*.md
