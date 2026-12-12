@@ -11,9 +11,8 @@ WORKDIR /app
 ENV PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1 ARA_DATA_DIR=/data HF_HOME=/models
 
 COPY requirements.txt constraints.txt ./
-# The CPU build of PyTorch. The default one for Linux brings several GB of GPU libraries.
-RUN pip install torch -c constraints.txt --index-url https://download.pytorch.org/whl/cpu \
- && pip install -r requirements.txt -c constraints.txt
+# The extra index has the CPU build of PyTorch. The default one for Linux brings several GB of GPU libraries.
+RUN pip install -r requirements.txt -c constraints.txt --extra-index-url https://download.pytorch.org/whl/cpu
 
 # The reranker and the speech model are part of the image, so a start doesn't depend on a download.
 ARG RERANK_MODEL=BAAI/bge-reranker-base
