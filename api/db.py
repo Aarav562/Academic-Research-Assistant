@@ -1,8 +1,10 @@
 """Postgres engine and the per-request session."""
+import json
+import re
 from functools import lru_cache
 from typing import Iterator
 
-from sqlalchemy import create_engine
+import sqlalchemy as sa
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
 from utils import config
@@ -10,6 +12,21 @@ from utils import config
 
 class Base(DeclarativeBase):
     pass
+
+
+class Text(sa.types.TypeDecorator):
+    """TEXT without NUL characters. Postgres refuses them, and PDFs, web pages and browsers can contain them."""
+
+    impl = sa.Text
+    cache_ok = True
+
+    def process_bind_param(self, value, dialect):
+        return value.replace("\x00", "") if isinstance(value, str) else value
+
+
+def _to_json(value) -> str:
+    """The same for JSON, where NUL is written as \\u0000."""
+    return re.sub(r"(?<!\\)((?:\\\\)*)\\u0000", r"\1", json.dumps(value))
 
 
 def database_url() -> str:
@@ -25,7 +42,7 @@ def database_url() -> str:
 
 @lru_cache(maxsize=1)
 def get_engine():
-    return create_engine(database_url(), pool_pre_ping=True)
+    return sa.create_engine(database_url(), pool_pre_ping=True, json_serializer=_to_json)
 
 
 @lru_cache(maxsize=1)

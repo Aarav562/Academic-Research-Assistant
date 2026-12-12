@@ -23,6 +23,11 @@ def passage_text(content: str) -> str:
     return _CHUNK_HEADER.sub("", content).strip()
 
 
+def _printable(text: str) -> str:
+    """Without the control characters that formula fonts leave behind, such as NUL for a bracket."""
+    return re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f]", " ", text)
+
+
 def _is_heading(line: str) -> bool:
     line = line.strip()
     if not line or len(line) > 90 or line.endswith((".", ",", ";", ":")):
@@ -101,12 +106,12 @@ def load_pdf_pages(data: bytes, filename: str, clean: bool = False) -> Tuple[str
     ``clean=False`` reproduces the original raw ``page.get_text("text")`` behaviour.
     """
     doc = fitz.open(stream=data, filetype="pdf")
-    title = extract_title(doc, fallback=filename)
+    title = _printable(extract_title(doc, fallback=filename))
 
     if not clean:
         pages = []
         for i in range(len(doc)):
-            text = doc[i].get_text("text")
+            text = _printable(doc[i].get_text("text"))
             if text.strip():
                 pages.append({"text": text, "page": i + 1, "source": filename, "headings": []})
         return title, pages
@@ -119,7 +124,7 @@ def load_pdf_pages(data: bytes, filename: str, clean: bool = False) -> Tuple[str
         for b in doc[i].get_text("blocks"):
             if b[6] != 0:  # image block
                 continue
-            lines = [l for l in b[4].split("\n") if l.strip()]
+            lines = [l for l in _printable(b[4]).split("\n") if l.strip()]
             if lines:
                 blocks.append(lines)
         raw_pages.append(blocks)

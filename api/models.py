@@ -8,11 +8,11 @@ from datetime import datetime, timezone
 from typing import Any, List, Optional
 
 from sqlalchemy import (BigInteger, Boolean, CheckConstraint, DateTime, Float, ForeignKey, ForeignKeyConstraint,
-                        Identity, Index, Integer, String, Text, UniqueConstraint, func, text)
+                        Identity, Index, Integer, String, UniqueConstraint, func, text)
 from sqlalchemy.dialects.postgresql import ARRAY, JSONB, REAL, UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from api.db import Base
+from api.db import Base, Text
 
 PAPER_STATUSES = ("queued", "processing", "ready", "failed")
 MESSAGE_STATUSES = ("pending", "complete", "failed")

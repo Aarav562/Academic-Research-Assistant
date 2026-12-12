@@ -316,6 +316,20 @@ class ChatTest(ApiTest):
             reply = self.ask(self.ann)["messages"][-1]
             self.assertEqual((reply["evidence"], reply["citations"]), (evidence, []))
 
+    def test_nul_characters_do_not_break_an_answer(self):
+        """Formula fonts in PDFs leave them behind, and Postgres refuses them."""
+        paper = self.ready(self.ann, "Alpha improves recall.")
+        passage = {"content": "Alpha \x00 improves recall.", "metadata": {
+            "source": "paper.pdf", "title": "", "page": 1, "chunk_id": "c", "section": "\x00", "score": 1.0, "paper_id": paper["id"]}}
+        with patch("api.library.search", return_value=[passage]):
+            FakeLLM.answer = "Alpha\x00 improves recall [1]."
+            reply = self.ask(self.ann)["messages"][-1]
+        self.assertEqual((reply["status"], reply["content"]), ("complete", "Alpha improves recall [1]."), reply["error"])
+        self.assertNotIn("\x00", reply["citations"][0]["excerpt"])
+        note = self.ok(self.ann.post("/api/notes", json={"title": "a\x00b", "body": "\x00"}), 201)
+        self.assertEqual((note["title"], note["body"]), ("ab", ""))
+        self.assertEqual(db._to_json({"a": "x\x00y", "b": "\\u0000"}), '{"a": "xy", "b": "\\\\u0000"}')
+
     def test_failed_answer_can_be_retried(self):
         self.ready(self.ann, "Alpha improves recall.")
         FakeLLM.error = ConnectionError("down")
