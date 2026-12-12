@@ -1,0 +1,52 @@
+"""The vector index as seen by one owner.
+
+Each owner has a Chroma collection of their own, which also keeps BM25 word statistics separate,
+and every search is filtered by owner and paper on top of that.
+"""
+import uuid
+from functools import lru_cache
+from typing import Any, Dict, List, Sequence
+
+from langchain_chroma import Chroma
+
+from rag.ingest import build_chunks, index_chunks
+from rag.retriever import Retriever, Scope, invalidate_caches
+from rag.settings import app_settings
+from rag.vectorstore import collection_name_for, get_vectorstore
+
+
+def index_key() -> str:
+    """Fingerprint of the ingestion settings. Papers indexed under another one need re-indexing."""
+    return app_settings().ingest_key()
+
+
+@lru_cache(maxsize=256)
+def _store(owner_id: uuid.UUID) -> Chroma:
+    settings = app_settings()
+    return get_vectorstore(settings, collection_name=f"{collection_name_for(settings, 'ara_user')}_{owner_id.hex}")
+
+
+def index_pdf(data: bytes, filename: str, owner_id: uuid.UUID, paper_id: uuid.UUID) -> List[Any]:
+    """Index a paper, replacing whatever was indexed for it before. Returns its chunks."""
+    chunks = build_chunks(data, filename, app_settings(), paper_id=str(paper_id), owner_id=str(owner_id))
+    if chunks:
+        index_chunks(chunks, _store(owner_id), paper_key="paper_id")
+        invalidate_caches()
+    return chunks
+
+
+def remove_paper(owner_id: uuid.UUID, paper_id: uuid.UUID) -> None:
+    _store(owner_id)._collection.delete(where={"paper_id": str(paper_id)})
+    invalidate_caches()
+
+
+def search(owner_id: uuid.UUID, paper_ids: Sequence[uuid.UUID], query: str, top_k: int = None) -> List[Dict[str, Any]]:
+    """Passages from the given papers of this owner, best first.
+
+    Unlike rag.retriever.retrieve_documents, errors are raised: "the model server is down" must
+    not look like "your papers don't cover this".
+    """
+    if not paper_ids:
+        return []
+    scope = Scope(owner_id=str(owner_id), paper_ids=tuple(str(p) for p in paper_ids))
+    return Retriever(app_settings(), _store(owner_id), scope=scope).retrieve(query, top_k)

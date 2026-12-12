@@ -1,0 +1,496 @@
+"""Runs the API against a real Postgres (in a schema of its own) and a real Chroma index.
+
+Only the models are stand-ins. Skipped when DATABASE_URL is not set.
+"""
+import io
+import json
+import os
+import tempfile
+import time
+import types
+import unittest
+import uuid
+from pathlib import Path
+from unittest.mock import patch
+
+import pymupdf
+from alembic import command
+from alembic.config import Config
+from fastapi.testclient import TestClient
+from langchain_core.embeddings import Embeddings
+from sqlalchemy import create_engine, func, select, text
+
+from api import db, indexing, library, storage
+from utils import config
+
+ROOT = Path(__file__).resolve().parent.parent
+PASSWORD = "correct horse"
+
+
+class FakeEmbeddings(Embeddings):
+    down = False
+
+    def embed_documents(self, texts):
+        if FakeEmbeddings.down:
+            raise ConnectionError("model server down")
+        return [[1.0, float(len(t) % 7), 1.0] for t in texts]
+
+    def embed_query(self, text):
+        return self.embed_documents([text])[0]
+
+
+class FakeLLM:
+    """Plans a paper search, then replies with ``answer``."""
+
+    answer = "Alpha improves recall [1]."
+    prompts: list = []
+    error = None
+
+    def __init__(self, json_mode=False):
+        self.json_mode = json_mode
+
+    def invoke(self, prompt):
+        if FakeLLM.error:
+            raise FakeLLM.error
+        FakeLLM.prompts.append(prompt)
+        tool = json.dumps({"tool": "search_research_papers"})
+        return types.SimpleNamespace(content=tool if self.json_mode else FakeLLM.answer)
+
+
+def pdf(*pages, **metadata) -> bytes:
+    doc = pymupdf.open()
+    for content in pages:
+        page = doc.new_page()
+        if content:
+            page.insert_textbox((72, 72, 520, 700), content)
+    doc.set_metadata(metadata)
+    return doc.tobytes()
+
+
+@unittest.skipUnless(config.DATABASE_URL, "DATABASE_URL is not set")
+class ApiTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.schema = f"ara_test_{uuid.uuid4().hex[:8]}"
+        cls.admin = create_engine(db.database_url())
+        with cls.admin.begin() as c:
+            c.execute(text(f"CREATE SCHEMA {cls.schema}"))
+        cls.addClassCleanup(cls.drop_schema)
+        tmp = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)  # Chroma keeps files locked on Windows
+        cls.addClassCleanup(tmp.cleanup)
+
+        separator = "&" if "?" in config.DATABASE_URL else "?"
+        cls.enter(patch.object(config, "DATABASE_URL",
+                               f"{db.database_url()}{separator}options=-csearch_path%3D{cls.schema}"))
+        cls.enter(patch.object(config, "PAPERS_DIR", Path(tmp.name) / "papers"))
+        cls.enter(patch("rag.vectorstore.CHROMA_DIR", Path(tmp.name) / "chroma"))
+        cls.enter(patch("rag.vectorstore.get_embedding_function", lambda *a: FakeEmbeddings()))
+        cls.enter(patch.object(config, "USE_RERANKER", False))
+        cls.enter(patch("agents.agent.get_llm", lambda temperature=0.2, json_mode=False, **k: FakeLLM(json_mode)))
+        for cached in (db.get_engine, db._session_factory, library._store):
+            cached.cache_clear()
+            cls.addClassCleanup(cached.cache_clear)
+        cls.addClassCleanup(lambda: db.get_engine().dispose())
+
+        cls.alembic = Config(str(ROOT / "alembic.ini"))
+        command.upgrade(cls.alembic, "head")
+        from api.main import app
+
+        cls.app = app
+        cls.enter(TestClient(app))  # runs startup, so the indexing worker is live
+
+    @classmethod
+    def enter(cls, context):
+        cls.enterClassContext(context)
+
+    @classmethod
+    def drop_schema(cls):
+        with cls.admin.begin() as c:
+            c.execute(text(f"DROP SCHEMA {cls.schema} CASCADE"))
+        cls.admin.dispose()
+
+    def setUp(self):
+        FakeLLM.answer, FakeLLM.error, FakeLLM.prompts = "Alpha improves recall [1].", None, []
+        FakeEmbeddings.down = False
+        self.ann = self.user()
+
+    def user(self) -> TestClient:
+        client = TestClient(self.app)
+        client.email = f"{uuid.uuid4().hex[:10]}@example.com"
+        self.ok(client.post("/api/auth/signup", json={"email": client.email, "password": PASSWORD}), 201)
+        return client
+
+    def ok(self, response, status=200):
+        self.assertEqual(response.status_code, status, response.text)
+        return response.json() if response.content else None
+
+    def wait(self, check, what):
+        deadline = time.monotonic() + 30
+        while time.monotonic() < deadline:
+            if result := check():
+                return result
+            time.sleep(0.05)
+        self.fail(f"Timed out waiting for {what}")
+
+    def upload(self, client, data, name="paper.pdf", status=202):
+        return self.ok(client.post("/api/papers", files={"file": (name, io.BytesIO(data), "application/pdf")}), status)
+
+    def settled(self, client, paper_id):
+        def check():
+            paper = next(p for p in self.ok(client.get("/api/papers")) if p["id"] == paper_id)
+            return paper if paper["status"] in ("ready", "failed") else None
+        return self.wait(check, "indexing")
+
+    def ready(self, client, *pages, name="paper.pdf"):
+        paper = self.settled(client, self.upload(client, pdf(*pages), name)["id"])
+        self.assertEqual(paper["status"], "ready", paper["error"])
+        return paper
+
+    def ask(self, client, question="What does Alpha improve?", chat_id=None, **settings):
+        chat_id = chat_id or self.ok(client.post("/api/chats", json=settings), 201)["id"]
+        self.ok(client.post(f"/api/chats/{chat_id}/messages", json={"content": question}), 202)
+        return self.answered(client, chat_id)
+
+    def answered(self, client, chat_id):
+        def check():
+            chat = self.ok(client.get(f"/api/chats/{chat_id}"))
+            return chat if chat["messages"][-1]["status"] != "pending" else None
+        return self.wait(check, "an answer")
+
+    def count(self, model):
+        with db.new_session() as s:
+            return s.scalar(select(func.count()).select_from(model))
+
+    def indexed_ids(self, paper):
+        with db.new_session() as s:
+            from api.models import Paper
+            owner = s.get(Paper, uuid.UUID(paper["id"])).owner_id
+        return library._store(owner)._collection.get(where={"paper_id": paper["id"]})["ids"]
+
+
+class AuthTest(ApiTest):
+    def test_session_lifecycle(self):
+        self.assertEqual(self.ok(self.ann.get("/api/auth/me"))["email"], self.ann.email)
+        self.ok(self.ann.post("/api/auth/logout"), 204)
+        self.ok(self.ann.get("/api/auth/me"), 401)
+        self.ok(self.ann.post("/api/auth/login", json={"email": self.ann.email.upper(), "password": PASSWORD}))
+        self.ok(self.ann.get("/api/papers"))
+
+    def test_everything_needs_a_login(self):
+        anonymous = TestClient(self.app)
+        some_id = uuid.uuid4()
+        for path in ("papers", f"papers/{some_id}/file", "chats", f"chats/{some_id}", "notes", "links", "status"):
+            with self.subTest(path):
+                self.ok(anonymous.get(f"/api/{path}"), 401)
+        self.ok(anonymous.get("/api/health"))
+
+    def test_bad_credentials(self):
+        taken = {"email": self.ann.email, "password": PASSWORD}
+        self.ok(self.ann.post("/api/auth/signup", json=taken), 409)
+        self.ok(self.ann.post("/api/auth/signup", json={"email": "x@example.com", "password": "short"}), 422)
+        wrong = {"email": self.ann.email, "password": "wrong"}
+        self.assertEqual([self.ann.post("/api/auth/login", json=wrong).status_code for _ in range(11)], [401] * 10 + [429])
+
+    def test_signup_can_be_turned_off(self):
+        with patch.object(config, "ALLOW_SIGNUP", False):
+            self.ok(self.ann.post("/api/auth/signup", json={"email": "y@example.com", "password": PASSWORD}), 403)
+
+
+class PaperTest(ApiTest):
+    def test_upload_is_indexed_with_owner_paper_and_page(self):
+        data = pdf("Alpha improves recall.\narXiv:2005.11401v4", "Beta is slower.", author="A. Author", title="The Alpha Paper")
+        paper = self.settled(self.ann, self.upload(self.ann, data, "alpha.pdf")["id"])
+        self.assertEqual([paper[k] for k in ("status", "page_count", "title", "authors", "year", "arxiv_id")],
+                         ["ready", 2, "The Alpha Paper", "A. Author", 2020, "2005.11401"])
+        owner = self.ok(self.ann.get("/api/auth/me"))["id"]
+        metas = library._store(uuid.UUID(owner))._collection.get()["metadatas"]
+        self.assertEqual({(m["owner_id"], m["paper_id"], m["page"]) for m in metas},
+                         {(owner, paper["id"], 1), (owner, paper["id"], 2)})
+        response = self.ann.get(f"/api/papers/{paper['id']}/file")
+        self.assertEqual((response.content, response.headers["content-type"]), (data, "application/pdf"))
+        self.assertTrue(response.headers["content-disposition"].startswith("inline"))
+
+    def test_same_file_twice_is_one_paper(self):
+        data = pdf("Alpha improves recall.")
+        first = self.settled(self.ann, self.upload(self.ann, data, "a.pdf")["id"])
+        again = self.upload(self.ann, data, "renamed.pdf")
+        self.assertEqual((again["id"], again["status"], len(self.ok(self.ann.get("/api/papers")))), (first["id"], "ready", 1))
+        self.assertEqual(len(list(config.PAPERS_DIR.rglob(f"{first['id']}.pdf"))), 1)
+
+    def test_rejected_uploads_leave_nothing_behind(self):
+        before = list(config.PAPERS_DIR.rglob("*.*"))
+        self.upload(self.ann, b"plain text", "notes.pdf", status=422)
+        self.upload(self.ann, b"", "empty.pdf", status=422)
+        with patch.object(config, "MAX_UPLOAD_MB", 0):
+            self.upload(self.ann, pdf("x"), "big.pdf", status=422)
+        self.assertEqual(self.ok(self.ann.get("/api/papers")), [])
+        self.assertEqual(list(config.PAPERS_DIR.rglob("*.*")), before)
+
+    def test_unreadable_papers_fail_with_a_reason(self):
+        damaged = self.settled(self.ann, self.upload(self.ann, b"%PDF-1.7 damaged")["id"])
+        self.assertEqual(damaged["status"], "failed")
+        self.assertIn("can't be opened", damaged["error"])
+        self.assertIn("scanned", self.settled(self.ann, self.upload(self.ann, pdf(""))["id"])["error"])
+
+    def test_retry_after_failure_adds_no_duplicates(self):
+        FakeEmbeddings.down = True
+        with patch.object(indexing, "check_inference", return_value=(False, "Can't reach the model server.")):
+            data = pdf("Alpha improves recall.", "Beta is slower.")
+            paper = self.settled(self.ann, self.upload(self.ann, data)["id"])
+            self.assertEqual((paper["status"], paper["error"]), ("failed", "Can't reach the model server."))
+            self.ok(self.ann.post(f"/api/papers/{paper['id']}/retry"), 202)  # still down: fails again
+            self.settled(self.ann, paper["id"])
+        FakeEmbeddings.down = False
+        self.ok(self.ann.post(f"/api/papers/{paper['id']}/retry"), 202)
+        paper = self.settled(self.ann, paper["id"])
+        self.assertEqual((paper["status"], paper["error"]), ("ready", None))
+        ids = self.indexed_ids(paper)
+        self.assertEqual((len(ids), len(self.ok(self.ann.get("/api/papers")))), (2, 1))
+
+        # Re-indexing everything, as a settings change does, gives the same entries again.
+        with patch.object(library, "index_key", return_value="changed"):
+            indexing.recover()
+            indexing.wake()
+            self.wait(lambda: self.settled(self.ann, paper["id"]), "re-indexing")
+        self.assertEqual(sorted(self.indexed_ids(paper)), sorted(ids))
+
+    def test_interrupted_indexing_resumes(self):
+        from api.models import Paper
+        paper = self.ready(self.ann, "Alpha improves recall.")
+        with db.new_session() as s:
+            s.get(Paper, uuid.UUID(paper["id"])).status = "processing"
+            s.commit()
+        indexing.recover()
+        indexing.wake()
+        self.assertEqual(self.settled(self.ann, paper["id"])["status"], "ready")
+
+    def test_delete_removes_file_index_and_citations(self):
+        paper = self.ready(self.ann, "Alpha improves recall.")
+        chat = self.ask(self.ann)
+        ids = self.indexed_ids(paper)
+        self.assertTrue(ids)
+        owner = self.ok(self.ann.get("/api/auth/me"))["id"]
+        self.ok(self.ann.delete(f"/api/papers/{paper['id']}"), 204)
+        self.assertEqual(library._store(uuid.UUID(owner))._collection.get()["ids"], [])
+        self.assertFalse(storage.pdf_path(uuid.UUID(owner), uuid.UUID(paper["id"])).exists())
+        self.assertEqual(self.ok(self.ann.get(f"/api/chats/{chat['id']}"))["messages"][-1]["citations"], [])
+
+    def test_excerpts_are_located_on_the_page(self):
+        paper = self.ready(self.ann, "Intro.", "Alpha improves recall on long docu-\nments by a wide margin.")
+        locate = lambda page, t: self.ok(self.ann.get(f"/api/papers/{paper['id']}/locate", params={"page": page, "text": t}))["rects"]
+        rects = locate(2, "recall on long documents by a wide margin")
+        self.assertTrue(rects and all(0 <= v <= 1 for r in rects for v in r), rects)
+        self.assertEqual((locate(1, "Alpha improves recall"), locate(9, "Alpha")), ([], []))
+
+
+class ChatTest(ApiTest):
+    def test_answer_has_citations_of_retrieved_passages(self):
+        paper = self.ready(self.ann, "Intro text only.", "Alpha improves recall by ten points.", name="alpha.pdf")
+        FakeLLM.answer = "Alpha improves recall by ten points [1, 99]. Sure [42]."
+        chat = self.ask(self.ann, "What does Alpha improve?")
+        question, reply = chat["messages"]
+        self.assertEqual((chat["title"], question["content"], reply["status"], reply["evidence"]),
+                         ("What does Alpha improve?", "What does Alpha improve?", "complete", "cited"))
+        self.assertEqual(reply["content"], "Alpha improves recall by ten points [1]. Sure.")  # unknown markers are dropped
+        self.assertEqual(len(reply["citations"]), 1)
+        citation = reply["citations"][0]
+        self.assertEqual((citation["marker"], citation["paper"]["id"], citation["paper"]["filename"]), (1, paper["id"], "alpha.pdf"))
+        pages = {1: "Intro text only.", 2: "Alpha improves recall by ten points."}
+        self.assertEqual(citation["excerpt"], pages[citation["page"]])
+        self.assertTrue(reply["activities"])
+
+    def test_only_selected_papers_are_searched(self):
+        self.ready(self.ann, "Alpha improves recall.", name="a.pdf")
+        second = self.ready(self.ann, "Beta improves precision.", name="b.pdf")
+        chat = self.ask(self.ann, all_papers=False, paper_ids=[second["id"]])
+        self.assertEqual(chat["paper_ids"], [second["id"]])
+        self.assertEqual({c["paper"]["id"] for c in chat["messages"][-1]["citations"]}, {second["id"]})
+        self.assertNotIn("Alpha improves recall.", FakeLLM.prompts[-1])
+
+    def test_missing_evidence(self):
+        self.ready(self.ann, "Alpha improves recall.")
+        for answer, evidence in (("I couldn't find this in the uploaded papers.", "insufficient"), ("Yes, it does.", "uncited")):
+            FakeLLM.answer = answer
+            reply = self.ask(self.ann)["messages"][-1]
+            self.assertEqual((reply["evidence"], reply["citations"]), (evidence, []))
+
+    def test_failed_answer_can_be_retried(self):
+        self.ready(self.ann, "Alpha improves recall.")
+        FakeLLM.error = ConnectionError("down")
+        with patch("api.answering.check_inference", return_value=(False, "Can't reach the model server.")):
+            chat = self.ask(self.ann)
+        reply = chat["messages"][-1]
+        self.assertEqual((reply["status"], reply["error"]), ("failed", "Can't reach the model server."))
+        FakeLLM.error = None
+        self.ok(self.ann.post(f"/api/chats/{chat['id']}/messages/{reply['id']}/retry"), 202)
+        messages = self.answered(self.ann, chat["id"])["messages"]
+        self.assertEqual([(m["role"], m["status"]) for m in messages], [("user", "complete"), ("assistant", "complete")])
+        self.assertEqual(messages[-1]["id"], reply["id"])
+
+    def test_history_excludes_failures_and_old_markers(self):
+        self.ready(self.ann, "Alpha improves recall.")
+        chat = self.ask(self.ann, "First question?")
+        FakeLLM.error = RuntimeError("boom")
+        self.ask(self.ann, "Broken question?", chat["id"])
+        FakeLLM.error = None
+        self.ask(self.ann, "Second question?", chat["id"])
+        prompt = FakeLLM.prompts[-1]
+        self.assertIn("First question?", prompt)
+        self.assertIn("Assistant: Alpha improves recall.\n", prompt)
+        self.assertNotIn("Broken question?", prompt)
+
+    def test_unfinished_papers_and_answers_are_explained(self):
+        self.settled(self.ann, self.upload(self.ann, pdf(""))["id"])  # no text: indexing fails
+        chat = self.ok(self.ann.post("/api/chats", json={}), 201)
+        error = self.ok(self.ann.post(f"/api/chats/{chat['id']}/messages", json={"content": "Hi"}), 409)
+        self.assertIn("could be indexed", error["detail"])
+
+    def test_one_answer_at_a_time(self):
+        self.ready(self.ann, "Alpha improves recall.")
+        chat = self.ok(self.ann.post("/api/chats", json={}), 201)
+        with patch("api.answering.submit"):
+            send = lambda: self.ann.post(f"/api/chats/{chat['id']}/messages", json={"content": "Hi"})
+            self.assertEqual([send().status_code, send().status_code], [202, 409])
+        self.assertEqual(len(self.ok(self.ann.get(f"/api/chats/{chat['id']}"))["messages"]), 2)
+
+    def test_restart_fails_unfinished_answers(self):
+        from api import answering
+        self.ready(self.ann, "Alpha improves recall.")
+        chat = self.ok(self.ann.post("/api/chats", json={}), 201)
+        with patch("api.answering.submit"):
+            self.ok(self.ann.post(f"/api/chats/{chat['id']}/messages", json={"content": "Hi"}), 202)
+        answering.recover()
+        self.assertEqual(self.ok(self.ann.get(f"/api/chats/{chat['id']}"))["messages"][-1]["status"], "failed")
+
+    def test_chats_can_be_listed_renamed_and_deleted(self):
+        chat = self.ok(self.ann.post("/api/chats", json={"title": "Mine"}), 201)
+        self.ok(self.ann.patch(f"/api/chats/{chat['id']}", json={"title": "Renamed"}))
+        self.assertEqual([c["title"] for c in self.ok(self.ann.get("/api/chats"))], ["Renamed"])
+        self.ok(self.ann.delete(f"/api/chats/{chat['id']}"), 204)
+        self.ok(self.ann.get(f"/api/chats/{chat['id']}"), 404)
+
+
+class NoteTest(ApiTest):
+    def note(self, client=None, **body):
+        return self.ok((client or self.ann).post("/api/notes", json={"title": "N", **body}), 201)
+
+    def test_note_keeps_its_evidence_when_the_chat_is_deleted(self):
+        paper = self.ready(self.ann, "Alpha improves recall.")
+        chat = self.ask(self.ann)
+        reply = chat["messages"][-1]
+        note = self.note(body="Remember", message_id=reply["id"], citation_ids=[reply["citations"][0]["id"]] * 2)
+        self.assertEqual((note["session"]["id"], note["message"]["id"], len(note["citations"])), (chat["id"], reply["id"], 1))
+        self.ok(self.ann.delete(f"/api/chats/{chat['id']}"), 204)
+        note = self.ok(self.ann.get("/api/notes"))[0]
+        self.assertEqual((note["session"], note["message"], note["body"]), (None, None, "Remember"))
+        self.assertEqual((note["citations"][0]["paper"]["id"], note["citations"][0]["excerpt"]), (paper["id"], "Alpha improves recall."))
+
+    def test_edit_and_delete(self):
+        self.ready(self.ann, "Alpha improves recall.")
+        reply = self.ask(self.ann)["messages"][-1]
+        note = self.note(citation_ids=[reply["citations"][0]["id"]])
+        kept = note["citations"][0]["id"]
+        edited = self.ok(self.ann.patch(f"/api/notes/{note['id']}", json={"body": "More", "citation_ids": [kept]}))
+        self.assertEqual((edited["title"], edited["body"], edited["citations"][0]["id"]), ("N", "More", kept))
+        edited = self.ok(self.ann.patch(f"/api/notes/{note['id']}", json={"citation_ids": []}))
+        self.assertEqual(edited["citations"], [])
+        self.ok(self.ann.patch(f"/api/notes/{note['id']}", json={"title": " ", "body": ""}), 422)
+        self.ok(self.ann.delete(f"/api/notes/{note['id']}"), 204)
+        self.assertEqual(self.ok(self.ann.get("/api/notes")), [])
+
+    def test_links(self):
+        a, b = self.note()["id"], self.note()["id"]
+        new = lambda source, target, **k: self.ann.post("/api/links", json={
+            "source_id": source, "target_id": target, "kind": "same_dataset", "reason": "Both use MS MARCO", **k})
+        link = self.ok(new(a, b), 201)
+        self.ok(new(b, a), 409)  # same pair and kind, other direction
+        self.ok(new(a, a), 422)
+        self.ok(new(a, b, kind="related"), 422)
+        self.ok(new(a, b, kind="supports"), 201)
+        self.ok(self.ann.patch(f"/api/links/{link['id']}", json={"kind": "supports"}), 409)
+        self.ok(self.ann.patch(f"/api/links/{link['id']}", json={"status": "dismissed"}))
+        self.assertEqual([l["kind"] for l in self.ok(self.ann.get("/api/links"))], ["supports"])
+        self.assertEqual(self.ok(new(b, a), 201)["id"], link["id"])  # linking by hand revives it
+        self.ok(self.ann.delete(f"/api/notes/{a}"), 204)
+        self.assertEqual(self.ok(self.ann.get("/api/links")), [])
+
+    def test_import_of_streamlit_ideas(self):
+        from utils import helpers
+        with tempfile.TemporaryDirectory() as tmp, patch.object(helpers, "RESEARCH_IDEAS_FILE", Path(tmp) / "ideas.json"):
+            helpers.save_research_idea("Idea", "Do X", "Try Y", ["a.pdf", "a.pdf"])
+            ideas = json.loads((Path(tmp) / "ideas.json").read_text(encoding="utf-8"))
+        self.assertEqual(self.ok(self.ann.post("/api/notes/import", json=ideas)), {"imported": 1, "skipped": 0})
+        self.assertEqual(self.ok(self.ann.post("/api/notes/import", json=ideas)), {"imported": 0, "skipped": 1})
+        note = self.ok(self.ann.get("/api/notes"))[0]
+        self.assertEqual((note["title"], note["body"]), ("Idea", "Do X\n\nPotential approach:\nTry Y\n\nSources: a.pdf"))
+        self.ok(self.ann.post("/api/notes/import", json={"not": "a list"}), 422)
+
+
+class IsolationTest(ApiTest):
+    def test_two_users_never_see_each_other(self):
+        bob = self.user()
+        data = pdf("Alpha improves recall.")
+        mine = self.settled(self.ann, self.upload(self.ann, data)["id"])
+        theirs = self.settled(bob, self.upload(bob, data)["id"])  # the same file, yet a separate paper
+        self.assertNotEqual(mine["id"], theirs["id"])
+        chat = self.ask(self.ann)
+        reply = chat["messages"][-1]
+        citation = reply["citations"][0]["id"]
+        note = self.ok(self.ann.post("/api/notes", json={"title": "Private", "citation_ids": [citation]}), 201)
+        bobs_note = self.ok(bob.post("/api/notes", json={"title": "Bob"}), 201)
+
+        for method, path, body in (
+            ("GET", f"papers/{mine['id']}/file", None), ("GET", f"papers/{mine['id']}/locate?page=1&text=Alpha", None),
+            ("POST", f"papers/{mine['id']}/retry", None), ("DELETE", f"papers/{mine['id']}", None),
+            ("GET", f"chats/{chat['id']}", None), ("PATCH", f"chats/{chat['id']}", {"title": "x"}),
+            ("POST", f"chats/{chat['id']}/messages", {"content": "x"}), ("DELETE", f"chats/{chat['id']}", None),
+            ("POST", f"chats/{chat['id']}/messages/{reply['id']}/retry", None),
+            ("POST", "chats", {"all_papers": False, "paper_ids": [mine["id"]]}),
+            ("PATCH", f"notes/{note['id']}", {"title": "x"}), ("DELETE", f"notes/{note['id']}", None),
+            ("POST", "notes", {"title": "x", "session_id": chat["id"]}), ("POST", "notes", {"title": "x", "message_id": reply["id"]}),
+            ("POST", "notes", {"title": "x", "citation_ids": [citation]}),
+            ("POST", "links", {"source_id": bobs_note["id"], "target_id": note["id"], "kind": "supports", "reason": "x"}),
+        ):
+            with self.subTest(f"{method} {path}"):
+                self.ok(bob.request(method, f"/api/{path}", json=body), 404)
+        self.assertEqual([p["id"] for p in self.ok(bob.get("/api/papers"))], [theirs["id"]])
+        self.assertEqual(self.ok(bob.get("/api/chats")), [])
+        self.assertEqual([n["title"] for n in self.ok(bob.get("/api/notes"))], ["Bob"])
+
+    def test_vector_search_is_scoped(self):
+        bob = self.user()
+        mine = self.ready(self.ann, "Alpha improves recall.")
+        ann_id, bob_id = (uuid.UUID(self.ok(c.get("/api/auth/me"))["id"]) for c in (self.ann, bob))
+        paper_id = uuid.UUID(mine["id"])
+        self.assertEqual(len(library.search(ann_id, [paper_id], "alpha")), 1)
+        self.assertEqual(library.search(bob_id, [paper_id], "alpha"), [])
+        # Even with the collections mixed up, the owner filter holds for both dense and BM25 search.
+        with patch.object(library, "_store", return_value=library._store(ann_id)):
+            self.assertEqual(library.search(bob_id, [paper_id], "alpha"), [])
+
+    def test_database_refuses_references_across_owners(self):
+        from sqlalchemy.exc import IntegrityError
+        from api.models import Citation, Note
+        mine = self.ready(self.ann, "Alpha improves recall.")
+        bob_id = uuid.UUID(self.ok(self.user().get("/api/auth/me"))["id"])
+        with db.new_session() as s:
+            note = Note(owner_id=bob_id, title="x")
+            s.add(note)
+            s.flush()
+            s.add(Citation(owner_id=bob_id, paper_id=uuid.UUID(mine["id"]), note_id=note.id, marker=1,
+                           chunk_id="c", page=1, excerpt="x"))
+            with self.assertRaises(IntegrityError):
+                s.flush()
+
+
+class MigrationTest(ApiTest):
+    def test_models_match_migrations_and_can_be_rolled_back(self):
+        command.check(self.alembic)
+        command.downgrade(self.alembic, "base")
+        command.upgrade(self.alembic, "head")
+
+
+del ApiTest  # the base class has no tests of its own
+
+if __name__ == "__main__":
+    unittest.main()

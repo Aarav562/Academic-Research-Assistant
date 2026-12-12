@@ -159,3 +159,27 @@ def load_pdf_pages(data: bytes, filename: str, clean: bool = False) -> Tuple[str
         if text.strip():
             pages.append({"text": text, "page": i + 1, "source": filename, "headings": headings})
     return title, pages
+
+
+_ARXIV_STAMP = re.compile(r"arXiv:\s*(\d{2})(\d{2})\.(\d{4,5})(?:v\d+)?", re.IGNORECASE)
+_DOI = re.compile(r"\b10\.\d{4,9}/[^\s\"<>]+[^\s\"<>.,;)\]]")
+
+
+def extract_bibliography(data: bytes) -> Dict[str, Any]:
+    """Page count, plus whatever bibliographic details the file states itself.
+
+    Anything not stated is None. Authors come only from the PDF's own metadata, because
+    picking names out of first-page text gets affiliations and footnotes mixed in.
+    """
+    doc = fitz.open(stream=data, filetype="pdf")
+    first_page = doc[0].get_text("text") if len(doc) else ""
+    arxiv = _ARXIV_STAMP.search(first_page)
+    doi = _DOI.search(first_page)
+    authors = re.sub(r"\s+", " ", (doc.metadata or {}).get("author") or "").strip()
+    return {
+        "page_count": len(doc),
+        "authors": authors or None,
+        "year": 2000 + int(arxiv.group(1)) if arxiv else None,
+        "doi": doi.group(0) if doi else None,
+        "arxiv_id": f"{arxiv.group(1)}{arxiv.group(2)}.{arxiv.group(3)}" if arxiv else None,
+    }
