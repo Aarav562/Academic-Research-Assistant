@@ -207,7 +207,7 @@ def response_generator_node(state: AgentState) -> Dict[str, Any]:
     tool = state["selected_tool"]
 
     # Numbered citations only make sense for passages from the papers.
-    style = PROMPT_STYLE if tool == "search_research_papers" else "baseline"
+    style = {"web_search": "web", "direct_llm": "direct", "search_research_papers": PROMPT_STYLE}.get(tool, "baseline")
     prompt = build_answer_prompt(query, retrieved_docs, messages, style=style)
 
     response = llm.invoke(prompt)

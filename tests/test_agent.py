@@ -4,6 +4,7 @@ import unittest
 from unittest.mock import patch
 
 from agents import agent, tools
+from agents.prompts import build_answer_prompt
 
 
 class FakeLLM:
@@ -76,6 +77,16 @@ class CalculatorAnswerTest(unittest.TestCase):
         with patch.object(agent, "get_llm", return_value=FakeLLM('{"tool": "calculator"}')):
             result = agent.run_ara_agent("What is 12% of 850?", [])
         self.assertEqual(result["final_answer"], "Result of `(12 / 100 * 850)` = **102**")
+
+
+class AnswerPromptTest(unittest.TestCase):
+    def test_only_answers_from_papers_are_told_about_passages(self):
+        docs = [{"content": "Llama 2 took 3.3M GPU hours (http://x)", "metadata": {}}]
+        web = build_answer_prompt("How long?", docs, style="web")
+        self.assertIn("3.3M GPU hours", web)
+        for prompt in (web, build_answer_prompt("What is BM25?", [], style="direct")):
+            self.assertNotRegex(prompt, "(?i)passage|source file|web results:\\s*question")
+        self.assertIn("[1]", build_answer_prompt("How long?", docs, style="cited"))
 
 
 class WebSearchTest(unittest.TestCase):

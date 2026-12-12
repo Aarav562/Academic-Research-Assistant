@@ -51,6 +51,20 @@ RULES:
 5. Never invent numbers, results, citations, titles or page numbers. Be concise and precise."""
 
 
+WEB_ANSWER_PROMPT = """You are ARA, a research assistant. Answer the question from the web results below.
+
+- Say which article or site a fact comes from.
+- If the results don't answer the question, say so.
+- Never invent facts, names or numbers.
+- Start with the answer and be concise. Don't describe the results or how you searched."""
+
+DIRECT_ANSWER_PROMPT = """You are ARA, a research assistant. Answer from general knowledge, without looking anything up.
+
+- If you aren't sure of something, say so.
+- Don't cite papers or page numbers.
+- Be concise."""
+
+
 def build_answer_prompt(query: str, retrieved_docs, messages=None, style: str = "baseline") -> str:
     """Build the final answer-generation prompt (shared by the agent and eval/)."""
     messages = messages or []
@@ -59,6 +73,13 @@ def build_answer_prompt(query: str, retrieved_docs, messages=None, style: str = 
         history_str = "\n\nRecent Conversation History:\n"
         for msg in messages[-6:]:
             history_str += f"{msg['role'].capitalize()}: {msg['content']}\n"
+
+    if style in ("web", "direct"):
+        parts = [WEB_ANSWER_PROMPT if style == "web" else DIRECT_ANSWER_PROMPT, history_str.strip()]
+        if style == "web":
+            parts.append("Web results:\n" + "\n".join(doc["content"] for doc in retrieved_docs or []))
+        parts += [f"Question: {query}", "Answer:"]
+        return "\n\n".join(part for part in parts if part)
 
     if style == "cited":
         context_str = ""
