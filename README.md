@@ -136,6 +136,8 @@ ARA/
 │
 ├── eval/                         # RAG benchmark (test set, metrics, experiments, reports)
 │
+├── tests/                        # Unit and UI tests
+│
 ├── voice/                        # Voice Processing Layer
 │   ├── __init__.py
 │   ├── speech_to_text.py         # Speech recognition & Whisper handler
@@ -252,6 +254,16 @@ http://localhost:8501
 ```
 
 The application should open automatically in your default browser.
+
+---
+
+## ✅ Tests
+
+```bash
+python -m unittest discover -s tests -t .
+```
+
+The tests use stand-ins for Ollama, audio and web search, so nothing else needs to be running.
 
 ---
 

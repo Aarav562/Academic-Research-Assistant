@@ -1,8 +1,25 @@
 import json
 import os
 from datetime import datetime
-from typing import List, Dict, Any
-from utils.config import RESEARCH_IDEAS_FILE
+from typing import List, Dict, Any, Tuple
+
+import requests
+
+from utils.config import RESEARCH_IDEAS_FILE, OLLAMA_BASE_URL, LLM_MODEL, EMBEDDING_MODEL
+
+def check_ollama(timeout: float = 2.0) -> Tuple[bool, str]:
+    """Check that Ollama is running and has the configured models. Returns (ok, problem)."""
+    try:
+        response = requests.get(f"{OLLAMA_BASE_URL}/api/tags", timeout=timeout)
+        response.raise_for_status()
+        installed = {m["name"] for m in response.json().get("models", [])}
+    except Exception:
+        return False, f"Can't reach Ollama at {OLLAMA_BASE_URL}. Start it with `ollama serve`."
+
+    missing = [m for m in (LLM_MODEL, EMBEDDING_MODEL) if m not in installed and f"{m}:latest" not in installed]
+    if missing:
+        return False, "Missing Ollama model. Run: " + ", ".join(f"`ollama pull {m}`" for m in missing)
+    return True, ""
 
 def load_research_ideas() -> List[Dict[str, Any]]:
     """Load saved research ideas from local JSON file."""

@@ -18,7 +18,7 @@ Respond in JSON format:
 {
   "tool": "search_research_papers" | "calculator" | "web_search" | "direct_llm",
   "reasoning": "Brief 1-sentence explanation of why this tool was chosen.",
-  "expression": "Only when tool is calculator: the bare arithmetic expression built from the numbers in the user's question, using + - * / ** ( ). Write \\"p% of n\\" as \\"p / 100 * n\\". Otherwise an empty string."
+  "expression": "Only when tool is calculator: the bare arithmetic expression built from the numbers in the user's question, using + - * / ** sqrt( ) and parentheses. Write \\"p% of n\\" as \\"p / 100 * n\\". Otherwise an empty string."
 }"""
 
 CONDENSE_QUESTION_PROMPT = """Rewrite the user's latest message as a standalone question that can be understood \

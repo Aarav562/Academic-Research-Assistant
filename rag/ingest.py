@@ -1,5 +1,5 @@
-import time
-from typing import Any, Dict, List, Optional
+import os
+from typing import Any, Dict, List, Optional, Tuple
 
 from langchain_chroma import Chroma
 from langchain_core.documents import Document
@@ -63,32 +63,68 @@ def build_chunks(data: bytes, filename: str, settings: RAGSettings) -> List[Docu
 
 
 def index_chunks(chunks: List[Document], vectorstore: Chroma, batch_size: int = 256) -> None:
-    """Upsert chunks, replacing any previous version of the same papers."""
+    """Upsert chunks, replacing any previous version of the same papers.
+
+    Everything is embedded before the store is touched, so if Ollama fails the previous
+    version of each paper stays searchable.
+    """
     collection = vectorstore._collection
+    batches = [chunks[start : start + batch_size] for start in range(0, len(chunks), batch_size)]
+    vectors = [vectorstore.embeddings.embed_documents([c.page_content for c in batch]) for batch in batches]
+
+    new_ids = {c.metadata["chunk_id"] for c in chunks}
+    stale = []
     for source in {c.metadata["source"] for c in chunks}:
-        collection.delete(where={"source": source})
-    for start in range(0, len(chunks), batch_size):
-        batch = chunks[start : start + batch_size]
-        for attempt in range(3):  # Ollama can briefly refuse while swapping models
-            try:
-                vectorstore.add_documents(batch, ids=[c.metadata["chunk_id"] for c in batch])
-                break
-            except Exception:
-                if attempt == 2:
-                    raise
-                time.sleep(5 * (attempt + 1))
+        stale += [cid for cid in collection.get(where={"source": source}, include=[])["ids"] if cid not in new_ids]
+
+    for batch, embeddings in zip(batches, vectors):
+        collection.upsert(
+            ids=[c.metadata["chunk_id"] for c in batch],
+            embeddings=embeddings,
+            documents=[c.page_content for c in batch],
+            metadatas=[c.metadata for c in batch],
+        )
+    for start in range(0, len(stale), batch_size):
+        collection.delete(ids=stale[start : start + batch_size])
+
+
+def _unique_uploads(uploaded_files) -> List[Tuple[str, bytes]]:
+    """(filename, data) per upload: exact duplicates dropped, different files sharing a name renamed."""
+    files = []
+    for f in uploaded_files:
+        f.seek(0)  # the same upload may already have been read by an earlier attempt
+        files.append((getattr(f, "name", "uploaded_document.pdf"), f.read()))
+    original_names = {name for name, _ in files}
+    seen: Dict[str, bytes] = {}
+    for name, data in files:
+        stem, ext = os.path.splitext(name)
+        candidate, n = name, 1
+        while (candidate in seen and seen[candidate] != data) or (n > 1 and candidate in original_names):
+            n += 1
+            candidate = f"{stem} ({n}){ext}"
+        seen[candidate] = data
+    return list(seen.items())
 
 
 def process_and_index_pdfs(uploaded_files, settings: Optional[RAGSettings] = None) -> Dict[str, Any]:
-    """Process uploaded PDF files and index them into ChromaDB."""
+    """Process uploaded PDF files and index them into ChromaDB.
+
+    Files that cannot be read are reported in ``failed_files`` and do not stop the others.
+    """
     settings = settings or app_settings()
     all_chunks: List[Document] = []
     processed_files = []
+    failed_files = []
 
-    for pdf_file in uploaded_files:
-        filename = getattr(pdf_file, "name", "uploaded_document.pdf")
-        chunks = build_chunks(pdf_file.read(), filename, settings)
+    for filename, data in _unique_uploads(uploaded_files):
+        try:
+            chunks = build_chunks(data, filename, settings)
+        except Exception as e:
+            print(f"Error reading {filename}: {e}")
+            failed_files.append({"file": filename, "reason": "not a readable PDF (damaged, empty or password-protected)"})
+            continue
         if not chunks:
+            failed_files.append({"file": filename, "reason": "no text found (it may be a scanned document)"})
             continue
         processed_files.append(filename)
         all_chunks.extend(chunks)
@@ -99,4 +135,4 @@ def process_and_index_pdfs(uploaded_files, settings: Optional[RAGSettings] = Non
 
         invalidate_caches()
 
-    return {"processed_files": processed_files, "total_chunks": len(all_chunks)}
+    return {"processed_files": processed_files, "failed_files": failed_files, "total_chunks": len(all_chunks)}

@@ -1,23 +1,25 @@
 import json
+import math
 import re
 from typing import Dict, Any, List
 from langchain_ollama import ChatOllama
 from langgraph.graph import StateGraph, END
 from agents.state import AgentState
 from agents.prompts import PLANNER_PROMPT, CONDENSE_QUESTION_PROMPT, build_answer_prompt
-from agents.tools import search_research_papers_tool, safe_calculator_tool, web_search_tool
+from agents.tools import search_research_papers_tool, safe_calculator_tool, web_search_tool, numbers_in
 from utils.config import LLM_MODEL, OLLAMA_BASE_URL, PROMPT_STYLE
 
 HISTORY_TURNS = 6           # messages of history used for follow-up resolution and answering
 HISTORY_CHARS = 600         # per-message cap when condensing (long answers only need their gist)
 
 
-def get_llm(temperature: float = 0.2):
-    """Returns configured ChatOllama instance."""
+def get_llm(temperature: float = 0.2, json_mode: bool = False):
+    """Returns configured ChatOllama instance. ``json_mode`` makes Ollama emit valid JSON only."""
     return ChatOllama(
         model=LLM_MODEL,
         base_url=OLLAMA_BASE_URL,
-        temperature=temperature
+        temperature=temperature,
+        format="json" if json_mode else None
     )
 
 
@@ -42,16 +44,42 @@ def _clean_rewrite(text: str, original: str) -> str:
     return text
 
 
-_NUMBER = re.compile(r"\d+(?:\.\d+)?")
-
-
 def _numbers_from(expression: str, query: str) -> bool:
-    """True if every number in ``expression`` appears in ``query`` (100 is allowed for percentages)."""
-    nums = _NUMBER.findall(expression or "")
-    if not nums:
+    """True if ``expression`` is built from the question's own numbers.
+
+    Small models sometimes copy an example or drop an operand, so every number in the
+    question has to be used, and nothing else may appear except percentages of those
+    numbers (5% -> 1.05), the constants of common formulas, and how many numbers there
+    are (for averages).
+    """
+    used, asked = set(numbers_in(expression)), set(numbers_in(query))
+    if not used or not asked:
         return False
-    in_query = {float(n) for n in _NUMBER.findall((query or "").replace(",", ""))} | {100.0}
-    return all(float(n) in in_query for n in nums)
+    forms = {n: {n, n / 100, 1 + n / 100, 1 - n / 100} for n in asked}
+    allowed = set().union(*forms.values()) | {0.5, 1.0, 2.0, 3.0, 100.0, float(len(numbers_in(query)))}
+
+    def has(value, pool):
+        return any(math.isclose(value, p, abs_tol=1e-9) for p in pool)
+
+    return all(has(u, allowed) for u in used) and all(any(has(f, used) for f in forms[n]) for n in asked)
+
+
+TOOLS = ("search_research_papers", "calculator", "web_search", "direct_llm")
+
+
+def _parse_plan(content: str) -> Dict[str, Any]:
+    """Read the planner's JSON, or recover the chosen tool if the JSON around it is malformed."""
+    content = re.sub(r"^```(?:json)?\s*|\s*```$", "", content.strip())
+    try:
+        plan = json.loads(content)
+    except json.JSONDecodeError:
+        plan = None
+    if not isinstance(plan, dict):
+        match = re.search(r'"tool"\s*:\s*"(\w+)"', content)
+        plan = {"tool": match.group(1)} if match else {}
+    if plan.get("tool") not in TOOLS:
+        plan["tool"] = "direct_llm"
+    return plan
 
 
 def contextualize_node(state: AgentState) -> Dict[str, Any]:
@@ -81,7 +109,9 @@ def contextualize_node(state: AgentState) -> Dict[str, Any]:
 
 def planner_node(state: AgentState) -> Dict[str, Any]:
     """Analyzes query and selects the best tool."""
-    llm = get_llm()
+    # Without JSON mode, small models often close the object early and leave "expression"
+    # outside it, which used to send paper questions to direct_llm.
+    llm = get_llm(json_mode=True)
     user_query = state.get("search_query") or state["query"]
 
     prompt = f"{PLANNER_PROMPT}\n\nUser Question: {user_query}"
@@ -89,15 +119,8 @@ def planner_node(state: AgentState) -> Dict[str, Any]:
     expression = ""
     try:
         response = llm.invoke(prompt)
-        content = response.content.strip()
-        # Clean JSON markdown fences if present
-        if content.startswith("```json"):
-            content = content[7:-3].strip()
-        elif content.startswith("```"):
-            content = content[3:-3].strip()
-
-        plan = json.loads(content)
-        selected_tool = plan.get("tool", "direct_llm")
+        plan = _parse_plan(response.content)
+        selected_tool = plan["tool"]
         reasoning = plan.get("reasoning", "Routing request.")
         expression = str(plan.get("expression") or "").strip()
     except Exception:
@@ -127,14 +150,12 @@ def tool_execution_node(state: AgentState) -> Dict[str, Any]:
         activity_msg = f"✓ Searched vector store: Retrieved {len(retrieved_docs)} relevant passages"
 
     elif tool == "calculator":
-        # Prefer the planner's extracted expression, but only if it uses the question's own
-        # numbers (small models sometimes copy an example); else parse the question itself.
+        # Parsing the question is exact but only handles phrasings it fully understands; for
+        # anything else use the planner's expression, if it is built from the question's numbers.
+        res = safe_calculator_tool(query)
         expression = state.get("calc_expression", "")
-        if not _numbers_from(expression, query):
-            expression = ""
-        res = safe_calculator_tool(expression)
-        if not res["success"]:
-            res = safe_calculator_tool(query)
+        if not res["success"] and _numbers_from(expression, query):
+            res = safe_calculator_tool(expression)
         retrieved_docs = [{"content": res["result"], "metadata": {}}]
         sources = []
         activity_msg = ("✓ Executed mathematical calculation tool" if res["success"]
@@ -144,7 +165,8 @@ def tool_execution_node(state: AgentState) -> Dict[str, Any]:
         res = web_search_tool(query)
         retrieved_docs = [{"content": res["result"], "metadata": {}}]
         sources = res.get("sources", [])
-        activity_msg = f"✓ Executed web search tool: Retrieved {len(sources)} web sources"
+        activity_msg = (f"✓ Executed web search tool: Retrieved {len(sources)} web sources" if sources
+                        else "⚠ Web search returned no results")
 
     else:
         activity_msg = "✓ Formulating direct response"

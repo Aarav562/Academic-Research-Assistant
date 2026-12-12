@@ -1,0 +1,76 @@
+import sys
+import types
+import unittest
+from unittest.mock import patch
+
+from agents import agent, tools
+
+
+class FakeLLM:
+    def __init__(self, content):
+        self.content = content
+
+    def invoke(self, prompt):
+        return types.SimpleNamespace(content=self.content)
+
+
+def plan_with(content):
+    with patch.object(agent, "get_llm", return_value=FakeLLM(content)) as get_llm:
+        return agent.planner_node({"query": "q", "search_query": "q"}), get_llm
+
+
+class PlannerTest(unittest.TestCase):
+    def test_uses_json_mode(self):
+        _, get_llm = plan_with('{"tool": "direct_llm"}')
+        self.assertTrue(get_llm.call_args.kwargs.get("json_mode"))
+        self.assertEqual(agent.get_llm(json_mode=True).format, "json")
+
+    def test_recovers_tool_from_broken_json(self):
+        # What llama3.2 actually returned: "expression" outside the object
+        broken = '{\n  "tool": "search_research_papers",\n  "reasoning": "r"\n}\n\n{\n  "expression": ""\n}'
+        self.assertEqual(plan_with(broken)[0]["selected_tool"], "search_research_papers")
+
+    def test_fenced_json(self):
+        out, _ = plan_with('```json\n{"tool": "calculator", "expression": "2 * 3"}\n```')
+        self.assertEqual((out["selected_tool"], out["calc_expression"]), ("calculator", "2 * 3"))
+
+    def test_unusable_output_falls_back(self):
+        for content in ("no idea", '{"tool": "made_up"}', '{"tool": null}', "[]"):
+            with self.subTest(content):
+                self.assertEqual(plan_with(content)[0]["selected_tool"], "direct_llm")
+
+
+class CalculatorNodeTest(unittest.TestCase):
+    def run_node(self, query, expression):
+        state = {"selected_tool": "calculator", "query": query, "search_query": query, "calc_expression": expression}
+        return agent.tool_execution_node(state)["retrieved_documents"][0]["content"]
+
+    def test_question_wins_over_wrong_planner_expression(self):
+        self.assertIn("**18**", self.run_node("What is the square root of 144 plus 6?", "sqrt(144 + 6)"))
+
+    def test_planner_expression_used_when_question_is_not_understood(self):
+        self.assertIn("**96**", self.run_node("If I train 12 epochs of 8 hours, how many hours?", "12 * 8"))
+
+
+class WebSearchTest(unittest.TestCase):
+    def search(self, results):
+        class DDGS:
+            def text(self, query, max_results):
+                if isinstance(results, Exception):
+                    raise results
+                return results
+
+        with patch.object(tools, "TAVILY_API_KEY", ""), patch.dict(sys.modules, ddgs=types.SimpleNamespace(DDGS=DDGS)):
+            return tools.web_search_tool("q")
+
+    def test_fallback_returns_sources(self):
+        res = self.search([{"title": "T", "href": "http://x", "body": "B"}])
+        self.assertEqual((res["success"], res["sources"][0]["url"]), (True, "http://x"))
+
+    def test_fallback_error_is_reported(self):
+        res = self.search(RuntimeError("No results found."))
+        self.assertEqual((res["success"], res["sources"]), (False, []))
+
+
+if __name__ == "__main__":
+    unittest.main()

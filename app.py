@@ -6,7 +6,7 @@ from rag.ingest import process_and_index_pdfs
 from rag.vectorstore import clear_vectorstore, get_indexed_stats
 from agents.agent import run_ara_agent
 from utils.config import LLM_MODEL, AVAILABLE_VOICES, TAVILY_API_KEY
-from utils.helpers import load_research_ideas, save_research_idea, delete_research_idea
+from utils.helpers import load_research_ideas, save_research_idea, delete_research_idea, check_ollama
 from voice import transcribe_audio, synthesize_speech
 
 st.set_page_config(
@@ -76,6 +76,14 @@ if "last_sources" not in st.session_state:
     st.session_state.last_sources = []
 if "last_processed_audio" not in st.session_state:
     st.session_state.last_processed_audio = None
+if "index_result" not in st.session_state:
+    st.session_state.index_result = None
+
+
+@st.cache_data(ttl=15, show_spinner=False)
+def ollama_status():
+    return check_ollama()
+
 
 # --- SIDEBAR ---
 with st.sidebar:
@@ -85,7 +93,11 @@ with st.sidebar:
 
     # System Status
     st.markdown("### ⚙️ System Status")
-    st.success(f"LLM Connected (Ollama: {LLM_MODEL})")
+    ollama_ok, ollama_problem = ollama_status()
+    if ollama_ok:
+        st.success(f"LLM Connected (Ollama: {LLM_MODEL})")
+    else:
+        st.error(ollama_problem)
     
     if TAVILY_API_KEY:
         st.info("🌐 Web Search: **Tavily AI Active**")
@@ -117,9 +129,24 @@ with st.sidebar:
     if uploaded_files:
         if st.button("Process & Index Papers", type="primary", use_container_width=True):
             with st.spinner("Processing & Indexing PDFs..."):
-                res = process_and_index_pdfs(uploaded_files)
-                st.toast(f"Successfully indexed {res['total_chunks']} chunks from {len(res['processed_files'])} papers!")
+                try:
+                    st.session_state.index_result = process_and_index_pdfs(uploaded_files)
+                except Exception as e:
+                    print(f"Error indexing PDFs: {e}")
+                    st.session_state.index_result = {"error": True}
                 st.rerun()
+
+    # Shown after the rerun, so the paper counts below are already up to date
+    if index_result := st.session_state.index_result:
+        st.session_state.index_result = None
+        if index_result.get("error"):
+            st.error("Indexing failed. Papers you had already indexed were kept. Check that Ollama is running, then try again.")
+        else:
+            if index_result["processed_files"]:
+                st.success(f"Indexed {index_result['total_chunks']} chunks from "
+                           f"{len(index_result['processed_files'])} papers.")
+            for failed in index_result["failed_files"]:
+                st.warning(f"Skipped `{failed['file']}`: {failed['reason']}.")
 
     # Stats Display
     stats = get_indexed_stats()
@@ -137,7 +164,8 @@ with st.sidebar:
             st.session_state.messages = []
             st.session_state.activities = []
             st.session_state.last_sources = []
-            st.session_state.last_processed_audio = None
+            # last_processed_audio is kept: the recorder still returns the old recording,
+            # and forgetting it would ask that question again.
             st.rerun()
     with col_c2:
         if st.button("Clear KB", use_container_width=True):
@@ -241,7 +269,22 @@ if st.session_state.messages and st.session_state.messages[-1]["role"] == "user"
         
         with st.spinner("🧠 ARA Agent is researching..."):
             # Run LangGraph Agent (Routes query, RAG, tools, conversation memory)
-            agent_result = run_ara_agent(latest_user_message, st.session_state.messages[:-1])
+            history = [m for m in st.session_state.messages[:-1] if not m.get("is_error")]
+            try:
+                agent_result = run_ara_agent(latest_user_message, history)
+            except Exception as e:
+                print(f"Agent error: {e}")
+                ollama_status.clear()
+                ok, problem = ollama_status()
+                # Saved as a reply so the failed question isn't retried on every rerun
+                st.session_state.messages.append({
+                    "role": "assistant",
+                    "content": "⚠️ I couldn't answer that. " + (
+                        "Something went wrong while generating the answer." if ok else problem
+                    ) + " Please ask again once it's fixed.",
+                    "is_error": True
+                })
+                st.rerun()
             
             # Display Agent Activity Log
             activities = agent_result.get("activities", [])
