@@ -98,6 +98,12 @@ class CheckFactTest(unittest.TestCase):
             with self.subTest(fact, quote=quote):
                 self.assertIsNone(self.check(fact, quote, named))
 
+    def test_a_loose_paraphrase_is_replaced_by_the_sentence_from_the_paper(self):
+        quote = "On a GPU it is 9% faster than InferSent."
+        said = lambda fact: check_fact(fact, quote, 1, self.PASSAGES)[2]
+        self.assertEqual(said("SBERT is 9% faster than InferSent."), "SBERT is 9% faster than InferSent.")
+        self.assertEqual(said("It runs faster than InferSent, which lowers hosting costs."), f"\u201c{quote}\u201d")
+
     def test_a_missing_quote_is_fine_if_the_passage_states_the_fact(self):
         self.assertEqual(self.check("Indexing takes 3 hours on four GPUs.", "", 0), (0, "Indexing takes 3 hou"))
 

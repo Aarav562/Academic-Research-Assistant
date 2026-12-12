@@ -74,14 +74,16 @@ def resolve_facts(approaches: List[Dict[str, Any]], passages: Sequence[Dict[str,
         facts = []
         for fact in approach["facts"]:
             match = check_fact(fact["text"], fact["quote"], fact["evidence"], passages)
-            marker = None
+            marker, text = None, fact["text"]
             if match:
+                text = match[2]
                 meta = passages[match[0]]["metadata"]
                 citation = citations.setdefault((meta["chunk_id"], match[1]), {
                     "marker": len(citations) + 1, "paper_id": uuid.UUID(meta["paper_id"]), "chunk_id": meta["chunk_id"],
                     "page": meta["page"], "section": meta.get("section") or "", "excerpt": match[1]})
                 marker = citation["marker"]
-            facts.append({"text": fact["text"], "marker": marker})
+            if text not in (f["text"] for f in facts):
+                facts.append({"text": text, "marker": marker})
         if any(f["marker"] for f in facts):
             resolved.append({**{k: approach[k] for k in ("question", "why", "test")}, "facts": facts})
     return resolved, list(citations.values())

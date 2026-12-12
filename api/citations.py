@@ -31,18 +31,18 @@ def _words(text: str) -> set:
     return {w for w in _tokens(text) if len(w) > 3 or w.isdigit()}
 
 
-def pick_excerpt(content: str, claim: str, limit: int = EXCERPT_CHARS) -> str:
-    """The sentences of a passage that overlap most with the claim citing it, verbatim."""
+def pick_excerpt(content: str, claim: str, limit: int = EXCERPT_CHARS, following: bool = True) -> str:
+    """The sentence of a passage that overlaps most with the claim citing it, and what follows it, verbatim."""
     sentences = [s.strip() for s in _SENTENCE.split(passage_text(content)) if s and s.strip()]
     if not sentences:
         return ""
     wanted = _words(claim)
     best = max(range(len(sentences)), key=lambda i: (len(_words(sentences[i]) & wanted), -i))
     excerpt = sentences[best]
-    for following in sentences[best + 1:]:
-        if len(excerpt) + len(following) + 1 > limit:
+    for sentence in sentences[best + 1:] if following else ():
+        if len(excerpt) + len(sentence) + 1 > limit:
             break
-        excerpt += " " + following
+        excerpt += " " + sentence
     if len(excerpt) > limit:
         excerpt = excerpt[:limit].rsplit(" ", 1)[0]
     return excerpt
@@ -136,29 +136,34 @@ def _contains(passage: str, quote: str) -> bool:
     return max(matches, default=0) >= 0.85 * len(wanted)
 
 
-def _same_point(fact: str, quote: str) -> bool:
-    """Whether a quote can be what a fact restates: its numbers are there, and most of its words."""
+def _agreement(fact: str, quote: str) -> float:
+    """The share of a fact's words that its quote has too, or 0 if the fact has a number the quote doesn't."""
     words, quoted = _words(fact), _words(quote)
-    if not {w for w in words if w.isdigit()} <= quoted:
-        return False
+    if not words or not {w for w in words if w.isdigit()} <= quoted:
+        return 0.0
     stems = {w[:5] for w in quoted}
-    return bool(words) and sum(w[:5] in stems for w in words) >= 0.6 * len(words)
+    return sum(w[:5] in stems for w in words) / len(words)
 
 
-def check_fact(fact: str, quote: str, named: Optional[int], passages: Sequence[Dict[str, Any]]) -> Optional[Tuple[int, str]]:
-    """Find the passage that states a fact. Returns its position and the excerpt to show, or None.
+def check_fact(fact: str, quote: str, named: Optional[int], passages: Sequence[Dict[str, Any]]) -> Optional[Tuple[int, str, str]]:
+    """Find the passage that states a fact. Returns its position, the excerpt to show and the fact, or None.
 
     The quote has to be in a retrieved passage, normally the one the model named. Without a usable
     quote, the named passage still counts if it plainly states the fact itself.
+
+    Comparing words can't tell a free paraphrase from a claim the quote doesn't make. If a genuine quote
+    is on the subject but worded differently, the fact is therefore the sentence from the paper.
     """
     order = sorted(range(len(passages)), key=lambda i: i != named)
-    if _same_point(fact, quote):
+    agreement = _agreement(fact, quote)
+    if agreement >= 0.25:
         for i in order:
-            if _contains(passage_text(passages[i]["content"]), quote):
-                return i, pick_excerpt(passages[i]["content"], quote)
+            content = passages[i]["content"]
+            if _contains(passage_text(content), quote):
+                return i, pick_excerpt(content, quote), fact if agreement >= 0.6 else f"\u201c{pick_excerpt(content, quote, following=False)}\u201d"
     words = _words(fact)
     if named is not None and len(words) >= 5:
         support = _words(passage_text(passages[named]["content"]))
         if {w for w in words if w.isdigit()} <= support and len(words & support) >= 0.7 * len(words):
-            return named, pick_excerpt(passages[named]["content"], fact)
+            return named, pick_excerpt(passages[named]["content"], fact), fact
     return None

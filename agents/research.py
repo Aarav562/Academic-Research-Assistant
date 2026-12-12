@@ -180,8 +180,8 @@ EVIDENCE
 
 Propose {count} different research approaches that come out of these notes and their connections. For each one give:
 - "facts": 2 or 3 facts from the evidence that the approach builds on. "evidence" is the ID of the passage that states \
-the fact, "quote" is the sentence copied exactly from that passage, and "text" says it in your own words. For a fact that \
-no passage states, use evidence "none" and an empty quote.
+the fact, "quote" is the sentence copied exactly from that passage, and "text" restates that sentence: keep its terms and \
+add nothing to it. For a fact that no passage states, use evidence "none" and an empty quote.
 - "question": one research question or hypothesis about something these papers did not test: a new combination, \
 condition, dataset or trade-off. It must be possible that the answer is no.
 - "why": one sentence on how the question follows from the notes and their connection. Call the notes by their titles.
