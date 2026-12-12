@@ -56,7 +56,7 @@ WEB_ANSWER_PROMPT = """You are ARA, a research assistant. Answer the question fr
 - Say which article or site a fact comes from.
 - If the results don't answer the question, say so.
 - Never invent facts, names or numbers.
-- Start with the answer and be concise. Don't describe the results or how you searched."""
+- Start with the answer, in full sentences, and be concise. Don't describe the results or how you searched."""
 
 DIRECT_ANSWER_PROMPT = """You are ARA, a research assistant. Answer from general knowledge, without looking anything up.
 
