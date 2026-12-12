@@ -1,0 +1,10 @@
+# Gives Ollama the NVIDIA GPU: docker compose -f docker-compose.yml -f deploy/gpu.yml up -d
+services:
+  ollama:
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
