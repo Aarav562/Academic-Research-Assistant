@@ -9,6 +9,8 @@ RUN npm run build
 FROM python:3.12-slim
 WORKDIR /app
 ENV PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1 ARA_DATA_DIR=/data HF_HOME=/models
+# Only a proxy on a private network may tell the app the visitor's address, which limits failed logins.
+ENV FORWARDED_ALLOW_IPS=127.0.0.1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,100.64.0.0/10,fc00::/7
 
 COPY requirements.txt constraints.txt ./
 # The extra index has the CPU build of PyTorch. The default one for Linux brings several GB of GPU libraries.
@@ -32,4 +34,4 @@ HEALTHCHECK --interval=30s --timeout=5s --start-period=120s \
   CMD python -c "import os, urllib.request; urllib.request.urlopen(f'http://127.0.0.1:{os.getenv(\"PORT\", \"8000\")}/api/health')"
 
 # One process only: indexing and answering run in its background threads.
-CMD ["sh", "-c", "alembic upgrade head && exec uvicorn api.main:app --host 0.0.0.0 --port ${PORT:-8000} --proxy-headers --forwarded-allow-ips='*'"]
+CMD ["sh", "-c", "alembic upgrade head && exec uvicorn api.main:app --host 0.0.0.0 --port ${PORT:-8000}"]
