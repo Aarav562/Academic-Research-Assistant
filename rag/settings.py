@@ -64,7 +64,7 @@ class RAGSettings:
 
 
 def app_settings() -> RAGSettings:
-    """Settings used by the live Streamlit app (read from utils/config.py)."""
+    """Settings used by the web app (read from utils/config.py)."""
     from utils import config as c
 
     return RAGSettings(

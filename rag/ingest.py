@@ -1,20 +1,11 @@
-import os
-from typing import Any, Dict, List, Optional, Tuple
+from typing import List, Optional
 
 from langchain_chroma import Chroma
 from langchain_core.documents import Document
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 
-from rag.settings import RAGSettings, app_settings
+from rag.settings import RAGSettings
 from rag.text_processing import load_pdf_pages
-from rag.vectorstore import get_vectorstore
-
-
-def extract_text_from_pdf(pdf_file, clean: bool = False) -> List[Dict[str, Any]]:
-    """Extract text page by page using PyMuPDF (kept for backwards compatibility)."""
-    filename = getattr(pdf_file, "name", "uploaded_document.pdf")
-    _, pages = load_pdf_pages(pdf_file.read(), filename, clean=clean)
-    return pages
 
 
 def _section_at(headings, offset: int, carry: str) -> str:
@@ -96,53 +87,3 @@ def index_chunks(chunks: List[Document], vectorstore: Chroma, batch_size: int = 
         )
     for start in range(0, len(stale), batch_size):
         collection.delete(ids=stale[start : start + batch_size])
-
-
-def _unique_uploads(uploaded_files) -> List[Tuple[str, bytes]]:
-    """(filename, data) per upload: exact duplicates dropped, different files sharing a name renamed."""
-    files = []
-    for f in uploaded_files:
-        f.seek(0)  # the same upload may already have been read by an earlier attempt
-        files.append((getattr(f, "name", "uploaded_document.pdf"), f.read()))
-    original_names = {name for name, _ in files}
-    seen: Dict[str, bytes] = {}
-    for name, data in files:
-        stem, ext = os.path.splitext(name)
-        candidate, n = name, 1
-        while (candidate in seen and seen[candidate] != data) or (n > 1 and candidate in original_names):
-            n += 1
-            candidate = f"{stem} ({n}){ext}"
-        seen[candidate] = data
-    return list(seen.items())
-
-
-def process_and_index_pdfs(uploaded_files, settings: Optional[RAGSettings] = None) -> Dict[str, Any]:
-    """Process uploaded PDF files and index them into ChromaDB.
-
-    Files that cannot be read are reported in ``failed_files`` and do not stop the others.
-    """
-    settings = settings or app_settings()
-    all_chunks: List[Document] = []
-    processed_files = []
-    failed_files = []
-
-    for filename, data in _unique_uploads(uploaded_files):
-        try:
-            chunks = build_chunks(data, filename, settings)
-        except Exception as e:
-            print(f"Error reading {filename}: {e}")
-            failed_files.append({"file": filename, "reason": "not a readable PDF (damaged, empty or password-protected)"})
-            continue
-        if not chunks:
-            failed_files.append({"file": filename, "reason": "no text found (it may be a scanned document)"})
-            continue
-        processed_files.append(filename)
-        all_chunks.extend(chunks)
-
-    if all_chunks:
-        index_chunks(all_chunks, get_vectorstore(settings))
-        from rag.retriever import invalidate_caches
-
-        invalidate_caches()
-
-    return {"processed_files": processed_files, "failed_files": failed_files, "total_chunks": len(all_chunks)}

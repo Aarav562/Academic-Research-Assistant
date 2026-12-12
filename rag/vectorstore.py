@@ -1,5 +1,5 @@
 from pathlib import Path
-from typing import Any, Dict, Optional
+from typing import Optional
 
 from langchain_chroma import Chroma
 from rag.embeddings import get_embedding_function
@@ -27,35 +27,3 @@ def get_vectorstore(
         collection_name=collection_name or collection_name_for(settings),
         collection_metadata={"hnsw:space": "cosine"},
     )
-
-
-def clear_vectorstore() -> bool:
-    """Safely clear Chroma vectorstore contents without hitting Windows file-locking issues."""
-    try:
-        collection = get_vectorstore()._collection
-        existing_ids = collection.get(include=[])["ids"]
-        if existing_ids:
-            collection.delete(ids=existing_ids)
-        return True
-    except Exception as e:
-        print(f"Error clearing vectorstore: {e}")
-        return False
-
-
-def get_indexed_stats() -> Dict[str, Any]:
-    """Get vector store chunk count and paper statistics."""
-    try:
-        collection = get_vectorstore()._collection
-        count = collection.count()
-        sources = set()
-        if count > 0:
-            for meta in collection.get(include=["metadatas"]).get("metadatas", []):
-                if meta and "source" in meta:
-                    sources.add(meta["source"])
-        return {
-            "total_chunks": count,
-            "distinct_papers": len(sources),
-            "paper_names": list(sources),
-        }
-    except Exception:
-        return {"total_chunks": 0, "distinct_papers": 0, "paper_names": []}

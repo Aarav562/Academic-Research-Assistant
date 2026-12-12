@@ -4,7 +4,6 @@ Only the models are stand-ins. Skipped when DATABASE_URL is not set.
 """
 import io
 import json
-import os
 import tempfile
 import time
 import types
@@ -418,10 +417,9 @@ class NoteTest(ApiTest):
         self.assertEqual(self.ok(self.ann.get("/api/links")), [])
 
     def test_import_of_streamlit_ideas(self):
-        from utils import helpers
-        with tempfile.TemporaryDirectory() as tmp, patch.object(helpers, "RESEARCH_IDEAS_FILE", Path(tmp) / "ideas.json"):
-            helpers.save_research_idea("Idea", "Do X", "Try Y", ["a.pdf", "a.pdf"])
-            ideas = json.loads((Path(tmp) / "ideas.json").read_text(encoding="utf-8"))
+        # As the old app wrote data/research_ideas.json
+        ideas = [{"id": "idea_1_1718000000", "title": "Idea", "description": "Do X", "potential_approach": "Try Y",
+                  "created_at": "10 June 2024, 08:13", "sources": ["a.pdf", "a.pdf"]}]
         self.assertEqual(self.ok(self.ann.post("/api/notes/import", json=ideas)), {"imported": 1, "skipped": 0})
         self.assertEqual(self.ok(self.ann.post("/api/notes/import", json=ideas)), {"imported": 0, "skipped": 1})
         note = self.ok(self.ann.get("/api/notes"))[0]

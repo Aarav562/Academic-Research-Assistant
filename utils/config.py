@@ -10,7 +10,6 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 DATA_DIR = Path(os.getenv("ARA_DATA_DIR") or BASE_DIR / "data")
 CHROMA_DIR = DATA_DIR / "chroma"
 PAPERS_DIR = DATA_DIR / "papers"
-RESEARCH_IDEAS_FILE = DATA_DIR / "research_ideas.json"
 
 
 DATA_DIR.mkdir(parents=True, exist_ok=True)

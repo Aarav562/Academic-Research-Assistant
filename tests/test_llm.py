@@ -5,7 +5,7 @@ from unittest.mock import Mock, patch
 import requests
 
 from rag import embeddings
-from utils import llm
+from utils import helpers, llm
 
 
 class ClientTest(unittest.TestCase):
@@ -71,6 +71,23 @@ class ParseJsonTest(unittest.TestCase):
         for reply in ("", None, "no", "[1]", "{broken"):
             with self.subTest(reply):
                 self.assertIsNone(llm.parse_json_object(reply))
+
+
+class CheckOllamaTest(unittest.TestCase):
+    def check(self, *installed):
+        response = Mock(json=lambda: {"models": [{"name": n} for n in installed]})
+        names = {"LLM_PROVIDER": "ollama", "EMBEDDING_PROVIDER": "ollama", "LLM_MODEL": "llama3.2",
+                 "RESEARCH_MODEL": "llama3.2", "EMBEDDING_MODEL": "bge-m3"}
+        with patch.multiple(helpers, **names), patch("requests.get", return_value=response):
+            return helpers.check_ollama()
+
+    def test_status(self):
+        self.assertTrue(self.check("llama3.2:latest", "bge-m3:latest")[0])
+        ok, problem = self.check("llama3.2:latest")
+        self.assertFalse(ok)
+        self.assertIn("ollama pull bge-m3", problem)
+        with patch("requests.get", side_effect=requests.ConnectionError):
+            self.assertFalse(helpers.check_ollama()[0])
 
 
 if __name__ == "__main__":
