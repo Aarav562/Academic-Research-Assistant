@@ -67,7 +67,7 @@ class ClassifyLinkTest(ModelTest):
 
 class ApproachTest(ModelTest):
     def test_evidence_ids_become_positions_and_unknown_ones_are_dropped(self):
-        facts = [{"evidence": "E2", "quote": "q", "text": "known"}, {"evidence": "E9", "quote": "q", "text": "invented"},
+        facts = [{"evidence": "E2", "quote": "q", "text": "known (ref. 12)"}, {"evidence": "E9", "quote": "q", "text": "invented"},
                  {"evidence": "none", "quote": "", "text": "gap"}, {"evidence": "E1", "quote": "", "text": ""}]
         good = {"facts": facts, "question": "Q?", "why": "W", "test": "T"}
         with self.reply({"approaches": [good, {**good, "question": ""}]}):

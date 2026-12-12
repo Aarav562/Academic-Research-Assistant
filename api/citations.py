@@ -3,6 +3,7 @@ import re
 import unicodedata
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
+from agents.prompts import REFERENCE_MARKER, REFERENCE_NOTE
 from rag.text_processing import passage_text
 
 _MARKER = re.compile(r"(?P<gap>[ \t]*)\[\s*(?:passages?\s*)?"
@@ -88,6 +89,7 @@ def resolve(answer: str, passages: List[Dict[str, Any]]) -> Tuple[str, List[Dict
     A marker that doesn't match a retrieved passage is removed, never guessed at.
     """
     # "According to passage [2]": readers see citations, not passages.
+    answer = REFERENCE_NOTE.sub("", answer)
     answer = re.sub(r"\b(?:the )?passage(s?)(?=\s*\[\s*\d)", r"the source\1", answer, flags=re.IGNORECASE)
     answer = re.sub(r"(\A|[.!?]\s+|\n\s*)the source", r"\1The source", answer)
 
@@ -129,7 +131,7 @@ def resolve(answer: str, passages: List[Dict[str, Any]]) -> Tuple[str, List[Dict
 
 def _contains(passage: str, quote: str) -> bool:
     """Whether the quote is in the passage, give or take a word or two."""
-    words, wanted = _tokens(passage), _tokens(quote)
+    words, wanted = _tokens(REFERENCE_MARKER.sub("", passage)), _tokens(REFERENCE_MARKER.sub("", quote))
     if len(wanted) < 4:
         return False
     matches = (sum(a == b for a, b in zip(wanted, words[i:])) for i in range(len(words)))

@@ -3,6 +3,9 @@ import re
 # The papers' own reference markers. Left in, the model copies them and they look like our citations.
 REFERENCE_MARKER = re.compile(r"\[(\d+(?:\s*[,;\u2013-]\s*\d+)*)\]")
 
+# What the prompts turn them into. Readers have no use for it, so it is removed from what the model writes.
+REFERENCE_NOTE = re.compile(r"\s*\(refs?\. [\d\s,;\u2013-]+\)")
+
 ARA_SYSTEM_PROMPT = """You are ARA (Academic Research Assistant), an advanced AI academic research assistant.
 
 CRITICAL CONSTRAINTS:

@@ -7,7 +7,7 @@ import re
 from dataclasses import dataclass, field
 from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
 
-from agents.prompts import REFERENCE_MARKER
+from agents.prompts import REFERENCE_MARKER, REFERENCE_NOTE
 from rag.text_processing import passage_text
 from utils.config import RESEARCH_MODEL
 from utils.llm import get_llm, parse_json_object
@@ -253,7 +253,8 @@ def propose_approaches(notes: Sequence[NoteText], links: Sequence[LinkText], pas
     approaches = []
     for a in reply.get("approaches") or []:
         approach = {k: _without_ids(str(a.get(k) or ""), papers) for k in ("question", "why", "test")}
-        facts = [{"text": str(f.get("text") or f.get("quote") or "").strip(), "quote": str(f.get("quote") or "").strip(),
+        facts = [{"text": REFERENCE_NOTE.sub("", str(f.get("text") or f.get("quote") or "")).strip(),
+                  "quote": REFERENCE_NOTE.sub("", str(f.get("quote") or "")).strip(),
                   "evidence": ids.index(f["evidence"]) if f.get("evidence") in ids else None}
                  for f in a.get("facts") or []]
         if approach["question"] and approach["test"]:

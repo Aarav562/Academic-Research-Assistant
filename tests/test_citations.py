@@ -26,6 +26,9 @@ class ResolveTest(unittest.TestCase):
         self.check("A [Passage 2].", "A [1].", ["c2"])
         self.check("A [2][2].", "A [1][1].", ["c2"])
 
+    def test_the_papers_own_references_are_left_out(self):
+        self.check("FEVER (ref. 56) is hard [2]. So is NQ (ref. 3, 7).", "FEVER is hard [1]. So is NQ.", ["c2"])
+
     def test_unknown_passages_are_dropped(self):
         self.check("A [9]. B [0] [2]. C [1-9999].", "A. B [1]. C [2][1][3][4].", ["c2", "c1", "c3", "c4"])
 
@@ -87,6 +90,10 @@ class CheckFactTest(unittest.TestCase):
         self.assertEqual(self.check("SBERT is 9% faster than InferSent.", quote, 1), (1, "On a GPU it is 9% fa"))
         self.assertEqual(self.check("SBERT is 9% faster than InferSent.", quote, 0), (1, "On a GPU it is 9% fa"))  # wrong ID
         self.assertEqual(self.check("SBERT is 9% faster than InferSent.", quote, None), (1, "On a GPU it is 9% fa"))
+
+    def test_references_inside_a_quote_do_not_matter(self):
+        sentence = "LSTM [13] and gated recurrent [7] networks in particular are established in language modeling."
+        self.assertTrue(check_fact(sentence, sentence.replace(" [13]", "").replace(" [7]", ""), 0, [passage(1, sentence)]))
 
     def test_unsupported_facts_get_no_citation(self):
         for fact, quote, named in (
