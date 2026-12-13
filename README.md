@@ -9,7 +9,7 @@
 Upload PDFs, chat with them by text or voice, and open each citation at the highlighted lines.<br>
 Then connect your notes and find out what to study next.
 
-[![Checks](https://github.com/Aarav562/Academic-Voice-Research-Assistant/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/Aarav562/Academic-Voice-Research-Assistant/actions/workflows/checks.yml)
+[![Checks](https://github.com/Aarav562/Academic-Research-Assistant/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/Aarav562/Academic-Research-Assistant/actions/workflows/checks.yml)
 ![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
 ![React 19](https://img.shields.io/badge/React-19-20232A?logo=react&logoColor=61DAFB)
@@ -79,8 +79,8 @@ You need [Python 3.12](https://www.python.org/downloads/), [Node.js 24](https://
 **1. Get the code and the Python packages**
 
 ```bash
-git clone https://github.com/Aarav562/Academic-Voice-Research-Assistant.git
-cd Academic-Voice-Research-Assistant
+git clone https://github.com/Aarav562/Academic-Research-Assistant.git
+cd Academic-Research-Assistant
 
 python -m venv venv
 source venv/bin/activate          # Windows: venv\Scripts\activate
