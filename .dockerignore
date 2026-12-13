@@ -14,4 +14,5 @@ frontend/test-results
 frontend/playwright-report
 docker-compose.yml
 deploy
+docs
 *.md

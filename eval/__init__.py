@@ -1,4 +1,4 @@
-"""Offline evaluation harness for ARA's RAG pipeline. See README > Evaluation."""
+"""Offline evaluation harness for ARA's RAG pipeline. See docs/evaluation.md."""
 from pathlib import Path
 
 EVAL_DIR = Path(__file__).resolve().parent

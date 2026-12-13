@@ -1,6 +1,6 @@
 # Everything on one server: HTTPS, the app, Postgres, and Ollama for embeddings.
 # Copy deploy/.env.example to .env, fill it in, then: docker compose up -d --build
-# See README.md, "Deployment".
+# See docs/deployment.md.
 services:
   proxy:
     image: caddy:2
