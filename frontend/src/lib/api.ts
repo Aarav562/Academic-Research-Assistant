@@ -39,8 +39,21 @@ export interface Message {
   activities: string[]
   web_sources: { title: string; url: string }[]
   checks: AnswerChecks | null
+  trace?: AnswerTrace | null
   citations: Citation[]
   created_at: string
+}
+
+/** What answering took, recorded on the server. */
+export interface AnswerTrace {
+  seconds: number
+  steps: { name: string; seconds: number }[]
+  calls: { step: string; model: string; seconds: number; waited: number; tokens_in: number | null; tokens_out: number | null; error: string | null }[]
+  searches: { step: string; query: string; passages: number; best: number | null; seconds: number }[]
+  model_calls: number
+  tokens_in: number
+  tokens_out: number
+  waited: number
 }
 
 /** What checking an answer's citations found before it was saved. */

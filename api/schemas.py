@@ -47,6 +47,7 @@ class MessageOut(_Out):
     activities: List[str]
     web_sources: List[Any]
     checks: Optional[Dict[str, Any]] = None
+    trace: Optional[Dict[str, Any]] = None
     citations: List[CitationOut]
     created_at: datetime
 

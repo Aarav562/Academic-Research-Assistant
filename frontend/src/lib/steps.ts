@@ -1,4 +1,4 @@
-import { plural } from './api'
+import { plural, type AnswerTrace } from './api'
 
 const CHOICES: Record<string, string> = {
   search_research_papers: 'Chose to search your papers',
@@ -36,4 +36,34 @@ export function progress(steps: string[], papers: number): string {
     return 'Checking the citations'
   }
   return !last || last.includes('Resolved follow-up') ? 'Reading the question' : 'Writing the answer'
+}
+
+const STEP_NAMES: Record<string, string> = {
+  understand: 'Reading the question',
+  choose: 'Choosing how to answer',
+  tool: 'Searching',
+  write: 'Writing the answer',
+  check: 'Checking the citations',
+}
+
+const seconds = (s: number) => (s < 10 ? `${s.toFixed(1)} s` : `${Math.round(s)} s`)
+
+/** One line on what an answer took, e.g. "Took 34 s: 5 model calls, 12,345 tokens, 10 s waiting for the model". */
+export function traceSummary(trace: AnswerTrace): string {
+  const parts = [plural(trace.model_calls, 'model call'), `${(trace.tokens_in + trace.tokens_out).toLocaleString('en')} tokens`]
+  if (trace.waited >= 1) parts.push(`${seconds(trace.waited)} waiting for the model`)
+  return `Took ${seconds(trace.seconds)}: ${parts.join(', ')}`
+}
+
+/** Each step with its time and what it did. */
+export function traceSteps(trace: AnswerTrace): string[] {
+  return trace.steps.map((step) => {
+    const calls = trace.calls.filter((c) => c.step === step.name)
+    const searches = trace.searches.filter((s) => s.step === step.name)
+    const detail = [
+      ...searches.map((s) => `search, best match ${s.best === null ? 'none' : s.best.toFixed(2)}`),
+      ...calls.map((c) => `${c.model}${c.tokens_in !== null ? `, ${((c.tokens_in ?? 0) + (c.tokens_out ?? 0)).toLocaleString('en')} tokens` : ''}${c.waited >= 1 ? `, waited ${seconds(c.waited)}` : ''}${c.error ? `, failed (${c.error})` : ''}`),
+    ]
+    return `${STEP_NAMES[step.name] ?? step.name}: ${seconds(step.seconds)}${detail.length ? ` (${detail.join('; ')})` : ''}`
+  })
 }

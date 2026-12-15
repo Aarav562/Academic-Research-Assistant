@@ -307,6 +307,8 @@ class ChatTest(ApiTest):
         pages = {1: "Intro text only.", 2: "Alpha improves recall by ten points."}
         self.assertEqual(citation["excerpt"], pages[citation["page"]])
         self.assertTrue(reply["activities"])
+        self.assertEqual([s["name"] for s in reply["trace"]["steps"]], ["understand", "choose", "tool", "write", "check"])
+        self.assertEqual([s["query"] for s in reply["trace"]["searches"]], ["What does Alpha improve?"])
 
     def test_unbacked_sentences_are_saved_without_their_citation(self):
         self.ready(self.ann, "Alpha improves recall by ten points.")

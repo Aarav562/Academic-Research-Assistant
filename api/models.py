@@ -151,6 +151,8 @@ class Message(Base):
     web_sources: Mapped[List[Any]] = mapped_column(JSONB, default=list, server_default=text("'[]'"))
     # What checking the citations found (agents/verify.py): status, claims, unsupported, rewritten. None if not checked.
     checks: Mapped[Optional[Dict[str, Any]]] = mapped_column(JSONB)
+    # What answering took (utils/trace.py): seconds, steps, model calls with tokens, searches.
+    trace: Mapped[Optional[Dict[str, Any]]] = mapped_column(JSONB)
     created_at: Mapped[datetime] = _created()
 
     citations: Mapped[List["Citation"]] = relationship(order_by="Citation.marker", passive_deletes=True)

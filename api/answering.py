@@ -16,6 +16,7 @@ from api import library
 from api.citations import resolve, strip_markers
 from api.db import new_session
 from api.models import ChatSession, ChatSessionPaper, Citation, Message, Paper
+from utils import trace
 from utils.llm import ModelBusy, check_inference
 
 _pool = ThreadPoolExecutor(max_workers=2, thread_name_prefix="answer")
@@ -47,15 +48,16 @@ def submit(message_id: uuid.UUID) -> None:
 
 
 def _run(message_id: uuid.UUID) -> None:
-    try:
-        answer(message_id)
-    except ModelBusy as e:
-        _update_pending(message_id, status="failed", error=str(e))
-    except Exception as e:
-        print(f"Answering message {message_id} failed: {type(e).__name__}: {e}")
-        ok, problem = check_inference()
-        _update_pending(message_id, status="failed",
-                        error="Something went wrong while writing this answer." if ok else problem)
+    with trace.recording() as recorded:
+        try:
+            answer(message_id)
+        except ModelBusy as e:
+            _update_pending(message_id, status="failed", error=str(e), trace=recorded.to_dict())
+        except Exception as e:
+            print(f"Answering message {message_id} failed: {type(e).__name__}: {e}")
+            ok, problem = check_inference()
+            _update_pending(message_id, status="failed", trace=recorded.to_dict(),
+                            error="Something went wrong while writing this answer." if ok else problem)
 
 
 def _update_pending(message_id: uuid.UUID, **values) -> None:
@@ -131,5 +133,7 @@ def answer(message_id: uuid.UUID) -> None:
         message.evidence = _evidence(tool, text, passages, bool(citable), web_sources, result["activities"])
         message.web_sources = web_sources
         message.checks = checks
+        recorded = trace.current()
+        message.trace = recorded.to_dict() if recorded else None
         message.status = "complete"
         db.commit()

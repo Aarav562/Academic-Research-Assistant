@@ -1,6 +1,7 @@
 import json
 import math
 import re
+import time
 from typing import Callable, Dict, Any, List, Optional, Tuple
 from langgraph.graph import StateGraph, END
 from agents.state import AgentState
@@ -8,7 +9,7 @@ from agents.prompts import PLANNER_PROMPT, CONDENSE_QUESTION_PROMPT, RESEARCH_QU
 from agents.tools import search_research_papers_tool, safe_calculator_tool, web_search_tool, numbers_in
 from agents import verify
 from utils.config import CHECK_ANSWERS, CHECK_MODEL, CHECK_RATE_LIMIT_WAIT, PROMPT_STYLE, WEAK_SEARCH_SCORE
-from utils import config
+from utils import config, trace
 from utils.llm import ModelBusy, get_llm
 
 HISTORY_TURNS = 6           # messages of history used for follow-up resolution and answering
@@ -164,7 +165,13 @@ def _search_papers(state: AgentState, query: str) -> Tuple[List[Dict[str, Any]],
     ranks used without it don't. When neither search finds anything relevant, no passages are returned,
     so the answer says the papers don't cover the question instead of being written from unrelated text.
     """
-    passages = state["retrieve"](query)
+    def retrieve(q: str) -> List[Dict[str, Any]]:
+        started = time.monotonic()
+        found = state["retrieve"](q)
+        trace.search(q, found, time.monotonic() - started)
+        return found
+
+    passages = retrieve(query)
     if not config.USE_RERANKER or _best(passages) >= WEAK_SEARCH_SCORE:
         return passages, [f"✓ Searched vector store: Retrieved {len(passages)} relevant passages"]
 
@@ -178,7 +185,7 @@ def _search_papers(state: AgentState, query: str) -> Tuple[List[Dict[str, Any]],
     except Exception:
         reworded = ""
     if reworded and reworded.lower() != query.lower():
-        again = state["retrieve"](reworded)
+        again = retrieve(reworded)
         steps.append(f"↻ Searched again as: \"{reworded}\"")
         if _best(again) > _best(passages):
             passages = again
@@ -282,14 +289,23 @@ def check_node(state: AgentState) -> Dict[str, Any]:
     return {"final_answer": answer, "checks": checks, "activities": [step] if step else []}
 
 
+def _timed(name: str, node: Callable[[AgentState], Dict[str, Any]]) -> Callable[[AgentState], Dict[str, Any]]:
+    """The node, with its time and the model calls and searches it makes recorded under ``name``."""
+    def run(state: AgentState) -> Dict[str, Any]:
+        with trace.step(name):
+            return node(state)
+    run.__name__ = node.__name__
+    return run
+
+
 def build_ara_graph():
     workflow = StateGraph(AgentState)
 
-    workflow.add_node("contextualize", contextualize_node)
-    workflow.add_node("planner", planner_node)
-    workflow.add_node("tool_execution", tool_execution_node)
-    workflow.add_node("response_generator", response_generator_node)
-    workflow.add_node("check", check_node)
+    workflow.add_node("contextualize", _timed("understand", contextualize_node))
+    workflow.add_node("planner", _timed("choose", planner_node))
+    workflow.add_node("tool_execution", _timed("tool", tool_execution_node))
+    workflow.add_node("response_generator", _timed("write", response_generator_node))
+    workflow.add_node("check", _timed("check", check_node))
 
     workflow.set_entry_point("contextualize")
     workflow.add_edge("contextualize", "planner")

@@ -1,7 +1,7 @@
 import type { Citation } from './api'
 import { citeMarkers } from './citeMarkers'
 import { labelWidth, layoutGraph, NODE } from './graphLayout'
-import { describeStep, progress } from './steps'
+import { describeStep, progress, traceSteps, traceSummary } from './steps'
 import { mergeCitations } from './workspace'
 
 const text = (value: string) => ({ type: 'text', value })
@@ -69,3 +69,14 @@ test('removing a link leaves the other notes about where they were', () => {
 })
 
 test('an empty graph has no size', () => expect(layoutGraph([], [])).toEqual({ positions: new Map(), width: 0, height: 0 }))
+
+test('a trace reads as one line and a line per step', () => {
+  const trace = {
+    seconds: 34.2, model_calls: 2, tokens_in: 9000, tokens_out: 345, waited: 12,
+    steps: [{ name: 'tool', seconds: 10.4 }, { name: 'write', seconds: 3.21 }],
+    calls: [{ step: 'write', model: 'm', seconds: 3, waited: 0, tokens_in: 9000, tokens_out: 345, error: null }],
+    searches: [{ step: 'tool', query: 'q', passages: 8, best: 0.993, seconds: 10 }],
+  }
+  expect(traceSummary(trace)).toBe('Took 34 s: 2 model calls, 9,345 tokens, 12 s waiting for the model')
+  expect(traceSteps(trace)).toEqual(['Searching: 10 s (search, best match 0.99)', 'Writing the answer: 3.2 s (m, 9,345 tokens)'])
+})

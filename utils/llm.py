@@ -10,6 +10,7 @@ import requests
 
 from utils.config import (EMBEDDING_BASE_URL, EMBEDDING_PROVIDER, LLM_API_KEY, LLM_BASE_URL, LLM_MODEL,
                           LLM_NUM_CTX, LLM_PROVIDER, LLM_RATE_LIMIT_WAIT, OLLAMA_BASE_URL, OLLAMA_KEEP_ALIVE)
+from utils import trace
 from utils.helpers import check_ollama
 
 _DURATION = re.compile(r"(?:(\d+(?:\.\d+)?)h)?(?:(\d+(?:\.\d+)?)m(?!s))?(?:(\d+(?:\.\d+)?)s)?(?:(\d+(?:\.\d+)?)ms)?")
@@ -76,14 +77,19 @@ class _Patient:
 
     def __init__(self, llm, model: str, patience: float):
         self.llm, self.model, self.patience = llm, model, patience
+        self.waited = 0.0  # seconds the last call spent waiting before trying again
 
     def __getattr__(self, name):
         return getattr(self.llm, name)
 
+    def _sleep(self, seconds: float) -> None:
+        self.waited += seconds
+        time.sleep(seconds)
+
     def invoke(self, prompt):
         import openai
 
-        deadline, failures = time.monotonic() + self.patience, 0
+        deadline, failures, self.waited = time.monotonic() + self.patience, 0, 0.0
         while True:
             try:
                 return self.llm.invoke(prompt)
@@ -91,19 +97,40 @@ class _Patient:
                 if not isinstance(e, openai.RateLimitError) and e.status_code != 413:
                     if isinstance(e, openai.InternalServerError) and failures < CONNECTION_RETRIES:
                         failures += 1
-                        time.sleep(2 ** failures)
+                        self._sleep(2 ** failures)
                         continue
                     raise
                 wait, problem = rate_limit(e, self.model)
                 if wait is None or time.monotonic() + wait > deadline:
                     print(f"Model {self.model}: {e}")
                     raise ModelBusy(problem) from e
-                time.sleep(wait + random.uniform(0, 0.5))  # requests that waited together shouldn't return together
+                self._sleep(wait + random.uniform(0, 0.5))  # requests that waited together shouldn't return together
             except openai.APIConnectionError:  # also timeouts
                 if failures >= CONNECTION_RETRIES:
                     raise
                 failures += 1
-                time.sleep(2 ** failures)
+                self._sleep(2 ** failures)
+
+
+class _Traced:
+    """Adds each call's model, time, rate-limit waits and tokens to the trace being recorded, if any."""
+
+    def __init__(self, llm, model: str):
+        self.llm, self.model = llm, model
+
+    def __getattr__(self, name):
+        return getattr(self.llm, name)
+
+    def invoke(self, prompt):
+        started, reply, error = time.monotonic(), None, None
+        try:
+            reply = self.llm.invoke(prompt)
+            return reply
+        except BaseException as e:
+            error = e
+            raise
+        finally:
+            trace.model_call(self.model, time.monotonic() - started, getattr(self.llm, "waited", 0.0), reply, error)
 
 
 def get_llm(temperature: float = 0.2, json_mode: bool = False, schema: Optional[Dict[str, Any]] = None,
@@ -124,13 +151,13 @@ def get_llm(temperature: float = 0.2, json_mode: bool = False, schema: Optional[
             kwargs["response_format"] = {"type": "json_object"}
         chat = ChatOpenAI(model=model, base_url=LLM_BASE_URL or None, api_key=LLM_API_KEY or "none",
                           temperature=temperature, timeout=120, max_retries=0, model_kwargs=kwargs)
-        return _Patient(chat, model, LLM_RATE_LIMIT_WAIT if patience is None else patience)
+        return _Traced(_Patient(chat, model, LLM_RATE_LIMIT_WAIT if patience is None else patience), model)
 
     from langchain_ollama import ChatOllama
 
-    return ChatOllama(model=model, base_url=OLLAMA_BASE_URL, temperature=temperature, num_ctx=LLM_NUM_CTX,
-                      reasoning=False, keep_alive=OLLAMA_KEEP_ALIVE,
-                      format=schema or ("json" if json_mode else None))
+    return _Traced(ChatOllama(model=model, base_url=OLLAMA_BASE_URL, temperature=temperature, num_ctx=LLM_NUM_CTX,
+                              reasoning=False, keep_alive=OLLAMA_KEEP_ALIVE,
+                              format=schema or ("json" if json_mode else None)), model)
 
 
 def parse_json_object(text: str) -> Optional[Dict[str, Any]]:

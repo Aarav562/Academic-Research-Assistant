@@ -8,7 +8,7 @@ import { IconButton, Notice, Panel, useIsMobile } from '../components/ui'
 import { askedAloud, ListenButton, MicButton, Player, RecordingRow, useDictation } from '../components/Voice'
 import { errorText, paperName, plural, type Chat, type Message, type Paper } from '../lib/api'
 import { isIndexing, isPending, useActions, useChat, usePapers, useStatus } from '../lib/queries'
-import { describeStep, progress } from '../lib/steps'
+import { describeStep, progress, traceSteps, traceSummary } from '../lib/steps'
 import { useWorkspace } from '../lib/workspace'
 
 const STARTERS = [
@@ -224,6 +224,7 @@ function Reply({ message, chat, paperCount }: { message: Message; chat: Chat; pa
           <button type="button" className="button" disabled={retryAnswer.isPending} onClick={() => retryAnswer.mutate({ id: chat.id, messageId: message.id })}>Try again</button>
         }>
           This question wasn't answered. {retryAnswer.isError ? errorText(retryAnswer.error) : message.error}
+          {message.trace && <p className="detail">{traceSummary(message.trace)}</p>}
         </Notice>
       </div>
     )
@@ -270,6 +271,12 @@ function Reply({ message, chat, paperCount }: { message: Message; chat: Chat; pa
         <details className="steps">
           <summary>Steps</summary>
           <ol>{message.activities.map((a, i) => <li key={i}>{describeStep(a)}</li>)}</ol>
+          {message.trace && (
+            <div className="trace">
+              <p>{traceSummary(message.trace)}</p>
+              <ul>{traceSteps(message.trace).map((line, i) => <li key={i}>{line}</li>)}</ul>
+            </div>
+          )}
         </details>
       </div>
       {listening && <Player messageId={message.id} onClose={() => setListening(false)} />}
