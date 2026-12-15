@@ -75,6 +75,10 @@ RERANK_MODEL = "BAAI/bge-reranker-base"
 RERANK_FETCH = 30
 QUERY_TRANSFORM = "none"    # "none" | "multi_query" | "hyde"
 PAPER_AWARE = True          # guarantee coverage of papers named in the question, or meant by "both papers"
+# With the reranker, a search whose best passage scores below this found nothing relevant: it is worded
+# again once, and if that finds nothing either, the answer says the papers don't cover it. On LoRA and
+# ColBERT, questions the papers answer scored 0.99 or more, and questions they don't, 0.19 or less.
+WEAK_SEARCH_SCORE = 0.3
 PROMPT_STYLE = "cited"      # "baseline" | "cited" (the app needs [n] markers to resolve citations)
 # Before an answer is saved, a model checks that each cited sentence is backed by its passages (agents/verify.py),
 # and the answer is written again once if some aren't. Costs one or two more model calls per answer.

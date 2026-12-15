@@ -1,17 +1,21 @@
 import json
 import math
 import re
-from typing import Callable, Dict, Any, List, Optional
+from typing import Callable, Dict, Any, List, Optional, Tuple
 from langgraph.graph import StateGraph, END
 from agents.state import AgentState
-from agents.prompts import PLANNER_PROMPT, CONDENSE_QUESTION_PROMPT, build_answer_prompt
+from agents.prompts import PLANNER_PROMPT, CONDENSE_QUESTION_PROMPT, RESEARCH_QUERY_PROMPT, build_answer_prompt
 from agents.tools import search_research_papers_tool, safe_calculator_tool, web_search_tool, numbers_in
 from agents import verify
-from utils.config import CHECK_ANSWERS, CHECK_MODEL, CHECK_RATE_LIMIT_WAIT, PROMPT_STYLE
+from utils.config import CHECK_ANSWERS, CHECK_MODEL, CHECK_RATE_LIMIT_WAIT, PROMPT_STYLE, WEAK_SEARCH_SCORE
+from utils import config
 from utils.llm import ModelBusy, get_llm
 
 HISTORY_TURNS = 6           # messages of history used for follow-up resolution and answering
 HISTORY_CHARS = 600         # per-message cap when condensing (long answers only need their gist)
+
+# The answer already tells the reader the papers don't cover the question, so it needn't be said twice.
+_SAYS_NOT_FOUND = re.compile(r"(couldn.t|could not|can.?t|cannot|unable to|did not|didn.t) (be )?f(i|ou)nd", re.IGNORECASE)
 
 
 def _format_history(messages: List[Dict[str, Any]]) -> str:
@@ -149,6 +153,40 @@ def planner_node(state: AgentState) -> Dict[str, Any]:
         "activities": [f"✓ Understood question: Classified task as `{selected_tool}`"]
     }
 
+def _best(passages: List[Dict[str, Any]]) -> float:
+    return max((float(p.get("metadata", {}).get("score") or 0) for p in passages), default=0.0)
+
+
+def _search_papers(state: AgentState, query: str) -> Tuple[List[Dict[str, Any]], List[str]]:
+    """Search the papers. If nothing relevant turns up, word the query again once and search again.
+
+    Only with the reranker: its scores say how well a passage answers the question, while the fused
+    ranks used without it don't. When neither search finds anything relevant, no passages are returned,
+    so the answer says the papers don't cover the question instead of being written from unrelated text.
+    """
+    passages = state["retrieve"](query)
+    if not config.USE_RERANKER or _best(passages) >= WEAK_SEARCH_SCORE:
+        return passages, [f"✓ Searched vector store: Retrieved {len(passages)} relevant passages"]
+
+    steps = []
+    library = "\n".join(f"- {t}" for t in (state.get("library") or [])[:20]) or "- (titles unknown)"
+    try:
+        reworded = get_llm(temperature=0).invoke(RESEARCH_QUERY_PROMPT.format(library=library, query=query)).content
+        reworded = " ".join(reworded.strip().strip('"').split())[:300]
+    except ModelBusy:
+        raise
+    except Exception:
+        reworded = ""
+    if reworded and reworded.lower() != query.lower():
+        again = state["retrieve"](reworded)
+        steps.append(f"↻ Searched again as: \"{reworded}\"")
+        if _best(again) > _best(passages):
+            passages = again
+    if _best(passages) >= WEAK_SEARCH_SCORE:
+        return passages, steps + [f"✓ Searched vector store: Retrieved {len(passages)} relevant passages"]
+    return [], steps + ["⚠ No passage in the papers matches this question"]
+
+
 def tool_execution_node(state: AgentState) -> Dict[str, Any]:
     """Executes the chosen agent tool and captures sources."""
     tool = state["selected_tool"]
@@ -161,13 +199,14 @@ def tool_execution_node(state: AgentState) -> Dict[str, Any]:
 
     if tool == "search_research_papers":
         if state.get("retrieve"):
-            retrieved_docs = state["retrieve"](query)
+            retrieved_docs, steps = _search_papers(state, query)
             sources = [doc["metadata"] for doc in retrieved_docs]
+            activity_msg = steps
         else:
             res = search_research_papers_tool(query)
             retrieved_docs = res["chunks"]
             sources = res["sources"]
-        activity_msg = f"✓ Searched vector store: Retrieved {len(retrieved_docs)} relevant passages"
+            activity_msg = f"✓ Searched vector store: Retrieved {len(retrieved_docs)} relevant passages"
 
     elif tool == "calculator":
         # Parsing the question is exact but only handles phrasings it fully understands; for
@@ -196,7 +235,7 @@ def tool_execution_node(state: AgentState) -> Dict[str, Any]:
         "retrieved_documents": retrieved_docs,
         "sources": sources,
         "final_answer": final_answer,
-        "activities": [activity_msg]
+        "activities": activity_msg if isinstance(activity_msg, list) else [activity_msg]
     }
 
 def response_generator_node(state: AgentState) -> Dict[str, Any]:
@@ -215,7 +254,7 @@ def response_generator_node(state: AgentState) -> Dict[str, Any]:
 
     response = llm.invoke(prompt)
     answer = response.content.strip()
-    if tool == "search_research_papers" and not retrieved_docs:
+    if tool == "search_research_papers" and not retrieved_docs and not _SAYS_NOT_FOUND.search(answer[:300]):
         answer = "I searched your uploaded research papers, but couldn't find enough relevant information on this specific topic.\n\n" + answer
 
     return {

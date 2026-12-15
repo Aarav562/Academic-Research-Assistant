@@ -44,6 +44,17 @@ Latest message: {query}
 
 Return ONLY the standalone question, nothing else."""
 
+RESEARCH_QUERY_PROMPT = """A search of the user's research papers found nothing relevant for this question. \
+Write it again as one short search query in the words a research paper would use: the technical terms, \
+method, model or dataset names, and metric. Drop filler words and the user's phrasing.
+
+Papers being searched:
+{library}
+
+Question: {query}
+
+Return ONLY the search query, nothing else."""
+
 ARA_CITED_SYSTEM_PROMPT = """You are ARA (Academic Research Assistant), an expert assistant that answers questions about the user's uploaded research papers.
 
 RULES:

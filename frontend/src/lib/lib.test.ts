@@ -25,6 +25,7 @@ test('steps are reworded, and unknown ones lose only their decoration', () => {
   expect(describeStep('🧭 Classified task as `calculator`')).toBe('Chose to calculate')
   expect(describeStep('📚 Retrieved 1 relevant passages')).toBe('Found 1 passage')
   expect(describeStep('✨ Did `something` new')).toBe('Did something new')
+  expect(describeStep('↻ Searched again as: "LoRA rank"')).toBe('Found nothing relevant, so searched again for “LoRA rank”')
   expect(describeStep('⚠ Checked citations: 1 of 4 cited statements not backed by the papers'))
     .toBe('Checked the citations: 1 of 4 cited statements not backed by the papers')
 })

@@ -17,6 +17,9 @@ export function describeStep(step: string): string {
   if (passages) return `Found ${plural(Number(passages), 'passage')}`
   const pages = step.match(/Retrieved (\d+) web sources/)?.[1]
   if (pages) return `Found ${plural(Number(pages), 'web page')}`
+  const reworded = step.match(/Searched again as: "(.*)"/)?.[1]
+  if (reworded) return `Found nothing relevant, so searched again for “${reworded}”`
+  if (step.includes('No passage in the papers matches')) return 'Found no passage that matches the question'
   if (step.includes('Generated grounded answer')) return 'Wrote the answer'
   if (step.includes('Checked citations: ')) return step.replace(/^[^\w“"]+/, '').replace('Checked citations: ', 'Checked the citations: ')
   if (step.includes('Formulating direct response')) return 'Skipped the search'

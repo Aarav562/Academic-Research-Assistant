@@ -47,6 +47,62 @@ class PlannerTest(unittest.TestCase):
                 self.assertEqual(plan_with(content)[0]["selected_tool"], "direct_llm")
 
 
+def passages(*scores):
+    return [{"content": f"text {i}", "metadata": {"score": s}} for i, s in enumerate(scores)]
+
+
+class WeakSearchTest(unittest.TestCase):
+    def search(self, results, reworded="LoRA rank GPT-3", reranker=True):
+        queries = []
+
+        def retrieve(query):
+            queries.append(query)
+            return results[len(queries) - 1]
+
+        state = {"selected_tool": "search_research_papers", "query": "q", "search_query": "q",
+                 "retrieve": retrieve, "library": ["LoRA"]}
+        with patch.object(agent, "get_llm", return_value=FakeLLM(reworded)) as get_llm, \
+                patch.object(agent.config, "USE_RERANKER", reranker):
+            out = agent.tool_execution_node(state)
+        return out, queries, get_llm
+
+    def test_a_good_search_is_used_as_it_is(self):
+        out, queries, get_llm = self.search([passages(0.99, 0.5)])
+        self.assertEqual((len(out["retrieved_documents"]), queries), (2, ["q"]))
+        get_llm.assert_not_called()
+
+    def test_a_weak_search_is_worded_again_once(self):
+        out, queries, _ = self.search([passages(0.05), passages(0.97, 0.9)])
+        self.assertEqual(queries, ["q", "LoRA rank GPT-3"])
+        self.assertEqual([d["metadata"]["score"] for d in out["retrieved_documents"]], [0.97, 0.9])
+        self.assertEqual(out["activities"][0], '↻ Searched again as: "LoRA rank GPT-3"')
+
+    def test_when_both_searches_are_weak_no_passages_are_used(self):
+        out, queries, _ = self.search([passages(0.1), passages(0.2)])
+        self.assertEqual((out["retrieved_documents"], len(queries)), ([], 2))
+        self.assertEqual(out["activities"][-1], "⚠ No passage in the papers matches this question")
+
+    def test_the_same_wording_is_not_searched_twice(self):
+        _, queries, _ = self.search([passages(0.1)], reworded=' "Q" ')
+        self.assertEqual(queries, ["q"])
+
+    def test_without_the_reranker_scores_mean_nothing(self):
+        out, queries, get_llm = self.search([passages(0.03)], reranker=False)
+        self.assertEqual((len(out["retrieved_documents"]), queries), (1, ["q"]))
+        get_llm.assert_not_called()
+
+
+class NotFoundTest(unittest.TestCase):
+    def answer(self, reply):
+        state = {"query": "q", "messages": [], "selected_tool": "search_research_papers", "retrieved_documents": []}
+        with patch.object(agent, "get_llm", return_value=FakeLLM(reply)):
+            return agent.response_generator_node(state)["final_answer"]
+
+    def test_says_the_papers_dont_cover_it_once(self):
+        self.assertEqual(self.answer("I couldn't find this in the uploaded papers."), "I couldn't find this in the uploaded papers.")
+        self.assertTrue(self.answer("It is 42.").startswith("I searched your uploaded research papers, but couldn't find"))
+
+
 class CalculatorNodeTest(unittest.TestCase):
     def run_node(self, query, expression):
         state = {"selected_tool": "calculator", "query": query, "search_query": query, "calc_expression": expression}
