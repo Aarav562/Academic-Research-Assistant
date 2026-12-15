@@ -16,7 +16,7 @@ from api import library
 from api.citations import resolve, strip_markers
 from api.db import new_session
 from api.models import ChatSession, ChatSessionPaper, Citation, Message, Paper
-from utils.llm import check_inference
+from utils.llm import ModelBusy, check_inference
 
 _pool = ThreadPoolExecutor(max_workers=2, thread_name_prefix="answer")
 _NOT_FOUND = re.compile(
@@ -49,6 +49,8 @@ def submit(message_id: uuid.UUID) -> None:
 def _run(message_id: uuid.UUID) -> None:
     try:
         answer(message_id)
+    except ModelBusy as e:
+        _update_pending(message_id, status="failed", error=str(e))
     except Exception as e:
         print(f"Answering message {message_id} failed: {type(e).__name__}: {e}")
         ok, problem = check_inference()

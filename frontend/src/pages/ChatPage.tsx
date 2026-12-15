@@ -236,6 +236,9 @@ function Reply({ message, chat, paperCount }: { message: Message; chat: Chat; pa
       )}
       {message.evidence === 'uncited' && <Notice>No passage cited. Check this answer against the papers.</Notice>}
       {message.evidence === 'general' && <Notice>Answered without searching your papers.</Notice>}
+      {message.checks?.status === 'unchecked' && (
+        <Notice>The citations weren’t checked{message.checks.reason ? `: ${message.checks.reason.charAt(0).toLowerCase()}${message.checks.reason.slice(1)}` : '.'}</Notice>
+      )}
       {message.checks && message.checks.unsupported.length > 0 && (
         <Notice>
           {message.checks.unsupported.length === 1 ? 'This sentence isn’t' : 'These sentences aren’t'} backed by the passage it cited, so the citation was removed. Check {message.checks.unsupported.length === 1 ? 'it' : 'them'} against the papers.

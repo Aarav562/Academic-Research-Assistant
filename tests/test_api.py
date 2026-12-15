@@ -21,6 +21,7 @@ from sqlalchemy import create_engine, func, select, text
 
 from api import db, indexing, library, storage
 from utils import config
+from utils.llm import ModelBusy
 from voice import SpeechError
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -56,7 +57,7 @@ class FakeLLM:
         if self.schema and "verdicts" in self.schema["properties"]:
             count = self.schema["properties"]["verdicts"]["minItems"]
             return types.SimpleNamespace(content=json.dumps({"verdicts": [
-                {"statement": n, "backed_by": [] if n in FakeLLM.unsupported else list(range(1, 21)), "problem": "Not in the passage."}
+                {"statement": n, "backed_by": [] if n in FakeLLM.unsupported else [1], "problem": "Not in the passage."}
                 for n in range(1, count + 1)]}))
         FakeLLM.prompts.append(prompt)
         tool = json.dumps({"tool": "search_research_papers"})
@@ -361,6 +362,16 @@ class ChatTest(ApiTest):
         messages = self.answered(self.ann, chat["id"])["messages"]
         self.assertEqual([(m["role"], m["status"]) for m in messages], [("user", "complete"), ("assistant", "complete")])
         self.assertEqual(messages[-1]["id"], reply["id"])
+
+    def test_a_rate_limit_is_explained(self):
+        self.ready(self.ann, "Alpha improves recall.")
+        FakeLLM.error = ModelBusy("The model provider's daily limit for m is used up. It resets in about 11 hours.")
+        try:
+            reply = self.ask(self.ann)["messages"][-1]
+        finally:
+            FakeLLM.error = None
+        self.assertEqual((reply["status"], reply["error"]), ("failed", str(ModelBusy(
+            "The model provider's daily limit for m is used up. It resets in about 11 hours."))))
 
     def test_history_excludes_failures_and_old_markers(self):
         self.ready(self.ann, "Alpha improves recall.")

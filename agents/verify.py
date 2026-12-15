@@ -16,7 +16,7 @@ from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
 
 from api.citations import _MARKER, _SENTENCE, _contains, _numbers, strip_markers
 from rag.text_processing import passage_text
-from utils.llm import parse_json_object
+from utils.llm import ModelBusy, parse_json_object
 
 MAX_CLAIMS = 15  # per model call; longer answers have their first 15 cited statements checked
 PASSAGE_CHARS = 1500
@@ -26,11 +26,12 @@ Claim = Dict[str, Any]  # {"start", "end", "text", "cites": [1-based passage num
 VERIFY_PROMPT = """You check the citations in an answer about research papers.
 
 Below are numbered passages from the papers, then statements from the answer, each with the passages it cites.
-For each statement, list in "backed_by" every passage that states all of it, possibly in other words or more \
-briefly. Leave a passage out if it doesn't state some part of the statement, says something different, or \
-gives a different number, name, direction or comparison. Any passage may count, not only the cited ones. \
-If no passage states all of it, leave "backed_by" empty and say in "problem", in one short sentence, what is \
-not stated. Judge only against the passages, not against what you know.
+For each statement, list in "backed_by" the passages that state it, possibly in other words or more briefly: \
+one passage if one states all of it, or the few that state its parts between them. Prefer the cited \
+passages when they do. A passage doesn't count for a part it doesn't state, says differently, or gives a \
+different number, name, direction or comparison for. Any passage may count, not only the cited ones. \
+If some part of the statement is in no passage, leave "backed_by" empty and say in "problem", in one short \
+sentence, what is not stated. Judge only against the passages, not against what you know.
 
 Passages:
 {passages}
@@ -125,7 +126,7 @@ def _quoted(claim: Claim, passages: Sequence[Dict[str, Any]]) -> bool:
 def judge(claims: List[Claim], passages: Sequence[Dict[str, Any]], ask: Callable[[str, Dict[str, Any]], str]
           ) -> Optional[Dict[int, Dict[str, Any]]]:
     """What is wrong with each claim, by position: {"cite": [passages that state it]} when other passages
-    than the cited ones do, else {"problem": ...}. Claims that are fine are left out. None if the check failed.
+    than the cited ones state it, or are needed with them, else {"problem": ...}. Claims that are fine are left out. None if the check failed.
     """
     doubtful = [i for i, c in enumerate(claims) if not _quoted(c, passages)][:MAX_CLAIMS]
     if not doubtful:
@@ -145,9 +146,9 @@ def judge(claims: List[Claim], passages: Sequence[Dict[str, Any]], ask: Callable
             continue
         backed = sorted({n for n in v["backed_by"] if isinstance(n, int) and 1 <= n <= len(passages)})
         claim = claims[doubtful[k - 1]]
-        if set(backed) & set(claim["cites"]):
+        if backed and set(backed) <= set(claim["cites"]):
             found[doubtful[k - 1]] = {}
-        elif backed:
+        elif backed:  # other passages, or more than the cited ones, state it
             found[doubtful[k - 1]] = {"cite": backed}
         else:
             found[doubtful[k - 1]] = {"problem": str(v.get("problem") or "").strip() or "No passage states this."}
@@ -196,13 +197,18 @@ def check_answer(answer: str, passages: Sequence[Dict[str, Any]],
     claims = claims_in(answer, len(passages))
     if not claims:
         return answer, None
+    reason = "The check gave an unusable reply."
     try:
         verdicts = judge(claims, passages, ask)
-    except Exception as e:  # a failed check must not fail the answer
+    except ModelBusy as e:  # a failed check must not fail the answer
+        verdicts, reason = None, "The model's rate limit was reached."
+        print(f"Checking an answer was skipped: {e}")
+    except Exception as e:
+        verdicts, reason = None, "The check failed."
         print(f"Checking an answer failed: {type(e).__name__}: {e}")
-        verdicts = None
     if verdicts is None:
-        return answer, {"status": "unchecked", "claims": len(claims), "unsupported": [], "recited": 0, "rewritten": False}
+        return answer, {"status": "unchecked", "reason": reason, "claims": len(claims), "unsupported": [],
+                        "recited": 0, "rewritten": False}
     recited = sum("cite" in v for v in verdicts.values())
     answer, problems = _recite(answer, claims, verdicts)
     claims = claims_in(answer, len(passages))  # same statements; markers changed length
@@ -241,7 +247,7 @@ def describe(checks: Optional[Dict[str, Any]]) -> str:
     if not checks:
         return ""
     if checks["status"] == "unchecked":
-        return "⚠ Could not check the citations"
+        return f"⚠ Could not check the citations: {checks.get('reason', '').rstrip('.').lower() or 'unknown'}"
     bad, total = len(checks["unsupported"]), checks["claims"]
     again = " after rewriting the answer" if checks["rewritten"] else ""
     moved = checks.get("recited", 0)

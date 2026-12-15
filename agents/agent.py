@@ -7,8 +7,8 @@ from agents.state import AgentState
 from agents.prompts import PLANNER_PROMPT, CONDENSE_QUESTION_PROMPT, build_answer_prompt
 from agents.tools import search_research_papers_tool, safe_calculator_tool, web_search_tool, numbers_in
 from agents import verify
-from utils.config import CHECK_ANSWERS, CHECK_MODEL, PROMPT_STYLE
-from utils.llm import get_llm
+from utils.config import CHECK_ANSWERS, CHECK_MODEL, CHECK_RATE_LIMIT_WAIT, PROMPT_STYLE
+from utils.llm import ModelBusy, get_llm
 
 HISTORY_TURNS = 6           # messages of history used for follow-up resolution and answering
 HISTORY_CHARS = 600         # per-message cap when condensing (long answers only need their gist)
@@ -136,6 +136,8 @@ def planner_node(state: AgentState) -> Dict[str, Any]:
         selected_tool = plan["tool"]
         reasoning = plan.get("reasoning", "Routing request.")
         expression = str(plan.get("expression") or "").strip()
+    except ModelBusy:
+        raise  # answering without the model isn't possible either; the reader is told why
     except Exception:
         selected_tool = "direct_llm"
         reasoning = "Defaulting to direct conversation."
@@ -230,11 +232,11 @@ def check_node(state: AgentState) -> Dict[str, Any]:
     cue = "Answer (with [n] citations):"
 
     def ask(text: str, schema: Dict[str, Any]) -> str:
-        return get_llm(temperature=0, schema=schema, model=CHECK_MODEL).invoke(text).content
+        return get_llm(temperature=0, schema=schema, model=CHECK_MODEL, patience=CHECK_RATE_LIMIT_WAIT).invoke(text).content
 
     def rewrite(note: str) -> str:
         head, _, _ = prompt.rpartition(cue)
-        return get_llm().invoke(f"{head or prompt}\n{note}\n\n{cue}").content
+        return get_llm(patience=CHECK_RATE_LIMIT_WAIT).invoke(f"{head or prompt}\n{note}\n\n{cue}").content
 
     answer, checks = verify.check_answer(state["final_answer"], passages, ask, rewrite)
     step = verify.describe(checks)

@@ -46,8 +46,10 @@ export interface Message {
 /** What checking an answer's citations found before it was saved. */
 export interface AnswerChecks {
   status: 'checked' | 'unchecked'
+  reason?: string
   claims: number
   unsupported: { sentence: string; problem: string }[]
+  recited?: number
   rewritten: boolean
 }
 

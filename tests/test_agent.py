@@ -5,6 +5,7 @@ from unittest.mock import patch
 
 from agents import agent, tools
 from agents.prompts import build_answer_prompt
+from utils.llm import ModelBusy
 
 
 class FakeLLM:
@@ -34,6 +35,11 @@ class PlannerTest(unittest.TestCase):
     def test_fenced_json(self):
         out, _ = plan_with('```json\n{"tool": "calculator", "expression": "2 * 3"}\n```')
         self.assertEqual((out["selected_tool"], out["calc_expression"]), ("calculator", "2 * 3"))
+
+    def test_a_rate_limit_is_not_hidden_by_answering_without_the_papers(self):
+        busy = types.SimpleNamespace(invoke=lambda prompt: (_ for _ in ()).throw(ModelBusy("busy")))
+        with patch.object(agent, "get_llm", return_value=busy), self.assertRaises(ModelBusy):
+            agent.planner_node({"query": "q", "search_query": "q"})
 
     def test_unusable_output_falls_back(self):
         for content in ("no idea", '{"tool": "made_up"}', '{"tool": null}', "[]"):

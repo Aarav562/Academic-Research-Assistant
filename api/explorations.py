@@ -12,7 +12,7 @@ from api.citations import check_fact
 from api.db import new_session
 from api.models import Citation, Exploration, Note, NoteLink, Paper
 from api.suggestions import note_name, note_text
-from utils.llm import check_inference
+from utils.llm import ModelBusy, check_inference
 
 MAX_LINKED_NOTES = 6
 _pool = ThreadPoolExecutor(max_workers=1, thread_name_prefix="explore")
@@ -36,7 +36,7 @@ def submit(exploration_id: uuid.UUID) -> None:
 def _run(exploration_id: uuid.UUID) -> None:
     try:
         explore(exploration_id)
-    except CannotExplore as e:
+    except (CannotExplore, ModelBusy) as e:
         _fail(exploration_id, str(e))
     except Exception as e:
         print(f"Exploration {exploration_id} failed: {type(e).__name__}: {e}")

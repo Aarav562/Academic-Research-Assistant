@@ -2,6 +2,8 @@
 import unittest
 from unittest.mock import Mock, patch
 
+import httpx
+import openai
 import requests
 
 from rag import embeddings
@@ -36,6 +38,81 @@ class ClientTest(unittest.TestCase):
         with patch.multiple(embeddings, EMBEDDING_PROVIDER="openai", EMBEDDING_BASE_URL="https://models.example/v1"):
             emb = embeddings.get_embedding_function("bge-m3")
             self.assertEqual((emb.model, emb.check_embedding_ctx_length), ("bge-m3", False))
+
+
+def limited(message, status=429, **headers):
+    """A rate-limit error as the OpenAI client raises it, with Groq's wording."""
+    response = httpx.Response(status, headers=headers, request=httpx.Request("POST", "https://models.example/v1"))
+    error = openai.RateLimitError if status == 429 else openai.APIStatusError
+    return error(message, response=response, body=None)
+
+
+TPM = "Rate limit reached for model `m` on tokens per minute (TPM): Limit 8000, Used 7000, Requested 3000. Please try again in 2.3s."
+RPD = "Rate limit reached for model `m` on requests per day (RPD): Limit 100, Used 100, Requested 1. Please try again in 11h2m24s."
+
+
+class Inner:
+    def __init__(self, *outcomes):
+        self.outcomes, self.calls = list(outcomes), 0
+
+    def invoke(self, prompt):
+        self.calls += 1
+        outcome = self.outcomes.pop(0)
+        if isinstance(outcome, Exception):
+            raise outcome
+        return outcome
+
+
+class RateLimitTest(unittest.TestCase):
+    def call(self, *outcomes, patience=60):
+        inner = Inner(*outcomes)
+        with patch.object(llm.time, "sleep") as sleep, patch.object(llm.random, "uniform", return_value=0):
+            try:
+                return llm._Patient(inner, "m", patience).invoke("p"), [c.args[0] for c in sleep.call_args_list], inner.calls
+            except Exception as e:
+                return e, [c.args[0] for c in sleep.call_args_list], inner.calls
+
+    def test_waits_as_long_as_a_per_minute_limit_asks(self):
+        self.assertEqual(self.call(limited(TPM), "ok"), ("ok", [2.3], 2))
+        self.assertEqual(self.call(limited("Slow down.", **{"retry-after": "4"}), "ok"), ("ok", [4.0], 2))
+
+    def test_a_used_up_daily_limit_fails_at_once_and_says_when_it_resets(self):
+        error, slept, calls = self.call(limited(RPD), "never")
+        self.assertIsInstance(error, llm.ModelBusy)
+        self.assertEqual((slept, calls), ([], 1))
+        self.assertEqual(str(error), "The model provider's daily limit for m is used up. It resets in about 11 hours.")
+
+    def test_gives_up_when_the_wait_is_longer_than_its_patience(self):
+        error, slept, _ = self.call(limited(TPM.replace("2.3s", "40s")), "never", patience=15)
+        self.assertIsInstance(error, llm.ModelBusy)
+        self.assertEqual(slept, [])
+        self.assertIn("per-minute limit for m", str(error))
+
+    def test_a_request_too_large_for_the_limit_is_not_retried(self):
+        error, slept, _ = self.call(limited("Request too large for model `m` on tokens per minute (TPM).", status=413))
+        self.assertIsInstance(error, llm.ModelBusy)
+        self.assertEqual(slept, [])
+        self.assertIn("Choose fewer papers", str(error))
+
+    def test_dropped_connections_are_retried_twice(self):
+        dropped = openai.APIConnectionError(request=httpx.Request("POST", "https://models.example/v1"))
+        self.assertEqual(self.call(dropped, dropped, "ok"), ("ok", [2, 4], 3))
+        error, _, calls = self.call(dropped, dropped, dropped)
+        self.assertEqual((type(error), calls), (openai.APIConnectionError, 3))
+
+    def test_other_errors_are_not_retried(self):
+        bad = limited("Invalid schema.", status=400)
+        self.assertEqual(self.call(bad, "never"), (bad, [], 1))
+
+    def test_durations(self):
+        for text, seconds in (("11h2m24s", 39744), ("1m26.4s", 86.4), ("39.795s.", 39.795), ("500ms", 0.5), ("2", 2), ("x", None)):
+            with self.subTest(text):
+                self.assertEqual(llm._seconds(text), seconds)
+
+    def test_the_client_does_not_retry_by_itself(self):
+        with patch.multiple(llm, LLM_PROVIDER="openai", LLM_BASE_URL="https://models.example/v1", LLM_API_KEY="k"):
+            chat = llm.get_llm(patience=5)
+        self.assertEqual((chat.max_retries, chat.patience), (0, 5))
 
 
 class CheckInferenceTest(unittest.TestCase):

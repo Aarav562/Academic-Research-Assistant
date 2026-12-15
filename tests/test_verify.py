@@ -4,6 +4,7 @@ import unittest
 from unittest.mock import patch
 
 from agents import agent, verify
+from utils.llm import ModelBusy
 
 PASSAGES = [
     {"content": "LoRA freezes the pretrained weights and trains rank decomposition matrices.", "metadata": {}},
@@ -63,6 +64,12 @@ class CheckTest(unittest.TestCase):
         self.assertEqual((checks["claims"], checks["unsupported"], checks["recited"]), (1, [], 0))
         self.assertIn("(cites [1])", model.prompts[0])
 
+    def test_a_statement_needing_another_passage_too_cites_both(self):
+        model = Model([verdict(1, 1, 2)])
+        text, checks = verify.check_answer("LoRA freezes weights and ColBERT scores late [1].", PASSAGES, model.ask)
+        self.assertEqual((text, checks["unsupported"], checks["recited"]),
+                         ("LoRA freezes weights and ColBERT scores late [1, 2].", [], 1))
+
     def test_the_model_sees_every_passage(self):
         model = Model([verdict(1, 1)])
         verify.check_answer("LoRA keeps the original weights fixed [1].", PASSAGES, model.ask)
@@ -105,6 +112,12 @@ class CheckTest(unittest.TestCase):
             with self.subTest(reply=reply):
                 text, checks = verify.check_answer(answer, PASSAGES, Model(reply).ask)
                 self.assertEqual((text, checks["status"], checks["unsupported"]), (answer, "unchecked", []))
+
+    def test_a_rate_limit_leaves_the_answer_unchecked_and_says_why(self):
+        text, checks = verify.check_answer("LoRA trains all weights [1].", PASSAGES, Model(ModelBusy("busy")).ask)
+        self.assertEqual((text, checks["status"], checks["reason"]), ("LoRA trains all weights [1].", "unchecked",
+                                                                       "The model's rate limit was reached."))
+        self.assertEqual(verify.describe(checks), "⚠ Could not check the citations: the model's rate limit was reached")
 
     def test_a_failed_rewrite_keeps_the_first_answer(self):
         model = Model([verdict(1, problem="Wrong.")])

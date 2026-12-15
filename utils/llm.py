@@ -1,21 +1,117 @@
 """The one place that knows which server runs the models."""
 import json
+import random
 import re
+import time
 from typing import Any, Dict, Optional, Tuple
 from urllib.parse import urlsplit
 
 import requests
 
 from utils.config import (EMBEDDING_BASE_URL, EMBEDDING_PROVIDER, LLM_API_KEY, LLM_BASE_URL, LLM_MODEL,
-                          LLM_NUM_CTX, LLM_PROVIDER, OLLAMA_BASE_URL, OLLAMA_KEEP_ALIVE)
+                          LLM_NUM_CTX, LLM_PROVIDER, LLM_RATE_LIMIT_WAIT, OLLAMA_BASE_URL, OLLAMA_KEEP_ALIVE)
 from utils.helpers import check_ollama
+
+_DURATION = re.compile(r"(?:(\d+(?:\.\d+)?)h)?(?:(\d+(?:\.\d+)?)m(?!s))?(?:(\d+(?:\.\d+)?)s)?(?:(\d+(?:\.\d+)?)ms)?")
+_TRY_AGAIN = re.compile(r"try again in ([\d.hms]+)", re.IGNORECASE)
+CONNECTION_RETRIES = 2
+
+
+class ModelBusy(RuntimeError):
+    """The model server turned a request away because of a rate limit. The message is for readers."""
+
+
+def _seconds(text: Optional[str]) -> Optional[float]:
+    """"11h2m24s", "1m26.4s", "39.795s", "500ms" or "2" as seconds."""
+    if not text:
+        return None
+    text = text.strip().rstrip(".")
+    try:
+        return float(text)
+    except ValueError:
+        pass
+    m = _DURATION.fullmatch(text)
+    if not m or not any(m.groups()):
+        return None
+    h, mins, s, ms = (float(g) if g else 0.0 for g in m.groups())
+    return h * 3600 + mins * 60 + s + ms / 1000
+
+
+def _in_words(seconds: float) -> str:
+    if seconds >= 5400:
+        return f"about {round(seconds / 3600)} hours"
+    if seconds >= 90:
+        return f"about {round(seconds / 60)} minutes"
+    return "a minute"
+
+
+def rate_limit(error: Exception, model: str) -> Tuple[Optional[float], str]:
+    """How long to wait before trying again, or None if waiting won't help soon; and what to tell readers."""
+    message = str(getattr(error, "message", "") or error)
+    response = getattr(error, "response", None)
+    headers = getattr(response, "headers", None) or {}
+    said = _seconds(next(iter(_TRY_AGAIN.findall(message)), None))
+    if getattr(error, "status_code", None) == 413 or "request too large" in message.lower():
+        return None, (f"This question needs more text than the model provider allows for {model} in a minute. "
+                      "Choose fewer papers, or use a model with a higher limit.")
+    daily = "per day" in message.lower() or headers.get("x-ratelimit-remaining-requests") == "0"
+    if daily:
+        reset = said or _seconds(headers.get("x-ratelimit-reset-requests")) or 0
+        if reset <= 60:  # a daily limit that clears within the minute is worth waiting for
+            return max(reset, 1.0), ""
+        return None, f"The model provider's daily limit for {model} is used up. It resets in {_in_words(reset)}."
+    wait = said or _seconds(headers.get("retry-after")) or 5.0
+    return max(wait, 0.5), (f"The model provider's per-minute limit for {model} was reached and didn't clear "
+                            "in time. Try again in a minute.")
+
+
+class _Patient:
+    """A chat model that waits out short rate limits and retries dropped connections.
+
+    The provider's client gives up after a fixed number of quick retries, which on a free plan means either
+    failing on a limit that clears in seconds or retrying a daily limit for hours. Here a per-minute limit
+    is waited for as long as the provider asks, up to ``patience`` seconds in all, and a daily one fails at
+    once with ModelBusy, whose message says when it resets.
+    """
+
+    def __init__(self, llm, model: str, patience: float):
+        self.llm, self.model, self.patience = llm, model, patience
+
+    def __getattr__(self, name):
+        return getattr(self.llm, name)
+
+    def invoke(self, prompt):
+        import openai
+
+        deadline, failures = time.monotonic() + self.patience, 0
+        while True:
+            try:
+                return self.llm.invoke(prompt)
+            except (openai.RateLimitError, openai.APIStatusError) as e:
+                if not isinstance(e, openai.RateLimitError) and e.status_code != 413:
+                    if isinstance(e, openai.InternalServerError) and failures < CONNECTION_RETRIES:
+                        failures += 1
+                        time.sleep(2 ** failures)
+                        continue
+                    raise
+                wait, problem = rate_limit(e, self.model)
+                if wait is None or time.monotonic() + wait > deadline:
+                    print(f"Model {self.model}: {e}")
+                    raise ModelBusy(problem) from e
+                time.sleep(wait + random.uniform(0, 0.5))  # requests that waited together shouldn't return together
+            except openai.APIConnectionError:  # also timeouts
+                if failures >= CONNECTION_RETRIES:
+                    raise
+                failures += 1
+                time.sleep(2 ** failures)
 
 
 def get_llm(temperature: float = 0.2, json_mode: bool = False, schema: Optional[Dict[str, Any]] = None,
-            model: Optional[str] = None):
+            model: Optional[str] = None, patience: Optional[float] = None):
     """Chat model for the configured provider.
 
-    ``json_mode`` asks for valid JSON; ``schema`` (a JSON schema) also fixes its shape.
+    ``json_mode`` asks for valid JSON; ``schema`` (a JSON schema) also fixes its shape. ``patience`` is how
+    many seconds in all a call may wait out rate limits (default LLM_RATE_LIMIT_WAIT) before ModelBusy.
     """
     model = model or LLM_MODEL
     if LLM_PROVIDER == "openai":
@@ -26,8 +122,9 @@ def get_llm(temperature: float = 0.2, json_mode: bool = False, schema: Optional[
             kwargs["response_format"] = {"type": "json_schema", "json_schema": {"name": "reply", "schema": schema}}
         elif json_mode:
             kwargs["response_format"] = {"type": "json_object"}
-        return ChatOpenAI(model=model, base_url=LLM_BASE_URL or None, api_key=LLM_API_KEY or "none",
-                          temperature=temperature, timeout=300, max_retries=2, model_kwargs=kwargs)
+        chat = ChatOpenAI(model=model, base_url=LLM_BASE_URL or None, api_key=LLM_API_KEY or "none",
+                          temperature=temperature, timeout=120, max_retries=0, model_kwargs=kwargs)
+        return _Patient(chat, model, LLM_RATE_LIMIT_WAIT if patience is None else patience)
 
     from langchain_ollama import ChatOllama
 

@@ -13,7 +13,7 @@ from api.db import get_db
 from api.models import Note, NoteLink, User
 from api.routes.common import owned
 from api.schemas import LinkOut
-from utils.llm import check_inference
+from utils.llm import ModelBusy, check_inference
 
 router = APIRouter(prefix="/api/links", tags=["links"])
 
@@ -82,6 +82,8 @@ def suggest(body: SuggestIn, user: User = Depends(current_user), db: Session = D
         owned(db, Note, body.note_id, user, "Note")
     try:
         return suggestions.suggest_links(db, user.id, body.note_id)
+    except ModelBusy as e:
+        raise HTTPException(503, str(e))
     except Exception as e:
         print(f"Suggesting links failed: {type(e).__name__}: {e}")
         ok, problem = check_inference()

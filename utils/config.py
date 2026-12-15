@@ -46,6 +46,9 @@ EMBED_QUERIES_ON_CPU = _flag("EMBED_QUERIES_ON_CPU", True)
 # 0.62. A lower value finds more links and takes longer. Other embedding models need another value.
 LINK_MIN_SIMILARITY = float(os.getenv("LINK_MIN_SIMILARITY", "0.55"))
 OLLAMA_KEEP_ALIVE = int(os.getenv("OLLAMA_KEEP_ALIVE", "1800"))  # seconds a model stays loaded
+# OpenAI-compatible servers only. How many seconds a model call may wait out per-minute rate limits before
+# it gives up and the reader is told the model is busy. A daily limit that is used up fails at once.
+LLM_RATE_LIMIT_WAIT = float(os.getenv("LLM_RATE_LIMIT_WAIT", "60"))
 
 # --- Web app ---
 DATABASE_URL = os.getenv("DATABASE_URL", "")
@@ -77,6 +80,8 @@ PROMPT_STYLE = "cited"      # "baseline" | "cited" (the app needs [n] markers to
 # and the answer is written again once if some aren't. Costs one or two more model calls per answer.
 CHECK_ANSWERS = _flag("CHECK_ANSWERS", True)
 CHECK_MODEL = os.getenv("CHECK_MODEL", "") or LLM_MODEL
+# The check is optional, so it waits less for rate limits: past this, the answer is saved unchecked.
+CHECK_RATE_LIMIT_WAIT = float(os.getenv("CHECK_RATE_LIMIT_WAIT", "15"))
 
 
 # --- Voice ---
