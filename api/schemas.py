@@ -1,7 +1,7 @@
 """Response bodies shared by several routes."""
 import uuid
 from datetime import datetime
-from typing import Any, List, Optional
+from typing import Any, Dict, List, Optional
 
 from pydantic import BaseModel, ConfigDict
 
@@ -46,6 +46,7 @@ class MessageOut(_Out):
     evidence: Optional[str]
     activities: List[str]
     web_sources: List[Any]
+    checks: Optional[Dict[str, Any]] = None
     citations: List[CitationOut]
     created_at: datetime
 

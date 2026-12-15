@@ -83,10 +83,11 @@ def _cite_uncited(answer: str, passage_words: List[set]) -> str:
     return "".join(out)
 
 
-def resolve(answer: str, passages: List[Dict[str, Any]]) -> Tuple[str, List[Dict[str, Any]]]:
+def resolve(answer: str, passages: List[Dict[str, Any]], add_missing: bool = True) -> Tuple[str, List[Dict[str, Any]]]:
     """Returns the answer with markers renumbered 1, 2, ... in reading order, and their citations.
 
-    A marker that doesn't match a retrieved passage is removed, never guessed at.
+    A marker that doesn't match a retrieved passage is removed, never guessed at. With ``add_missing``,
+    an answer without markers gets them where a passage plainly says the same thing.
     """
     # "According to passage [2]": readers see citations, not passages.
     answer = REFERENCE_NOTE.sub("", answer)
@@ -94,7 +95,7 @@ def resolve(answer: str, passages: List[Dict[str, Any]]) -> Tuple[str, List[Dict
     answer = re.sub(r"(\A|[.!?]\s+|\n\s*)the source", r"\1The source", answer)
 
     passage_words = [_words(passage_text(p["content"])) for p in passages]
-    if passages and not any(1 <= n <= len(passages) for m in _MARKER.finditer(answer) for n in _numbers(m.group("numbers"))):
+    if add_missing and passages and not any(1 <= n <= len(passages) for m in _MARKER.finditer(answer) for n in _numbers(m.group("numbers"))):
         answer = _cite_uncited(strip_markers(answer), passage_words)
 
     sentence_ends = [m.start() for m in _SENTENCE.finditer(answer)] + [len(answer)]

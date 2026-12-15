@@ -43,15 +43,21 @@ class FakeLLM:
     """Plans a paper search, then replies with ``answer``."""
 
     answer = "Alpha improves recall [1]."
+    unsupported: set = set()  # statements, counted from 1, that the citation check finds backed by no passage
     prompts: list = []
     error = None
 
-    def __init__(self, json_mode=False):
-        self.json_mode = json_mode
+    def __init__(self, json_mode=False, schema=None):
+        self.json_mode, self.schema = json_mode, schema
 
     def invoke(self, prompt):
         if FakeLLM.error:
             raise FakeLLM.error
+        if self.schema and "verdicts" in self.schema["properties"]:
+            count = self.schema["properties"]["verdicts"]["minItems"]
+            return types.SimpleNamespace(content=json.dumps({"verdicts": [
+                {"statement": n, "backed_by": [] if n in FakeLLM.unsupported else list(range(1, 21)), "problem": "Not in the passage."}
+                for n in range(1, count + 1)]}))
         FakeLLM.prompts.append(prompt)
         tool = json.dumps({"tool": "search_research_papers"})
         return types.SimpleNamespace(content=tool if self.json_mode else FakeLLM.answer)
@@ -87,7 +93,7 @@ class ApiTest(unittest.TestCase):
         cls.enter(patch("rag.vectorstore.get_embedding_function", lambda *a: FakeEmbeddings()))
         cls.enter(patch.object(config, "USE_RERANKER", False))
         cls.enter(patch("voice.speech_to_text.warm_up"))
-        cls.enter(patch("agents.agent.get_llm", lambda temperature=0.2, json_mode=False, **k: FakeLLM(json_mode)))
+        cls.enter(patch("agents.agent.get_llm", lambda temperature=0.2, json_mode=False, schema=None, **k: FakeLLM(json_mode, schema)))
         for cached in (db.get_engine, db._session_factory, library._store):
             cached.cache_clear()
             cls.addClassCleanup(cached.cache_clear)
@@ -300,6 +306,19 @@ class ChatTest(ApiTest):
         pages = {1: "Intro text only.", 2: "Alpha improves recall by ten points."}
         self.assertEqual(citation["excerpt"], pages[citation["page"]])
         self.assertTrue(reply["activities"])
+
+    def test_unbacked_sentences_are_saved_without_their_citation(self):
+        self.ready(self.ann, "Alpha improves recall by ten points.")
+        FakeLLM.answer, FakeLLM.unsupported = "Alpha improves recall [1]. Alpha was made in 1999 [1].", {2}
+        try:
+            reply = self.ask(self.ann)["messages"][-1]
+        finally:
+            FakeLLM.unsupported = set()
+        self.assertEqual(reply["content"], "Alpha improves recall [1]. Alpha was made in 1999.")
+        self.assertEqual((reply["checks"]["status"], reply["checks"]["claims"], reply["checks"]["rewritten"]), ("checked", 2, False))
+        self.assertEqual(reply["checks"]["unsupported"], [{"sentence": "Alpha was made in 1999.", "problem": "Not in the passage."}])
+        self.assertEqual(len(reply["citations"]), 1)
+        self.assertIn("Checked citations: 1 of 2", reply["activities"][-1])
 
     def test_only_selected_papers_are_searched(self):
         self.ready(self.ann, "Alpha improves recall.", name="a.pdf")

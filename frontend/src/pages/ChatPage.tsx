@@ -236,6 +236,14 @@ function Reply({ message, chat, paperCount }: { message: Message; chat: Chat; pa
       )}
       {message.evidence === 'uncited' && <Notice>No passage cited. Check this answer against the papers.</Notice>}
       {message.evidence === 'general' && <Notice>Answered without searching your papers.</Notice>}
+      {message.checks && message.checks.unsupported.length > 0 && (
+        <Notice>
+          {message.checks.unsupported.length === 1 ? 'This sentence isn’t' : 'These sentences aren’t'} backed by the passage it cited, so the citation was removed. Check {message.checks.unsupported.length === 1 ? 'it' : 'them'} against the papers.
+          <ul className="unsupported">
+            {message.checks.unsupported.map((u, i) => <li key={i}>“{u.sentence}” <span className="detail">{u.problem}</span></li>)}
+          </ul>
+        </Notice>
+      )}
       {message.citations.length > 0 && (
         <Sources citations={message.citations} onAdd={(c) => attach({ citations: [c], session })} />
       )}

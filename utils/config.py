@@ -73,6 +73,10 @@ RERANK_FETCH = 30
 QUERY_TRANSFORM = "none"    # "none" | "multi_query" | "hyde"
 PAPER_AWARE = True          # guarantee coverage of papers named in the question, or meant by "both papers"
 PROMPT_STYLE = "cited"      # "baseline" | "cited" (the app needs [n] markers to resolve citations)
+# Before an answer is saved, a model checks that each cited sentence is backed by its passages (agents/verify.py),
+# and the answer is written again once if some aren't. Costs one or two more model calls per answer.
+CHECK_ANSWERS = _flag("CHECK_ANSWERS", True)
+CHECK_MODEL = os.getenv("CHECK_MODEL", "") or LLM_MODEL
 
 
 # --- Voice ---

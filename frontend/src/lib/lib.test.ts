@@ -25,12 +25,16 @@ test('steps are reworded, and unknown ones lose only their decoration', () => {
   expect(describeStep('🧭 Classified task as `calculator`')).toBe('Chose to calculate')
   expect(describeStep('📚 Retrieved 1 relevant passages')).toBe('Found 1 passage')
   expect(describeStep('✨ Did `something` new')).toBe('Did something new')
+  expect(describeStep('⚠ Checked citations: 1 of 4 cited statements not backed by the papers'))
+    .toBe('Checked the citations: 1 of 4 cited statements not backed by the papers')
 })
 
 test('the waiting line follows the last finished step', () => {
   expect(progress([], 2)).toBe('Reading the question')
   expect(progress(['Classified task as `search_research_papers`'], 2)).toBe('Searching 2 papers')
   expect(progress(['Classified task as `search_research_papers`', 'Retrieved 6 relevant passages'], 2)).toBe('Writing the answer')
+  expect(progress(['Classified task as `search_research_papers`', 'Retrieved 6 relevant passages', '✓ Generated grounded answer'], 2)).toBe('Checking the citations')
+  expect(progress(['Classified task as `direct_llm`', '✓ Generated grounded answer'], 2)).toBe('Writing the answer')
 })
 
 test('the same passage is attached to a note once', () => {

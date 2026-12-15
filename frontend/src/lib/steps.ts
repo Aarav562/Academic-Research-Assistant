@@ -18,6 +18,7 @@ export function describeStep(step: string): string {
   const pages = step.match(/Retrieved (\d+) web sources/)?.[1]
   if (pages) return `Found ${plural(Number(pages), 'web page')}`
   if (step.includes('Generated grounded answer')) return 'Wrote the answer'
+  if (step.includes('Checked citations: ')) return step.replace(/^[^\w“"]+/, '').replace('Checked citations: ', 'Checked the citations: ')
   if (step.includes('Formulating direct response')) return 'Skipped the search'
   return step.replace(/^[^\w“"]+/, '').replaceAll('`', '')
 }
@@ -28,5 +29,8 @@ export function progress(steps: string[], papers: number): string {
   if (last.includes('`search_research_papers`')) return papers ? `Searching ${plural(papers, 'paper')}` : 'Searching your papers'
   if (last.includes('`web_search`')) return 'Searching the web'
   if (last.includes('`calculator`')) return 'Calculating'
+  if (last.includes('Generated grounded answer') && steps.some((s) => s.includes('`search_research_papers`'))) {
+    return 'Checking the citations'
+  }
   return !last || last.includes('Resolved follow-up') ? 'Reading the question' : 'Writing the answer'
 }

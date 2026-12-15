@@ -105,8 +105,10 @@ def answer(message_id: uuid.UUID) -> None:
     tool, text = result["selected_tool"], result["final_answer"]
     passages = result["retrieved_documents"] if tool == "search_research_papers" else []
     citations: List[Dict[str, Any]] = []
+    checks = result.get("checks")
     if passages:
-        text, citations = resolve(text, passages)
+        # Sentences the check found unsupported lost their markers; they must not get new ones by word matching.
+        text, citations = resolve(text, passages, add_missing=not (checks and checks["unsupported"]))
         for c in citations:
             c["paper_id"] = uuid.UUID(c["paper_id"])
     web_sources = [{"title": s["source"], "url": s["url"]} for s in result["sources"]
@@ -126,5 +128,6 @@ def answer(message_id: uuid.UUID) -> None:
         message.content = text
         message.evidence = _evidence(tool, text, passages, bool(citable), web_sources, result["activities"])
         message.web_sources = web_sources
+        message.checks = checks
         message.status = "complete"
         db.commit()

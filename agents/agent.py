@@ -6,7 +6,8 @@ from langgraph.graph import StateGraph, END
 from agents.state import AgentState
 from agents.prompts import PLANNER_PROMPT, CONDENSE_QUESTION_PROMPT, build_answer_prompt
 from agents.tools import search_research_papers_tool, safe_calculator_tool, web_search_tool, numbers_in
-from utils.config import PROMPT_STYLE
+from agents import verify
+from utils.config import CHECK_ANSWERS, CHECK_MODEL, PROMPT_STYLE
 from utils.llm import get_llm
 
 HISTORY_TURNS = 6           # messages of history used for follow-up resolution and answering
@@ -220,6 +221,25 @@ def response_generator_node(state: AgentState) -> Dict[str, Any]:
         "activities": ["✓ Generated grounded answer"]
     }
 
+def check_node(state: AgentState) -> Dict[str, Any]:
+    """Checks that each cited sentence is backed by its passages, rewriting the answer once if not."""
+    passages = state.get("retrieved_documents", [])
+    if not CHECK_ANSWERS or state["selected_tool"] != "search_research_papers" or not passages:
+        return {"activities": []}
+    prompt = build_answer_prompt(state["query"], passages, state.get("messages", []), style=PROMPT_STYLE)
+    cue = "Answer (with [n] citations):"
+
+    def ask(text: str, schema: Dict[str, Any]) -> str:
+        return get_llm(temperature=0, schema=schema, model=CHECK_MODEL).invoke(text).content
+
+    def rewrite(note: str) -> str:
+        head, _, _ = prompt.rpartition(cue)
+        return get_llm().invoke(f"{head or prompt}\n{note}\n\n{cue}").content
+
+    answer, checks = verify.check_answer(state["final_answer"], passages, ask, rewrite)
+    step = verify.describe(checks)
+    return {"final_answer": answer, "checks": checks, "activities": [step] if step else []}
+
 
 def build_ara_graph():
     workflow = StateGraph(AgentState)
@@ -228,12 +248,14 @@ def build_ara_graph():
     workflow.add_node("planner", planner_node)
     workflow.add_node("tool_execution", tool_execution_node)
     workflow.add_node("response_generator", response_generator_node)
+    workflow.add_node("check", check_node)
 
     workflow.set_entry_point("contextualize")
     workflow.add_edge("contextualize", "planner")
     workflow.add_edge("planner", "tool_execution")
     workflow.add_edge("tool_execution", "response_generator")
-    workflow.add_edge("response_generator", END)
+    workflow.add_edge("response_generator", "check")
+    workflow.add_edge("check", END)
 
     return workflow.compile()
 
@@ -257,6 +279,7 @@ def run_ara_agent(query: str, conversation_history: list,
         "final_answer": "",
         "retrieve": retrieve,
         "library": library or [],
+        "checks": None,
     }
 
     final_state = initial_state

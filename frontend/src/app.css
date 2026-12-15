@@ -76,6 +76,8 @@ label { font-size: 14px; }
   display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
   padding: 8px 12px; font-size: 14px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface);
 }
+.notice .unsupported { margin: 6px 0 0; padding-left: 18px; }
+.notice .unsupported li + li { margin-top: 4px; }
 .notice.error { border-color: #e5b5b1; background: var(--danger-soft); }
 .working::after { content: ''; display: inline-block; width: 1.2em; text-align: left; animation: dots 1.6s steps(1) infinite; }
 @keyframes dots { 0% { content: ''; } 25% { content: '.'; } 50% { content: '..'; } 75% { content: '...'; } }

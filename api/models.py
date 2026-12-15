@@ -5,7 +5,7 @@ through (id, owner_id), so Postgres itself refuses a reference to another user's
 """
 import uuid
 from datetime import datetime, timezone
-from typing import Any, List, Optional
+from typing import Any, Dict, List, Optional
 
 from sqlalchemy import (BigInteger, Boolean, CheckConstraint, DateTime, Float, ForeignKey, ForeignKeyConstraint,
                         Identity, Index, Integer, String, UniqueConstraint, func, text)
@@ -149,6 +149,8 @@ class Message(Base):
     evidence: Mapped[Optional[str]] = mapped_column(String(20))
     activities: Mapped[List[str]] = mapped_column(JSONB, default=list, server_default=text("'[]'"))
     web_sources: Mapped[List[Any]] = mapped_column(JSONB, default=list, server_default=text("'[]'"))
+    # What checking the citations found (agents/verify.py): status, claims, unsupported, rewritten. None if not checked.
+    checks: Mapped[Optional[Dict[str, Any]]] = mapped_column(JSONB)
     created_at: Mapped[datetime] = _created()
 
     citations: Mapped[List["Citation"]] = relationship(order_by="Citation.marker", passive_deletes=True)

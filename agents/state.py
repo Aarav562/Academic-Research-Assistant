@@ -14,3 +14,4 @@ class AgentState(TypedDict):
     final_answer: str
     retrieve: Optional[Callable[[str], List[Dict[str, Any]]]]  # paper search limited to what the user may see
     library: List[str]       # titles of the papers being searched, so the planner can route to them
+    checks: Optional[Dict[str, Any]]  # what checking the citations found (agents/verify.py), or None

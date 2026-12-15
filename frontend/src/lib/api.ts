@@ -38,8 +38,17 @@ export interface Message {
   evidence: Evidence | null
   activities: string[]
   web_sources: { title: string; url: string }[]
+  checks: AnswerChecks | null
   citations: Citation[]
   created_at: string
+}
+
+/** What checking an answer's citations found before it was saved. */
+export interface AnswerChecks {
+  status: 'checked' | 'unchecked'
+  claims: number
+  unsupported: { sentence: string; problem: string }[]
+  rewritten: boolean
 }
 
 export interface ChatSummary {
