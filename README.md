@@ -1,13 +1,12 @@
 <div align="center">
 
-<img src="frontend/public/icon.svg" width="76" alt="">
+<img src="docs/images/sign-in.webp" alt="ARA's sign-in page: the name and the line 'Upload your papers, ask about them by text or voice, and check every answer on the page it came from' over a drawing of papers with one highlighted passage, beside the sign-in form">
 
 # ARA, the Academic Research Assistant
 
-**Ask your papers a question. Check the answer on the page it came from.**
+**Ask your papers a question. Each citation opens the PDF at the highlighted lines.**
 
-Upload PDFs, chat with them by text or voice, and open each citation at the highlighted lines.<br>
-Then connect your notes and find out what to study next.
+Write notes while you read, connect them, and find out what to study next.
 
 [![Checks](https://github.com/Aarav562/Academic-Research-Assistant/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/Aarav562/Academic-Research-Assistant/actions/workflows/checks.yml)
 ![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
@@ -20,12 +19,6 @@ Then connect your notes and find out what to study next.
 
 </div>
 
-<br>
-
-![A question about the ColBERT paper, its answer with yellow citation numbers, and the PDF beside it, opened at page 5 with the cited lines highlighted](docs/images/chat.webp)
-
-<p align="center"><em>Click a yellow number, and the paper opens beside the answer with the cited lines marked.</em></p>
-
 ## Features
 
 ### Collect your papers
@@ -33,6 +26,12 @@ Then connect your notes and find out what to study next.
 Drop in PDFs and ARA prepares them for search. It picks up the title, the year and the arXiv or DOI link, and tells you why if a file can't be read. Ask about your whole library or only the papers you choose.
 
 ![The Papers page, a list of papers with year, page count, arXiv link and the status Ready](docs/images/papers.webp)
+
+### Ask, and check the source
+
+Ask about one paper or compare several. Click a yellow number in the answer, and the paper opens beside it with the cited lines marked.
+
+![A question about the ColBERT paper, its answer with yellow citation numbers, and the PDF beside it, opened at page 5 with the cited lines highlighted](docs/images/chat.webp)
 
 ### Write notes while you read
 
