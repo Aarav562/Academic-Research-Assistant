@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
+import { PaperScene } from '../components/PaperScene'
 import { Notice } from '../components/ui'
 import { api, errorText, type User } from '../lib/api'
 
@@ -17,22 +18,34 @@ export function LoginPage() {
 
   return (
     <main className="login">
-      <form onSubmit={(e) => { e.preventDefault(); submit.mutate(new FormData(e.currentTarget)) }}>
-        <h1>{creating ? 'Create an account' : 'Sign in to ARA'}</h1>
-        <label>Email<input name="email" type="email" autoComplete="email" required autoFocus /></label>
-        <label>
-          Password
-          <input name="password" type="password" required minLength={creating ? 8 : 1} maxLength={200} autoComplete={creating ? 'new-password' : 'current-password'} aria-describedby={creating ? 'password-rule' : undefined} />
-          {creating && <span id="password-rule" className="detail">At least 8 characters</span>}
-        </label>
-        {submit.isError && <Notice tone="error">{errorText(submit.error)}</Notice>}
-        <button type="submit" className="button primary" disabled={submit.isPending}>{creating ? 'Create account' : 'Sign in'}</button>
-        {(creating || config?.signup_allowed) && (
-          <button type="button" className="button quiet" onClick={() => { setCreating(!creating); submit.reset() }}>
-            {creating ? 'I already have an account' : 'Create an account'}
-          </button>
-        )}
-      </form>
+      <section className="login-intro">
+        <PaperScene />
+        <div className="login-words">
+          <h1>ARA</h1>
+          <p className="login-name">Academic Research Assistant</p>
+          <p>Upload your papers, ask about them by text or voice, and check every answer <mark>on the page it came from.</mark></p>
+        </div>
+      </section>
+      <section className="login-account">
+        <form onSubmit={(e) => { e.preventDefault(); submit.mutate(new FormData(e.currentTarget)) }}>
+          <h2>{creating ? 'Create an account' : 'Sign in'}</h2>
+          <label>Email<input name="email" type="email" autoComplete="email" required autoFocus /></label>
+          <label>
+            <span className="login-password">Password{creating && <span className="detail">At least 8 characters</span>}</span>
+            <input name="password" type="password" required minLength={creating ? 8 : 1} maxLength={200} autoComplete={creating ? 'new-password' : 'current-password'} />
+          </label>
+          {submit.isError && <Notice tone="error">{errorText(submit.error)}</Notice>}
+          <button type="submit" className="button primary" disabled={submit.isPending}>{creating ? 'Create account' : 'Sign in'}</button>
+          {(creating || config?.signup_allowed) && (
+            <p className="login-switch">
+              {creating ? 'Already have an account?' : 'New to ARA?'}
+              <button type="button" className="text-button" onClick={() => { setCreating(!creating); submit.reset() }}>
+                {creating ? 'Sign in' : 'Create an account'}
+              </button>
+            </p>
+          )}
+        </form>
+      </section>
     </main>
   )
 }
