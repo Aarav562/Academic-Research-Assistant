@@ -32,3 +32,7 @@ frontend/node_modules/
 frontend/dist/
 frontend/test-results/
 frontend/playwright-report/
+
+# Claude Code (personal)
+CLAUDE.local.md
+.claude/settings.local.json

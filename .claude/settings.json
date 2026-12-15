@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "allow": [
+      "Bash(python -m unittest:*)",
+      "Bash(./venv/Scripts/python.exe -m unittest:*)",
+      "Bash(venv/Scripts/python.exe -m unittest:*)",
+      "Bash(./venv/bin/python -m unittest:*)",
+      "Bash(python -m eval.compare:*)",
+      "Bash(npm test:*)",
+      "Bash(npm run build:*)",
+      "Bash(npx tsc --noEmit:*)",
+      "Bash(npx vitest run:*)",
+      "Bash(git status:*)",
+      "Bash(git diff:*)",
+      "Bash(git log:*)",
+      "Bash(git show:*)",
+      "Bash(alembic current:*)",
+      "Bash(alembic history:*)"
+    ],
+    "deny": [
+      "Read(./.env)",
+      "Read(./deploy/.env)",
+      "Edit(./.env)",
+      "Edit(./deploy/.env)",
+      "Bash(cat .env:*)",
+      "Edit(./venv/**)",
+      "Edit(./frontend/node_modules/**)",
+      "Edit(./frontend/dist/**)"
+    ]
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          { "type": "command", "command": "python \"$CLAUDE_PROJECT_DIR/.claude/hooks/harness.py\" status", "timeout": 15 }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          { "type": "command", "command": "python \"$CLAUDE_PROJECT_DIR/.claude/hooks/harness.py\" guard", "timeout": 10 }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          { "type": "command", "command": "python \"$CLAUDE_PROJECT_DIR/.claude/hooks/harness.py\" track", "timeout": 10 }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          { "type": "command", "command": "python \"$CLAUDE_PROJECT_DIR/.claude/hooks/harness.py\" check", "timeout": 600 }
+        ]
+      }
+    ]
+  }
+}
