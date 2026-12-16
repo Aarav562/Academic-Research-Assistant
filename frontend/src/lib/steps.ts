@@ -55,11 +55,12 @@ export function traceSummary(trace: AnswerTrace): string {
   return `Took ${seconds(trace.seconds)}: ${parts.join(', ')}`
 }
 
-/** Each step with its time and what it did. */
+/** Each step with its time and what it did. Steps that were skipped, such as the check of an uncited answer, are left out. */
 export function traceSteps(trace: AnswerTrace): string[] {
-  return trace.steps.map((step) => {
+  return trace.steps.flatMap((step) => {
     const calls = trace.calls.filter((c) => c.step === step.name)
     const searches = trace.searches.filter((s) => s.step === step.name)
+    if (!calls.length && !searches.length && step.seconds < 0.1) return []
     const detail = [
       ...searches.map((s) => `search, best match ${s.best === null ? 'none' : s.best.toFixed(2)}`),
       ...calls.map((c) => `${c.model}${c.tokens_in !== null ? `, ${((c.tokens_in ?? 0) + (c.tokens_out ?? 0)).toLocaleString('en')} tokens` : ''}${c.waited >= 1 ? `, waited ${seconds(c.waited)}` : ''}${c.error ? `, failed (${c.error})` : ''}`),

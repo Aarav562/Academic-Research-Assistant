@@ -73,7 +73,7 @@ test('an empty graph has no size', () => expect(layoutGraph([], [])).toEqual({ p
 test('a trace reads as one line and a line per step', () => {
   const trace = {
     seconds: 34.2, model_calls: 2, tokens_in: 9000, tokens_out: 345, waited: 12,
-    steps: [{ name: 'tool', seconds: 10.4 }, { name: 'write', seconds: 3.21 }],
+    steps: [{ name: 'understand', seconds: 0 }, { name: 'tool', seconds: 10.4 }, { name: 'write', seconds: 3.21 }],
     calls: [{ step: 'write', model: 'm', seconds: 3, waited: 0, tokens_in: 9000, tokens_out: 345, error: null }],
     searches: [{ step: 'tool', query: 'q', passages: 8, best: 0.993, seconds: 10 }],
   }
