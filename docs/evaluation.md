@@ -62,12 +62,23 @@ ARA's retrieval pipeline was benchmarked and tuned with the `eval/` package. The
 2. Embeddings switched to `bge-m3`.
 3. MMR with λ = 0.7 (adopted at step E5). Once hybrid retrieval was added in E6, the fused path stopped using MMR, so it has no effect on the shipped pipeline. It only applies if you turn off both hybrid and the reranker.
 4. Hybrid BM25 + dense retrieval with Reciprocal Rank Fusion.
-5. `bge-reranker-base` cross-encoder reranking.
+5. `bge-reranker-base` cross-encoder reranking of the top 15 fused passages (30 until December 2026, see below).
 6. A "Paper: … | Section: …" header on every chunk.
 
 Multi-query rewriting, HyDE, paper-aware retrieval, other chunk sizes and other embedding models were also tested, but not adopted: they either didn't help or the gain wasn't worth the extra latency.
 
 **Want faster answers?** Set `USE_RERANKER=false` in `.env`. Retrieval drops from about 10 s to about 0.1 s on CPU. Recall@8 stays at 72.9%, still a significant gain over the original, but ranking gets somewhat worse.
+
+**Reranking 15 passages instead of 30 (December 2026).** The reranker scores each passage that hybrid search returns, so it costs time in proportion to how many it gets. We ran the retrieval benchmark with it scoring the top 15 instead of 30, back to back on the same laptop:
+
+| Metric | 30 passages | 15 passages | Δ |
+|---|---|---|---|
+| Recall@8 | 76.4% | 75.7% | −0.7 pts (not significant) |
+| MRR@8 | 67.8% | 67.9% | +0.2 pts (not significant) |
+| Hit@1 | 57.1% | 57.1% | 0 |
+| Retrieval latency | 21.6 s | 12.2 s | **−9.5 s, −44%** (significant) |
+
+The laptop was short of memory, so both times are about twice those above. The relative saving is what counts. Two cheaper options were also tried and not adopted: `cross-encoder/ms-marco-MiniLM-L-6-v2` as the reranker (3.6 s, but Recall@8 fell to 69.3%), and no reranker (0.4 s, but Hit@1 fell to 47.1%). The shipped config now uses 15.
 
 <details>
 <summary><b>More comparison charts</b> (retrieval only, 70 answerable questions)</summary>

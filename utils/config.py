@@ -72,7 +72,7 @@ FETCH_K = 20
 USE_HYBRID = True           # BM25 + dense with Reciprocal Rank Fusion
 USE_RERANKER = _flag("USE_RERANKER", True)  # cross-encoder reranking (~10 s/query on CPU; False = faster, slightly worse ranking)
 RERANK_MODEL = "BAAI/bge-reranker-base"
-RERANK_FETCH = 30
+RERANK_FETCH = 15          # passages the reranker scores; 15 kept E8's quality at about half the time of 30
 QUERY_TRANSFORM = "none"    # "none" | "multi_query" | "hyde"
 PAPER_AWARE = True          # guarantee coverage of papers named in the question, or meant by "both papers"
 # With the reranker, a search whose best passage scores below this found nothing relevant: it is worded
