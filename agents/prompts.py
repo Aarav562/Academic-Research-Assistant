@@ -1,5 +1,7 @@
 import re
 
+from utils.untrusted import UNTRUSTED_REMINDER, UNTRUSTED_RULE, untrusted
+
 # The papers' own reference markers. Left in, the model copies them and they look like our citations.
 REFERENCE_MARKER = re.compile(r"\[(\d+(?:\s*[,;\u2013-]\s*\d+)*)\]")
 
@@ -48,6 +50,8 @@ RESEARCH_QUERY_PROMPT = """A search of the user's research papers found nothing 
 Write it again as one short search query in the words a research paper would use: the technical terms, \
 method, model or dataset names, and metric. Drop filler words and the user's phrasing.
 
+{rule}
+
 Papers being searched:
 {library}
 
@@ -89,16 +93,16 @@ def build_answer_prompt(query: str, retrieved_docs, messages=None, style: str = 
             history_str += f"{msg['role'].capitalize()}: {msg['content']}\n"
 
     if style in ("web", "direct"):
-        parts = [WEB_ANSWER_PROMPT if style == "web" else DIRECT_ANSWER_PROMPT, history_str.strip()]
+        parts = [f"{WEB_ANSWER_PROMPT}\n\n{UNTRUSTED_RULE}" if style == "web" else DIRECT_ANSWER_PROMPT, history_str.strip()]
         if style == "web":
-            parts.append("Web results:\n" + "\n".join(doc["content"] for doc in retrieved_docs or []))
+            parts.append("Web results:\n" + untrusted("\n".join(doc["content"] for doc in retrieved_docs or []))
+                         + f"\n\n{UNTRUSTED_REMINDER}")
         parts += [f"Question: {query}", "Answer:"]
         return "\n\n".join(part for part in parts if part)
 
     if style == "cited":
         context_str = ""
         if retrieved_docs:
-            context_str = "\n\nContext passages (most relevant first):\n"
             for idx, doc in enumerate(retrieved_docs, 1):
                 meta = doc.get("metadata", {})
                 title = meta.get("title") or meta.get("source", "Unknown File")
@@ -106,13 +110,19 @@ def build_answer_prompt(query: str, retrieved_docs, messages=None, style: str = 
                     f"[{idx}] (Paper: {title} | File: {meta.get('source', 'Unknown')} | "
                     f"Page: {meta.get('page', 'N/A')})\n{REFERENCE_MARKER.sub(r'(ref. \1)', doc['content'])}\n\n"
                 )
+            context_str = (f"Context passages (most relevant first):\n{untrusted(context_str)}\n\n"
+                           f"{UNTRUSTED_REMINDER}\n")
         return f"""{ARA_CITED_SYSTEM_PROMPT}
+
+{UNTRUSTED_RULE}
 {history_str}
 {context_str}
 Question: {query}
 
 Answer (with [n] citations):"""
 
+    # The original prompt, kept as it was so the benchmark's baseline stays comparable. It doesn't mark
+    # outside text, so the app must not use it for papers or web results.
     context_str = ""
     if retrieved_docs:
         context_str = "\n\nRetrieved Context Passages:\n"

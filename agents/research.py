@@ -11,6 +11,7 @@ from agents.prompts import REFERENCE_MARKER, REFERENCE_NOTE
 from rag.text_processing import passage_text
 from utils.config import RESEARCH_MODEL
 from utils.llm import get_llm, parse_json_object
+from utils.untrusted import UNTRUSTED_RULE, untrusted
 
 _WORD = re.compile(r"\w+")
 _NAME = re.compile(r"(?<=\s)[A-Z]\w*|\b\w+[A-Z]\w*")  # capitalized words, except the first of a sentence
@@ -89,6 +90,8 @@ A: "R-CNN classifies each region proposal separately." B: "YOLO predicts all box
 A: "ResNet adds skip connections." B: "ResNet was trained on 8 GPUs."
 {{"a_is": "method", "b_is": "finding", "relationship": "none", "dataset": "", "reason": ""}}
 
+{rule}
+
 Now these two notes:
 A: {a}
 
@@ -140,7 +143,8 @@ def _consistent_kind(reply: Dict[str, Any], a: NoteText, b: NoteText) -> Optiona
 
 def classify_link(a: NoteText, b: NoteText) -> Optional[ProposedLink]:
     """The relationship between two notes, or None if there is none worth showing."""
-    reply = ask_json(LINK_PROMPT.format(a=a.describe(), b=b.describe()), _LINK_SCHEMA) or {}
+    prompt = LINK_PROMPT.format(rule=UNTRUSTED_RULE, a=untrusted(a.describe()), b=untrusted(b.describe()))
+    reply = ask_json(prompt, _LINK_SCHEMA) or {}
     kind, reason = _consistent_kind(reply, a, b), str(reply.get("reason") or "").strip()
     if not kind or not reason:
         return None
@@ -168,6 +172,8 @@ _PHRASES = {
 # No worked example in here: small models copy its topic instead of using the notes.
 APPROACH_PROMPT = """You help a researcher decide what to study next. These are their notes, how the notes are connected, \
 and numbered evidence from their papers.
+
+{rule}
 
 NOTES
 {notes}
@@ -243,11 +249,12 @@ def propose_approaches(notes: Sequence[NoteText], links: Sequence[LinkText], pas
     ids = [f"E{i}" for i in range(1, len(passages) + 1)]
     prompt = APPROACH_PROMPT.format(
         count=count,
-        notes="\n".join(f'"{n.name}": {n.body[:800]}' for n in notes),
-        links="\n".join(l.describe() for l in links) or "None yet.",
-        evidence="\n\n".join(
+        rule=UNTRUSTED_RULE,
+        notes=untrusted("\n".join(f'"{n.name}": {n.body[:800]}' for n in notes)),
+        links=untrusted("\n".join(l.describe() for l in links) or "None yet."),
+        evidence=untrusted("\n\n".join(
             f'[{i}] {p["metadata"].get("title") or p["metadata"]["source"]}, page {p["metadata"]["page"]}\n'
-            + REFERENCE_MARKER.sub(r"(ref. \1)", passage_text(p["content"])) for i, p in zip(ids, passages)) or "None.")
+            + REFERENCE_MARKER.sub(r"(ref. \1)", passage_text(p["content"])) for i, p in zip(ids, passages)) or "None."))
     reply = ask_json(prompt, _approach_schema(ids, count), temperature=0.4) or {}
     papers = [p["metadata"].get("title") or p["metadata"]["source"] for p in passages]
     approaches = []

@@ -12,6 +12,7 @@ from utils.config import (EMBEDDING_BASE_URL, EMBEDDING_PROVIDER, LLM_API_KEY, L
                           LLM_NUM_CTX, LLM_PROVIDER, LLM_RATE_LIMIT_WAIT, OLLAMA_BASE_URL, OLLAMA_KEEP_ALIVE)
 from utils import trace
 from utils.helpers import check_ollama
+from utils.untrusted import messages
 
 _DURATION = re.compile(r"(?:(\d+(?:\.\d+)?)h)?(?:(\d+(?:\.\d+)?)m(?!s))?(?:(\d+(?:\.\d+)?)s)?(?:(\d+(?:\.\d+)?)ms)?")
 _TRY_AGAIN = re.compile(r"try again in ([\d.hms]+)", re.IGNORECASE)
@@ -113,7 +114,7 @@ class _Patient:
 
 
 class _Traced:
-    """Adds each call's model, time, rate-limit waits and tokens to the trace being recorded, if any."""
+    """Sends our instructions apart from outside text (see utils.untrusted), and adds each call's model, time, rate-limit waits and tokens to the trace being recorded, if any."""
 
     def __init__(self, llm, model: str):
         self.llm, self.model = llm, model
@@ -124,7 +125,7 @@ class _Traced:
     def invoke(self, prompt):
         started, reply, error = time.monotonic(), None, None
         try:
-            reply = self.llm.invoke(prompt)
+            reply = self.llm.invoke(messages(prompt))
             return reply
         except BaseException as e:
             error = e

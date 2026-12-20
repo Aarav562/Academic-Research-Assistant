@@ -5,12 +5,14 @@ import time
 from typing import Callable, Dict, Any, List, Optional, Tuple
 from langgraph.graph import StateGraph, END
 from agents.state import AgentState
-from agents.prompts import PLANNER_PROMPT, CONDENSE_QUESTION_PROMPT, RESEARCH_QUERY_PROMPT, build_answer_prompt
+from agents.prompts import (PLANNER_PROMPT, CONDENSE_QUESTION_PROMPT, RESEARCH_QUERY_PROMPT,
+                            build_answer_prompt)
 from agents.tools import search_research_papers_tool, safe_calculator_tool, web_search_tool, numbers_in
 from agents import verify
 from utils.config import CHECK_ANSWERS, CHECK_MODEL, CHECK_RATE_LIMIT_WAIT, PROMPT_STYLE, WEAK_SEARCH_SCORE
 from utils import config, trace
 from utils.llm import ModelBusy, get_llm
+from utils.untrusted import UNTRUSTED_RULE, untrusted, without_tags
 
 HISTORY_TURNS = 6           # messages of history used for follow-up resolution and answering
 HISTORY_CHARS = 600         # per-message cap when condensing (long answers only need their gist)
@@ -130,8 +132,8 @@ def planner_node(state: AgentState) -> Dict[str, Any]:
 
     library = ""
     if state.get("library"):
-        library = ("\n\nThe user has uploaded these papers. Choose `search_research_papers` for any question they "
-                   "might answer:\n" + "\n".join(f"- {title}" for title in state["library"][:20]))
+        library = (f"\n\n{UNTRUSTED_RULE}\n\nThe user has uploaded these papers. Choose `search_research_papers` for "
+                   "any question they might answer:\n" + untrusted("\n".join(f"- {title}" for title in state["library"][:20])))
     prompt = f"{PLANNER_PROMPT}{library}\n\nUser Question: {user_query}"
 
     expression = ""
@@ -178,7 +180,8 @@ def _search_papers(state: AgentState, query: str) -> Tuple[List[Dict[str, Any]],
     steps = []
     library = "\n".join(f"- {t}" for t in (state.get("library") or [])[:20]) or "- (titles unknown)"
     try:
-        reworded = get_llm(temperature=0).invoke(RESEARCH_QUERY_PROMPT.format(library=library, query=query)).content
+        reworded = get_llm(temperature=0).invoke(RESEARCH_QUERY_PROMPT.format(
+            rule=UNTRUSTED_RULE, library=untrusted(library), query=query)).content
         reworded = " ".join(reworded.strip().strip('"').split())[:300]
     except ModelBusy:
         raise
@@ -260,7 +263,7 @@ def response_generator_node(state: AgentState) -> Dict[str, Any]:
     prompt = build_answer_prompt(query, retrieved_docs, messages, style=style)
 
     response = llm.invoke(prompt)
-    answer = response.content.strip()
+    answer = without_tags(response.content).strip()
     if tool == "search_research_papers" and not retrieved_docs and not _SAYS_NOT_FOUND.search(answer[:300]):
         answer = "I searched your uploaded research papers, but couldn't find enough relevant information on this specific topic.\n\n" + answer
 
@@ -282,7 +285,7 @@ def check_node(state: AgentState) -> Dict[str, Any]:
 
     def rewrite(note: str) -> str:
         head, _, _ = prompt.rpartition(cue)
-        return get_llm(patience=CHECK_RATE_LIMIT_WAIT).invoke(f"{head or prompt}\n{note}\n\n{cue}").content
+        return without_tags(get_llm(patience=CHECK_RATE_LIMIT_WAIT).invoke(f"{head or prompt}\n{note}\n\n{cue}").content)
 
     answer, checks = verify.check_answer(state["final_answer"], passages, ask, rewrite)
     step = verify.describe(checks)

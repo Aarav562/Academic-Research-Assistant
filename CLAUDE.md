@@ -35,6 +35,7 @@ Tests replace the models with stand-ins and must pass with no model server runni
 - **Retrieval defaults** (`CHUNK_SIZE`, `USE_HYBRID`, `RERANK_*`, `CONTEXTUAL_HEADERS` ...) were chosen by the benchmark in `eval/` (shipped config E8). Don't change one without running the retrieval eval and comparing with E8 (`/eval`).
 - **Schema changes** need a new Alembic migration in `migrations/versions/`, numbered after the last. Never edit one that exists: it may have run on someone's database. The hooks refuse it.
 - **Citations**: answers carry `[n]` markers that `api/citations.py` resolves to a page and an excerpt. Prompts must keep asking for them (`PROMPT_STYLE = "cited"`).
+- **Outside text** (passages, paper titles, web results, notes) goes into a prompt only through `untrusted()`, after `UNTRUSTED_RULE` (`utils/untrusted.py`), so a PDF can't easily give the model orders.
 - **One API process**: indexing and answering run in its background threads, so don't add workers or a second process.
 - **Secrets**: never read, print or commit `.env` or `deploy/.env`. Settings deny reading them.
 - **Writing**: plain, short sentences in comments, docs and UI text, as in the README. Commit subjects are imperative sentences without a prefix ("Find words spelled with ligatures in keyword search").
