@@ -278,11 +278,34 @@ class PaperTest(ApiTest):
         chat = self.ask(self.ann)
         ids = self.indexed_ids(paper)
         self.assertTrue(ids)
+        self.assertEqual(self.ann.get(f"/api/papers/{paper['id']}/cover").status_code, 200)
         owner = self.ok(self.ann.get("/api/auth/me"))["id"]
         self.ok(self.ann.delete(f"/api/papers/{paper['id']}"), 204)
         self.assertEqual(library._store(uuid.UUID(owner))._collection.get()["ids"], [])
-        self.assertFalse(storage.pdf_path(uuid.UUID(owner), uuid.UUID(paper["id"])).exists())
+        self.assertEqual(list(config.PAPERS_DIR.rglob(f"{paper['id']}*")), [])  # neither the PDF nor its cover
         self.assertEqual(self.ok(self.ann.get(f"/api/chats/{chat['id']}"))["messages"][-1]["citations"], [])
+
+    def test_the_cover_is_the_first_page_and_is_drawn_once(self):
+        paper = self.ready(self.ann, "Alpha improves recall.", "Beta is slower.")
+        path = f"/api/papers/{paper['id']}/cover"
+        first = self.ann.get(path)
+        self.assertEqual((first.status_code, first.headers["content-type"]), (200, "image/jpeg"))
+        picture = pymupdf.Pixmap(first.content)
+        self.assertEqual((picture.width, round(picture.height / picture.width, 2)), (480, 1.42))  # A4, like the page
+        with patch("api.storage.pymupdf.open", side_effect=AssertionError("drawn again")):
+            self.assertEqual(self.ann.get(path).content, first.content)
+
+    def test_the_cover_of_an_endless_page_is_cut_off(self):
+        doc = pymupdf.open()
+        doc.new_page(width=100, height=14000).insert_text((10, 50), "Alpha improves recall.")
+        paper = self.upload(self.ann, doc.tobytes())
+        picture = pymupdf.Pixmap(self.ann.get(f"/api/papers/{paper['id']}/cover").content)
+        self.assertEqual((picture.width, picture.height), (480, 960))
+
+    def test_a_damaged_paper_has_no_cover(self):
+        damaged = self.settled(self.ann, self.upload(self.ann, b"%PDF-1.7 damaged")["id"])
+        self.ok(self.ann.get(f"/api/papers/{damaged['id']}/cover"), 404)
+        self.assertEqual([p.suffix for p in config.PAPERS_DIR.rglob(f"{damaged['id']}*")], [".pdf"])
 
     def test_excerpts_are_located_on_the_page(self):
         paper = self.ready(self.ann, "Intro.", "Alpha improves recall on long docu-\nments by a wide margin.")
@@ -700,7 +723,7 @@ class IsolationTest(ApiTest):
             exploration = self.ok(self.ann.post("/api/explorations", json={"note_ids": [note["id"]]}), 202)
 
         for method, path, body in (
-            ("GET", f"papers/{mine['id']}/file", None), ("GET", f"papers/{mine['id']}/locate?page=1&text=Alpha", None),
+            ("GET", f"papers/{mine['id']}/file", None), ("GET", f"papers/{mine['id']}/cover", None), ("GET", f"papers/{mine['id']}/locate?page=1&text=Alpha", None),
             ("POST", f"papers/{mine['id']}/retry", None), ("DELETE", f"papers/{mine['id']}", None),
             ("GET", f"chats/{chat['id']}", None), ("PATCH", f"chats/{chat['id']}", {"title": "x"}),
             ("POST", f"chats/{chat['id']}/messages", {"content": "x"}), ("DELETE", f"chats/{chat['id']}", None),

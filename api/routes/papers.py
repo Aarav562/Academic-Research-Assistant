@@ -91,6 +91,16 @@ def paper_file(paper_id: uuid.UUID, user: User = Depends(current_user), db: Sess
                         content_disposition_type="inline", headers={"Cache-Control": "private, no-cache"})
 
 
+@router.get("/{paper_id}/cover")
+def paper_cover(paper_id: uuid.UUID, user: User = Depends(current_user), db: Session = Depends(get_db)):
+    """The first page as a small picture."""
+    paper = owned(db, Paper, paper_id, user, "Paper")
+    picture = storage.cover(user.id, paper.id)
+    if not picture:
+        raise HTTPException(404, "This paper has no cover.")
+    return FileResponse(picture, media_type="image/jpeg", headers={"Cache-Control": "private, max-age=86400"})
+
+
 @router.get("/{paper_id}/locate")
 def locate_excerpt(paper_id: uuid.UUID, page: int = Query(ge=1), text: str = Query(max_length=2000),
                    user: User = Depends(current_user), db: Session = Depends(get_db)):
