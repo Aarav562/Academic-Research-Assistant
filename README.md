@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/images/sign-in.webp" alt="ARA's sign-in page: the name and the line 'Upload your papers, ask about them by text or voice, and check every answer on the page it came from' over a drawing of papers with one highlighted passage, beside the sign-in form">
+<img src="docs/images/sign-in.webp" alt="ARA's sign-in page: the name and the line 'Upload your papers, ask about them by text or voice, and check every answer on the page it came from' over a drawing of papers on a blue desk, with highlighted passages that are linked to each other, beside the sign-in form">
 
 # ARA, the Academic Research Assistant
 
@@ -23,27 +23,27 @@ Write notes while you read, connect them, and find out what to study next.
 
 ### Collect your papers
 
-Drop in PDFs and ARA prepares them for search. It picks up the title, the year and the arXiv or DOI link, and tells you why if a file can't be read. Ask about your whole library or only the papers you choose.
+Drop in PDFs and ARA prepares them for search. It picks up the title, the year and the arXiv or DOI link, and tells you why if a file can't be read. Your library shows the first page of every paper. Ask about all of it, or pick a few papers for a question.
 
-![The Papers page, a list of papers with year, page count, arXiv link and the status Ready](docs/images/papers.webp)
+![The Papers page. Each paper is shown by its first page, with its title, year, page count, arXiv link and the button Ask below](docs/images/papers.webp)
 
 ### Ask, and check the source
 
-Ask about one paper or compare several. Click a yellow number in the answer, and the paper opens beside it with the cited lines marked.
+Ask about one paper or compare several. Point at a yellow number in the answer to see the passage. Click it, and the paper opens beside the answer with the cited lines marked.
 
 ![A question about the ColBERT paper, its answer with yellow citation numbers, and the PDF beside it, opened at page 5 with the cited lines highlighted](docs/images/chat.webp)
 
 ### Write notes while you read
 
-Save an answer or a single passage to a note without leaving the chat. The note keeps the answer and the sources you attach, so you can open the page again later.
+Save an answer or a single passage to a note without leaving the chat. The note keeps the answer and the sources you attach, so you can open the page again later. Press **Ctrl+K** (**⌘K** on a Mac) anywhere to find a paper, note or chat.
 
-![The Notes page, with a searchable list of notes on the left and the open note on the right](docs/images/notes.webp)
+![The Notes page, with a searchable list of notes on the left. The open note on the right shows its text, the notes it is linked to and its sources](docs/images/notes.webp)
 
 ### Connect your notes
 
-Press **Set up connections** and ARA compares your notes and links the ones that are related, for example with "addresses a limitation in" or "uses the same dataset as". Each link comes with a reason and the sources of both notes. You can edit or delete any of them, and a deleted link doesn't come back. `llama3.2` gets most links wrong, so set [`RESEARCH_MODEL`](#settings) to a stronger model for this.
+Press **Set up connections** and ARA compares your notes and links the ones that are related, for example with "addresses a limitation in" or "uses the same dataset as". Each link comes with a reason and the sources of both notes. You can edit or delete any of them, and a deleted link doesn't come back. On the map, drag the notes, zoom, and choose which kinds of links to show. `llama3.2` gets most links wrong, so set [`RESEARCH_MODEL`](#settings) to a stronger model for this.
 
-![The note graph with one link selected, and the button Set up connections above it. The panel on the right shows the link's reason, the buttons Edit and Delete link, and the cited passages of both notes](docs/images/graph.webp)
+![The map of notes with one link selected. Each kind of link has its own colour. The button Set up connections is above the map. The panel on the right shows the link's reason, the buttons Edit and Delete link, and the cited passages of both notes](docs/images/graph.webp)
 
 Select some notes and ARA proposes **research approaches**. Each one has a question, the facts it builds on and a way to test it. A fact either cites a page or says "No passage found in your papers".
 
@@ -207,7 +207,7 @@ Run `uvicorn api.main:app --reload`, and `npm run dev` in `frontend/`. The devel
 | Model server and other settings | `utils/` |
 | Benchmarks | `eval/` |
 
-Postgres holds accounts, papers, chats, notes, citations and links. The data folder holds the PDFs and the Chroma index.
+Postgres holds accounts, papers, chats, notes, citations and links. The data folder holds the PDFs, a picture of each first page, and the Chroma index.
 
 > [!IMPORTANT]
 > Run exactly one API process. Indexing and answering happen in its background threads.

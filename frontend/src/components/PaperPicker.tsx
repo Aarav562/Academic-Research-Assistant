@@ -1,7 +1,8 @@
-import { ChevronDown } from 'lucide-react'
+import { ChevronDown, Library } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { paperName, plural, type Paper } from '../lib/api'
 import { isIndexing } from '../lib/queries'
+import { Cover } from './Cover'
 
 export interface Selection {
   all_papers: boolean
@@ -40,7 +41,7 @@ export function PaperPicker({ papers, selection, onChange }: { papers: Paper[]; 
       }
     }}>
       <button type="button" className="button quiet picker-button" aria-expanded={open} aria-label={`Papers to search: ${label}`} onClick={() => setOpen(!open)}>
-        <span className="truncate">{label}</span>
+        <Library size={16} aria-hidden /> <span className="truncate">{label}</span>
         <ChevronDown size={15} />
       </button>
       {open && (
@@ -54,6 +55,7 @@ export function PaperPicker({ papers, selection, onChange }: { papers: Paper[]; 
           {usable.map((p) => (
             <label key={p.id} className="check">
               <input type="checkbox" checked={chosen.includes(p)} onChange={() => toggle(p.id)} />
+              <Cover paper={p} />
               <span>{paperName(p)}{isIndexing(p) && <span className="detail"> (indexing)</span>}</span>
             </label>
           ))}

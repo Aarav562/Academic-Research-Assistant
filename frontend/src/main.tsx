@@ -1,5 +1,6 @@
 import '@fontsource-variable/source-sans-3'
 import '@fontsource-variable/source-sans-3/wght-italic.css'
+import '@fontsource-variable/source-serif-4/opsz.css'
 import './app.css'
 import { QueryCache, QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { StrictMode } from 'react'

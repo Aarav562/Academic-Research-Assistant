@@ -36,6 +36,8 @@ interface Workspace {
   closePdf: () => void
   noteOpen: boolean
   setNoteOpen: (open: boolean) => void
+  searchOpen: boolean
+  setSearchOpen: (open: boolean) => void
   draft: Draft
   setDraft: (change: Partial<Draft>) => void
   clearDraft: () => void
@@ -77,6 +79,7 @@ export function WorkspaceProvider({ userId, children }: { userId: string; childr
   const draftKey = `ara-draft-${userId}`
   const [pdf, setPdf] = useState<PdfView | null>(null)
   const [noteOpen, setNoteOpen] = useState(false)
+  const [searchOpen, setSearchOpen] = useState(false)
   const [draft, replaceDraft] = useState(() => readDraft(draftKey))
   const [uploads, setUploads] = useState<Upload[]>([])
 
@@ -135,10 +138,10 @@ export function WorkspaceProvider({ userId, children }: { userId: string; childr
   const value = useMemo<Workspace>(
     () => ({
       pdf, openPdf: setPdf, closePdf: () => setPdf(null),
-      noteOpen, setNoteOpen, draft, setDraft, clearDraft, attach, startNote,
+      noteOpen, setNoteOpen, searchOpen, setSearchOpen, draft, setDraft, clearDraft, attach, startNote,
       uploads, upload, dismissUpload,
     }),
-    [pdf, noteOpen, draft, setDraft, clearDraft, attach, startNote, uploads, upload, dismissUpload],
+    [pdf, noteOpen, searchOpen, draft, setDraft, clearDraft, attach, startNote, uploads, upload, dismissUpload],
   )
   return <Context value={value}>{children}</Context>
 }

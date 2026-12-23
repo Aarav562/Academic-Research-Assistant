@@ -72,6 +72,7 @@ export function PaperScene() {
       {PAGES.map(({ x, y, figure }, page) => (
         <g key={page} transform={`translate(${x} ${y})`}>
           <g className="scene-page" style={{ animationDuration: `${7 + (page * 3) % 5}s`, animationDelay: `${-page * 1.7}s` }}>
+            <rect className="scene-shade" x={8} y={12} width={PAGE.width} height={PAGE.height} rx={5} />
             <rect className="scene-sheet" width={PAGE.width} height={PAGE.height} rx={5} />
             <path className="scene-title" d="M20 28h150M20 42h96" />
             <path className="scene-text" d={`M20 58h64${text(page, figure)}`} />

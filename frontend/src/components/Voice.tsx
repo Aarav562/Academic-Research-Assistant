@@ -2,6 +2,7 @@ import { Mic, Square, Volume2, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { api, errorText } from '../lib/api'
 import { useStatus } from '../lib/queries'
+import { useStored } from '../lib/stored'
 import { IconButton, Notice } from './ui'
 
 const MAX_SECONDS = 120
@@ -27,6 +28,7 @@ export function useDictation(onText: (text: string) => void) {
   const [state, setState] = useState<State>('idle')
   const [seconds, setSeconds] = useState(0)
   const [error, setError] = useState('')
+  const [stream, setStream] = useState<MediaStream>()
   const recorder = useRef<MediaRecorder>(undefined)
   const gone = useRef(false)
 
@@ -78,6 +80,7 @@ export function useDictation(onText: (text: string) => void) {
         if (!gone.current) transcribe(new Blob(parts, { type: current.mimeType }))
       }
       current.start()
+      setStream(stream)
       setState('recording')
     } catch (e) {
       setError(microphoneError(e))
@@ -87,7 +90,7 @@ export function useDictation(onText: (text: string) => void) {
 
   return {
     available: !!status?.voices && canRecord(),
-    state, seconds, error, start,
+    state, seconds, error, stream, start,
     clearError: () => setError(''),
     stop: () => recorder.current?.stop(),
     cancel: () => {
@@ -105,14 +108,41 @@ export function MicButton({ dictation, disabled }: { dictation: Dictation; disab
   return <IconButton label="Ask by voice" disabled={disabled || dictation.state !== 'idle'} onClick={dictation.start}><Mic size={18} /></IconButton>
 }
 
+const BARS = 28
+
+/** How loud it is, most recent on the right. It shows that the microphone hears you. */
+function Meter({ stream }: { stream: MediaStream }) {
+  const bars = useRef<HTMLSpanElement>(null)
+  useEffect(() => {
+    const context = new AudioContext()
+    const analyser = new AnalyserNode(context, { fftSize: 512 })
+    context.createMediaStreamSource(stream).connect(analyser)
+    const samples = new Uint8Array(analyser.fftSize)
+    const levels = Array<number>(BARS).fill(0)
+    const timer = setInterval(() => {
+      analyser.getByteTimeDomainData(samples)
+      const loudness = Math.sqrt(samples.reduce((sum, s) => sum + ((s - 128) / 128) ** 2, 0) / samples.length)
+      levels.push(Math.min(1, loudness * 5))
+      levels.shift()
+      levels.forEach((level, i) => { (bars.current!.children[i] as HTMLElement).style.transform = `scaleY(${0.12 + level * 0.88})` })
+    }, 70)
+    return () => {
+      clearInterval(timer)
+      void context.close()
+    }
+  }, [stream])
+  return <span className="meter" ref={bars} aria-hidden>{Array.from({ length: BARS }, (_, i) => <i key={i} />)}</span>
+}
+
 /** Takes the place of the composer's buttons while a question is recorded. */
 export function RecordingRow({ dictation }: { dictation: Dictation }) {
-  const { state, seconds, stop, cancel } = dictation
+  const { state, seconds, stream, stop, cancel } = dictation
   if (state === 'transcribing') return <p className="composer-row recording" role="status"><span className="working">Turning speech into text</span></p>
   return (
     <div className="composer-row recording">
-      <span role="status">Recording</span>
+      <span role="status" className="on-air">Recording</span>
       <span className="detail" role="timer">{Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, '0')}</span>
+      {stream && <Meter stream={stream} />}
       <button type="button" className="button quiet" onClick={cancel}>Cancel</button>
       <button type="button" className="button primary" autoFocus onClick={stop}><Square size={13} fill="currentColor" aria-hidden /> Done</button>
     </div>
@@ -120,13 +150,6 @@ export function RecordingRow({ dictation }: { dictation: Dictation }) {
 }
 
 const SPEEDS = { '0.85': 'Slow', '1': 'Normal', '1.2': 'Fast' }
-
-const stored = (key: string, fallback: string) => {
-  try { return localStorage.getItem(key) ?? fallback } catch { return fallback }
-}
-const store = (key: string, value: string) => {
-  try { localStorage.setItem(key, value) } catch { /* private window: the choice lasts until reload */ }
-}
 
 export function ListenButton({ onClick }: { onClick: () => void }) {
   const { data: status } = useStatus()
@@ -137,8 +160,8 @@ export function ListenButton({ onClick }: { onClick: () => void }) {
 /** Reads an answer aloud, starting right away. */
 export function Player({ messageId, onClose }: { messageId: string; onClose: () => void }) {
   const voices = useStatus().data?.voices ?? {}
-  const [voice, setVoice] = useState(() => stored('ara.voice', ''))
-  const [speed, setSpeed] = useState(() => stored('ara.speed', '1'))
+  const [voice, setVoice] = useStored('ara.voice', '')
+  const [speed, setSpeed] = useStored('ara.speed', '1')
   const [audio, setAudio] = useState('')
   const [error, setError] = useState('')
   const [attempt, setAttempt] = useState(0)
@@ -175,10 +198,10 @@ export function Player({ messageId, onClose }: { messageId: string; onClose: () 
       {audio
         ? <audio ref={player} src={audio} controls autoPlay onPlay={(e) => document.querySelectorAll('audio').forEach((a) => a !== e.currentTarget && a.pause())} />
         : <span className="working detail" role="status">Preparing audio</span>}
-      <select aria-label="Voice" value={chosen} onChange={(e) => { setVoice(e.target.value); store('ara.voice', e.target.value) }}>
+      <select aria-label="Voice" value={chosen} onChange={(e) => setVoice(e.target.value)}>
         {Object.entries(voices).map(([id, name]) => <option key={id} value={id}>{name}</option>)}
       </select>
-      <select aria-label="Speed" value={speed} onChange={(e) => { setSpeed(e.target.value); store('ara.speed', e.target.value) }}>
+      <select aria-label="Speed" value={speed} onChange={(e) => setSpeed(e.target.value)}>
         {Object.entries(SPEEDS).sort(([a], [b]) => Number(a) - Number(b)).map(([rate, name]) => <option key={rate} value={rate}>{name}</option>)}
       </select>
       <IconButton label="Stop reading aloud" onClick={onClose}><X size={16} /></IconButton>

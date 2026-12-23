@@ -1,7 +1,10 @@
 import type { Citation } from './api'
 import { citeMarkers } from './citeMarkers'
-import { labelWidth, layoutGraph, NODE } from './graphLayout'
+import { byAge } from './dates'
+import { inPlace, labelWidth, layoutGraph, linkCurve, NODE } from './graphLayout'
+import { matches } from './search'
 import { describeStep, progress, traceSteps, traceSummary } from './steps'
+import { springStep } from './useSprings'
 import { mergeCitations } from './workspace'
 
 const text = (value: string) => ({ type: 'text', value })
@@ -49,7 +52,7 @@ test('notes and labels never cover each other, and the graph looks the same ever
   const ids = Array.from({ length: 30 }, (_, i) => `n${i}`)
   const edges = ids.slice(1).map((target, i) => edge(ids[i >> 1]!, target))
   const graph = layoutGraph(ids, edges)
-  const boxes = [...graph.positions].map(([id, p]) => ({ ...p, ...(id.includes('>') ? { width: labelWidth('addresses limitation'), height: 18 } : NODE) }))
+  const boxes = [...graph.positions].map(([id, p]) => ({ ...p, ...(id.includes('>') ? { width: labelWidth('addresses limitation'), height: 22 } : NODE) }))
   const covered = boxes.flatMap((a, i) => boxes.slice(i + 1).filter((b) =>
     Math.abs(a.x - b.x) < (a.width + b.width) / 2 - 1 && Math.abs(a.y - b.y) < (a.height + b.height) / 2 - 1))
   expect(covered).toEqual([])
@@ -79,4 +82,43 @@ test('a trace reads as one line and a line per step', () => {
   }
   expect(traceSummary(trace)).toBe('Took 34 s: 2 model calls, 9,345 tokens, 12 s waiting for the model')
   expect(traceSteps(trace)).toEqual(['Searching: 10 s (search, best match 0.99)', 'Writing the answer: 3.2 s (m, 9,345 tokens)'])
+})
+
+test('a new layout is shifted to where the notes were', () => {
+  const before = new Map([['a', { x: 0, y: 0 }], ['b', { x: 100, y: 0 }], ['gone', { x: 900, y: 900 }]])
+  const after = new Map([['a', { x: 500, y: 40 }], ['b', { x: 620, y: 40 }], ['new', { x: 560, y: 140 }]])
+  expect(inPlace(after, before)).toEqual(new Map([['a', { x: -10, y: 0 }], ['b', { x: 110, y: 0 }], ['new', { x: 50, y: 100 }]]))
+  expect(inPlace(after)).toBe(after)
+})
+
+test('the arrow of a link ends at the edge of the note it points at', () => {
+  const [a, label, b] = [{ x: 0, y: 0 }, { x: 300, y: 0 }, { x: 600, y: 0 }]
+  const { path, tip } = linkCurve(a, label, b, true)
+  const end = Number(path.split(' ').at(-2))
+  expect(end).toBeGreaterThan(600 - NODE.width / 2 - 8)
+  expect(end).toBeLessThanOrEqual(600 - NODE.width / 2 - 2)
+  expect(tip).toContain(`M${end}`)
+  expect(linkCurve(a, label, b, false)).toEqual({ path: 'M0 0Q300 0 600 0', tip: '' })
+})
+
+test('a spring comes to rest exactly where it belongs', () => {
+  const body = { x: 0, y: 0, vx: 0, vy: 0 }
+  let steps = 0
+  while (!springStep(body, { x: 200, y: -50 }, 1 / 60) && steps < 500) steps++
+  expect(steps).toBeLessThan(90) // a second and a half
+  expect(body).toEqual({ x: 200, y: -50, vx: 0, vy: 0 })
+})
+
+test('chats are grouped by day, and empty groups are left out', () => {
+  const now = new Date(2026, 5, 15, 9)
+  const chat = (day: number, hour = 12) => ({ updated_at: new Date(2026, 5, day, hour).toISOString() })
+  const groups = byAge([chat(15, 8), chat(15, 0), chat(14, 23), chat(9), chat(1)], now)
+  expect(groups.map((g) => [g.label, g.items.length])).toEqual([['Today', 2], ['Yesterday', 1], ['Last 7 days', 1], ['Older', 1]])
+  expect(byAge([chat(1)], now).map((g) => g.label)).toEqual(['Older'])
+})
+
+test('a search finds all typed words in any order', () => {
+  expect(matches('Dense Passage Retrieval', 'retr dense')).toBe(true)
+  expect(matches('Dense Passage Retrieval', 'dense bert')).toBe(false)
+  expect(matches('Dense Passage Retrieval', ' ')).toBe(true)
 })

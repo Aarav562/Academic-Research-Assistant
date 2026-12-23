@@ -1,11 +1,11 @@
 import { forceLink, forceManyBody, forceSimulation, forceX, forceY, type SimulationNodeDatum } from 'd3-force'
 
-export const NODE = { width: 168, height: 48 }
-const LABEL_HEIGHT = 18
+export const NODE = { width: 196, height: 60 }
+const LABEL_HEIGHT = 22
 const MARGIN = 24
 const GAP = 14 // free space kept around every box
 
-export const labelWidth = (text: string) => text.length * 6.4 + 12
+export const labelWidth = (text: string) => text.length * 6.4 + 26
 
 export interface Point { x: number; y: number }
 interface Edge { id: string; source: string; target: string; label: string }
@@ -85,4 +85,43 @@ export function layoutGraph(ids: string[], edges: Edge[], previous?: Map<string,
     width: boxes.length ? Math.max(...boxes.map((n) => n.x! + n.width / 2)) - left + MARGIN : 0,
     height: boxes.length ? Math.max(...boxes.map((n) => n.y! + n.height / 2)) - top + MARGIN : 0,
   }
+}
+
+/** Shifts a new layout so that the notes that were there before move as little as possible. */
+export function inPlace(positions: Map<string, Point>, previous?: Map<string, Point>) {
+  const kept = [...positions].flatMap(([id, p]) => {
+    const before = previous?.get(id)
+    return before ? { x: before.x - p.x, y: before.y - p.y } : []
+  })
+  if (!kept.length) return positions
+  const x = kept.reduce((sum, d) => sum + d.x, 0) / kept.length
+  const y = kept.reduce((sum, d) => sum + d.y, 0) / kept.length
+  return new Map([...positions].map(([id, p]) => [id, { x: p.x + x, y: p.y + y }]))
+}
+
+/**
+ * The curve of a link, from note to note through its label. With an arrow, the curve ends at the edge
+ * of the target's box, and `tip` is the arrowhead.
+ */
+export function linkCurve(a: Point, label: Point, b: Point, arrow: boolean) {
+  const bend = { x: 2 * label.x - (a.x + b.x) / 2, y: 2 * label.y - (a.y + b.y) / 2 }
+  const at = (t: number) => ({
+    x: (1 - t) ** 2 * a.x + 2 * t * (1 - t) * bend.x + t ** 2 * b.x,
+    y: (1 - t) ** 2 * a.y + 2 * t * (1 - t) * bend.y + t ** 2 * b.y,
+  })
+  if (!arrow) return { path: `M${a.x} ${a.y}Q${bend.x} ${bend.y} ${b.x} ${b.y}`, tip: '' }
+  let [out, inside] = [0.5, 1]
+  for (let i = 0; i < 12; i++) {
+    const t = (out + inside) / 2
+    const p = at(t)
+    if (Math.abs(p.x - b.x) < NODE.width / 2 + 3 && Math.abs(p.y - b.y) < NODE.height / 2 + 3) inside = t
+    else out = t
+  }
+  const end = at(out)
+  const back = at(out - 0.02)
+  const angle = Math.atan2(end.y - back.y, end.x - back.x)
+  const corner = (side: number) => `${end.x - 10 * Math.cos(angle + side * 0.45)} ${end.y - 10 * Math.sin(angle + side * 0.45)}`
+  // The curve is drawn up to the box: the first part of a curve that is cut at `out`.
+  const first = { x: a.x + (bend.x - a.x) * out, y: a.y + (bend.y - a.y) * out }
+  return { path: `M${a.x} ${a.y}Q${first.x} ${first.y} ${end.x} ${end.y}`, tip: `M${end.x} ${end.y}L${corner(1)}L${corner(-1)}Z` }
 }

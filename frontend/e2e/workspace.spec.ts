@@ -143,3 +143,50 @@ test('a paper without text fails with a reason and can be retried', async ({ pag
   await expect(row.getByText('Failed', { exact: true })).toBeVisible(MODEL)
   await expect(row).toHaveCount(1)
 })
+
+test('search, picking papers and moving notes on the map', async ({ page }) => {
+  await signUp(page)
+  await page.getByLabel('PDF files').first().setInputFiles([COLBERT, LORA])
+  await expect(page.locator('.fan-card')).toHaveCount(2)
+
+  await test.step('a picked paper limits the question to it', async () => {
+    await page.locator('.fan-card').first().click()
+    await expect(page.getByText('Asking only this paper')).toBeVisible()
+    await page.locator('.fan-card').first().click()
+    await expect(page.getByRole('button', { name: 'Papers to search: All papers' })).toBeVisible()
+  })
+
+  await test.step('search opens a paper', async () => {
+    await page.keyboard.press('Control+k')
+    await page.keyboard.type('lora')
+    await page.keyboard.press('Enter')
+    await expect(page.locator('.pdf-tools')).toContainText('Page 1 of')
+    await page.getByRole('button', { name: 'Next page' }).click()
+    await expect(page.locator('.pdf-tools')).toContainText('Page 2 of')
+    await page.getByRole('button', { name: 'Close' }).click()
+  })
+
+  await test.step('a note stays where it is dragged, and dragging does not select it', async () => {
+    for (const title of ['First note', 'Second note']) {
+      if (title === 'First note') await page.getByRole('button', { name: 'New note' }).click()
+      await page.getByRole('textbox', { name: 'Title' }).fill(title)
+      await page.getByRole('button', { name: 'Save note' }).click()
+      await expect(page.getByText('Saved.')).toBeVisible()
+    }
+    await page.getByRole('button', { name: 'Close' }).click()
+    await open(page, 'Graph')
+    const note = page.locator('.node', { hasText: 'First note' })
+    await page.waitForTimeout(800) // the map comes in
+    const before = (await note.boundingBox())!
+    await page.mouse.move(before.x + 60, before.y + 20)
+    await page.mouse.down()
+    await page.mouse.move(before.x + 160, before.y + 120, { steps: 8 })
+    await page.mouse.up()
+    await page.waitForTimeout(1200) // the springs settle
+    const after = (await note.boundingBox())!
+    expect(Math.abs(after.x - before.x - 100) + Math.abs(after.y - before.y - 100)).toBeLessThan(12)
+    await expect(note).toHaveAttribute('aria-pressed', 'false')
+    await note.click()
+    await expect(note).toHaveAttribute('aria-pressed', 'true')
+  })
+})

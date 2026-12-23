@@ -1,20 +1,24 @@
-import { Check, Copy, MessagesSquare, NotebookPen, Plus, X } from 'lucide-react'
-import { useEffect, useLayoutEffect, useRef, useState, type DragEvent } from 'react'
+import { ArrowUp, Check, Copy, GitCompareArrows, ListTree, MessagesSquare, NotebookPen, Plus, Search, Telescope, X } from 'lucide-react'
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
-import { CitedText, Sources } from '../components/Answer'
+import { CitedText, EvidenceScope, Sources } from '../components/Answer'
+import { Cover, CoverRow } from '../components/Cover'
+import { AddPdf, DropVeil, useFileDrop } from '../components/FileDrop'
+import { PaperFan } from '../components/PaperFan'
 import { inScope, PaperPicker, type Selection } from '../components/PaperPicker'
 import { Account, ChatList } from '../components/Shell'
+import { Thinking } from '../components/Thinking'
 import { IconButton, Notice, Panel, useIsMobile } from '../components/ui'
 import { askedAloud, ListenButton, MicButton, Player, RecordingRow, useDictation } from '../components/Voice'
 import { errorText, paperName, plural, type Chat, type Message, type Paper } from '../lib/api'
 import { isIndexing, isPending, useActions, useChat, usePapers, useStatus } from '../lib/queries'
-import { describeStep, progress, traceSteps, traceSummary } from '../lib/steps'
+import { describeStep, traceSteps, traceSummary } from '../lib/steps'
 import { useWorkspace } from '../lib/workspace'
 
 const STARTERS = [
-  'Summarise the main findings of each paper.',
-  'How do the methods in these papers differ?',
-  'Which research gaps do these papers leave open?',
+  { question: 'Summarise the main findings of each paper.', Icon: ListTree },
+  { question: 'How do the methods in these papers differ?', Icon: GitCompareArrows },
+  { question: 'Which research gaps do these papers leave open?', Icon: Telescope },
 ]
 
 export function ChatPage() {
@@ -33,7 +37,6 @@ function Conversation({ id }: { id?: string }) {
   const { uploads, upload, dismissUpload } = useWorkspace()
   const isMobile = useIsMobile()
   const [text, setText] = useState('')
-  const [dragging, setDragging] = useState(false)
   const field = useRef<HTMLTextAreaElement>(null)
   const spoken = useRef(false) // a spoken question gets a spoken answer
   const dictation = useDictation((words) => {
@@ -77,9 +80,11 @@ function Conversation({ id }: { id?: string }) {
   const log = useRef<HTMLDivElement>(null)
   const questions = chat?.messages.filter((m) => m.role === 'user').length ?? 0
   const loaded = !!chat
+  const arrived = useRef(false) // opening a chat starts at its end; only a new question scrolls there
   useEffect(() => {
     const target = hash ? log.current?.querySelector(hash) : [...(log.current?.querySelectorAll('.question') ?? [])].at(-1)
-    target?.scrollIntoView({ block: 'start' })
+    target?.scrollIntoView({ block: 'start', behavior: arrived.current ? 'smooth' : 'auto' })
+    arrived.current ||= loaded
   }, [loaded, questions, hash])
 
   // The New note button sits above the composer when there is no room beside it.
@@ -91,13 +96,12 @@ function Conversation({ id }: { id?: string }) {
     return () => observer.disconnect()
   }, [])
 
+  const drop = useFileDrop(addFiles)
   const failure = ask.error ?? createChat.error ?? updateChat.error
+  const usable = papers.some((p) => p.status !== 'failed')
   return (
-    <div className={`chat ${dragging ? 'dragging' : ''}`}
-      onDragOver={(e) => { if (e.dataTransfer.types.includes('Files')) { e.preventDefault(); setDragging(true) } }}
-      onDragLeave={(e) => !e.currentTarget.contains(e.relatedTarget as Node) && setDragging(false)}
-      onDrop={(e: DragEvent) => { e.preventDefault(); setDragging(false); addFiles(e.dataTransfer.files) }}
-    >
+    <div className={`chat ${id ? '' : 'fresh'}`} {...drop.handlers}>
+      {drop.over && <DropVeil />}
       {isMobile && <ChatBar />}
       <h1 className="visually-hidden">{chat?.title ?? 'New chat'}</h1>
       <div className="log" ref={log}>
@@ -105,17 +109,21 @@ function Conversation({ id }: { id?: string }) {
           {chatQuery.isError && (
             <Notice tone="error" action={<button className="button" onClick={() => chatQuery.refetch()}>Try again</button>}>{errorText(chatQuery.error)}</Notice>
           )}
-          {!id && papersLoaded && !papers.some((p) => p.status !== 'failed') && !uploads.length && (
-            <div className="empty">
-              <p>Add a PDF, then ask about it. Citations open the paper at the cited page.</p>
-              <AddPdf className="button primary" onFiles={addFiles} />
+          {!id && papersLoaded && (usable ? (
+            <div className="hero">
+              <PaperFan papers={papers} selection={selection} onChange={select} />
+              <p className="hero-title">What do you want to find out?</p>
             </div>
-          )}
-          {!id && ready.length > 0 && (
-            <ul className="starters" aria-label="Questions to start with">
-              {STARTERS.map((q) => <li key={q}><button type="button" disabled={sending} onClick={() => send(q)}>{q}</button></li>)}
-            </ul>
-          )}
+          ) : !uploads.length && (
+            <div className="hero">
+              <div className="fan empty-fan" aria-hidden><div className="fan-cards">
+                {[-2, -1, 0, 1, 2].map((at) => <span key={at} className="fan-card" style={{ '--at': at, '--i': at + 2 } as CSSProperties}><span className="blank-page" /></span>)}
+              </div></div>
+              <p className="hero-title">Start with a paper</p>
+              <p className="hero-words">Add a PDF, then ask about it. Citations open the paper at the cited page.</p>
+              <AddPdf className="button primary large" onFiles={addFiles} />
+            </div>
+          ))}
           {chat?.messages.map((m) => m.role === 'user'
             ? <h2 key={m.id} id={`m-${m.id}`} className="question">{m.content}</h2>
             : <Reply key={m.id} message={m} chat={chat} paperCount={ready.length} />)}
@@ -138,10 +146,17 @@ function Conversation({ id }: { id?: string }) {
               {scope.length > 0 && !ready.length ? 'You can ask once a paper is ready.' : waiting.length > 0 && `${plural(waiting.length, 'paper')} still indexing, not searched yet`}
             </span>
             <MicButton dictation={dictation} disabled={pending || sending} />
-            <button type="submit" className="button primary" disabled={!canAsk}>Ask</button>
+            <button type="submit" className="button primary ask" disabled={!canAsk}>Ask <ArrowUp size={16} aria-hidden /></button>
           </div>}
         </form>
       </div>
+      {!id && ready.length > 0 && (
+        <ul className="starters column" aria-label="Questions to start with">
+          {STARTERS.map(({ question, Icon }) => (
+            <li key={question}><button type="button" disabled={sending} onClick={() => send(question)}><Icon size={18} aria-hidden /> {question}</button></li>
+          ))}
+        </ul>
+      )}
     </div>
   )
 }
@@ -149,9 +164,11 @@ function Conversation({ id }: { id?: string }) {
 /** Phones have no sidebar, so the way to other chats is here. */
 function ChatBar() {
   const [listOpen, setListOpen] = useState(false)
+  const { setSearchOpen } = useWorkspace()
   return (
     <header className="page-header chat-bar">
       <button type="button" className="button quiet" onClick={() => setListOpen(true)}><MessagesSquare size={17} aria-hidden /> All chats</button>
+      <IconButton label="Search everything" onClick={() => setSearchOpen(true)}><Search size={18} /></IconButton>
       <Link to="/chat" className="button quiet"><Plus size={17} aria-hidden /> New chat</Link>
       {listOpen && (
         <Panel label="Chats" className="chats-panel" sheet onClose={() => setListOpen(false)}>
@@ -160,17 +177,6 @@ function ChatBar() {
         </Panel>
       )}
     </header>
-  )
-}
-
-function AddPdf({ className, onFiles }: { className: string; onFiles: (files: File[]) => void }) {
-  const input = useRef<HTMLInputElement>(null)
-  return (
-    <>
-      <input ref={input} type="file" accept="application/pdf,.pdf" multiple hidden aria-label="PDF files"
-        onChange={(e) => { onFiles([...e.target.files!]); e.target.value = '' }} />
-      <button type="button" className={className} onClick={() => input.current!.click()}>Add PDF</button>
-    </>
   )
 }
 
@@ -185,7 +191,8 @@ function UploadRows({ papers }: { papers: Paper[] }) {
         const failed = u.state === 'rejected' || paper?.status === 'failed'
         const label = failed ? (u.error ?? paper?.error) : u.state === 'uploading' ? 'Uploading' : paper?.status === 'ready' ? 'Ready' : 'Indexing'
         return (
-          <li key={u.key} className={failed ? 'failed' : undefined}>
+          <li key={u.key} className={failed ? 'failed' : label === 'Ready' ? 'ready' : undefined}>
+            {paper ? <Cover paper={paper} scanning={!failed && label !== 'Ready'} /> : <span className={`cover ${failed ? '' : 'scanning'}`} aria-hidden />}
             <span className="upload-name truncate">{paper ? paperName(paper) : u.file.name}</span>
             <span className={!failed && label !== 'Ready' ? 'upload-state working' : 'upload-state'}>{label}</span>
             {(paper ? failed : u.retryable) && (
@@ -209,13 +216,16 @@ function Reply({ message, chat, paperCount }: { message: Message; chat: Chat; pa
   const [copied, setCopied] = useState(false)
   const [listening, setListening] = useState(false)
   const complete = message.status === 'complete'
+  // An answer that comes in while you watch writes itself onto the page. One that was already there doesn't.
+  const watched = useRef(false)
+  if (message.status === 'pending') watched.current = true
   useEffect(() => {
     if (complete && askedAloud.delete(message.id)) setListening(true)
   }, [complete, message.id])
   const session = { id: chat.id, title: chat.title }
 
   if (message.status === 'pending') {
-    return <p className="reply waiting" role="status"><span className="working">{progress(message.activities, paperCount)}</span></p>
+    return <Thinking steps={message.activities} papers={paperCount} since={message.created_at} />
   }
   if (message.status === 'failed') {
     return (
@@ -230,56 +240,64 @@ function Reply({ message, chat, paperCount }: { message: Message; chat: Chat; pa
     )
   }
   return (
-    <div className="reply" id={`m-${message.id}`}>
-      <CitedText text={message.content} citations={message.citations} />
-      {message.evidence === 'insufficient' && (
-        <Notice>{paperCount ? `No answer found in ${paperCount === 1 ? 'this paper' : `these ${paperCount} papers`}. Try rephrasing, or choose other papers.` : 'There are no papers to search yet. Add a PDF and ask again.'}</Notice>
-      )}
-      {message.evidence === 'uncited' && <Notice>No passage cited. Check this answer against the papers.</Notice>}
-      {message.evidence === 'general' && <Notice>Answered without searching your papers.</Notice>}
-      {message.checks?.status === 'unchecked' && (
-        <Notice>The citations weren’t checked{message.checks.reason ? `: ${message.checks.reason.charAt(0).toLowerCase()}${message.checks.reason.slice(1)}` : '.'}</Notice>
-      )}
-      {message.checks && message.checks.unsupported.length > 0 && (
-        <Notice>
-          {message.checks.unsupported.length === 1 ? 'This sentence isn’t' : 'These sentences aren’t'} backed by the passage it cited, so the citation was removed. Check {message.checks.unsupported.length === 1 ? 'it' : 'them'} against the papers.
-          <ul className="unsupported">
-            {message.checks.unsupported.map((u, i) => <li key={i}>“{u.sentence}” <span className="detail">{u.problem}</span></li>)}
+    <EvidenceScope>
+      <div className={`reply ${watched.current ? 'arrived' : ''}`} id={`m-${message.id}`}>
+        <CitedText text={message.content} citations={message.citations} />
+        {message.evidence === 'insufficient' && (
+          <Notice>{paperCount ? `No answer found in ${paperCount === 1 ? 'this paper' : `these ${paperCount} papers`}. Try rephrasing, or choose other papers.` : 'There are no papers to search yet. Add a PDF and ask again.'}</Notice>
+        )}
+        {message.evidence === 'uncited' && <Notice>No passage cited. Check this answer against the papers.</Notice>}
+        {message.evidence === 'general' && <Notice>Answered without searching your papers.</Notice>}
+        {message.checks?.status === 'unchecked' && (
+          <Notice>The citations weren’t checked{message.checks.reason ? `: ${message.checks.reason.charAt(0).toLowerCase()}${message.checks.reason.slice(1)}` : '.'}</Notice>
+        )}
+        {message.checks && message.checks.unsupported.length > 0 && (
+          <Notice>
+            {message.checks.unsupported.length === 1 ? 'This sentence isn’t' : 'These sentences aren’t'} backed by the passage it cited, so the citation was removed. Check {message.checks.unsupported.length === 1 ? 'it' : 'them'} against the papers.
+            <ul className="unsupported">
+              {message.checks.unsupported.map((u, i) => <li key={i}>“{u.sentence}” <span className="detail">{u.problem}</span></li>)}
+            </ul>
+          </Notice>
+        )}
+        {message.citations.length > 0 && (
+          <section className="backing" aria-label="Sources">
+            <p className="backing-line"><CoverRow papers={message.citations.map((c) => c.paper)} /> {backing(message)}</p>
+            <Sources citations={message.citations} onAdd={(c) => attach({ citations: [c], session })} />
+          </section>
+        )}
+        {message.web_sources.length > 0 && (
+          <ul className="web-sources">
+            {message.web_sources.map((s) => <li key={s.url}><a href={s.url} target="_blank" rel="noreferrer">{s.title || s.url}</a> <span className="detail">{new URL(s.url).hostname}</span></li>)}
           </ul>
-        </Notice>
-      )}
-      {message.citations.length > 0 && (
-        <Sources citations={message.citations} onAdd={(c) => attach({ citations: [c], session })} />
-      )}
-      {message.web_sources.length > 0 && (
-        <ul className="web-sources">
-          {message.web_sources.map((s) => <li key={s.url}><a href={s.url} target="_blank" rel="noreferrer">{s.title || s.url}</a> <span className="detail">{new URL(s.url).hostname}</span></li>)}
-        </ul>
-      )}
-      <div className="reply-actions">
-        <button type="button" className="button quiet" onClick={() => attach({ message, citations: message.citations, session })}>
-          <NotebookPen size={15} aria-hidden /> Add to note
-        </button>
-        <button type="button" className="button quiet" onClick={async () => {
-          await navigator.clipboard.writeText(message.content)
-          setCopied(true)
-          setTimeout(() => setCopied(false), 2000)
-        }}>
-          {copied ? <Check size={15} aria-hidden /> : <Copy size={15} aria-hidden />} {copied ? 'Copied' : 'Copy'}
-        </button>
-        {!listening && <ListenButton onClick={() => setListening(true)} />}
-        <details className="steps">
-          <summary>Steps</summary>
-          <ol>{message.activities.map((a, i) => <li key={i}>{describeStep(a)}</li>)}</ol>
-          {message.trace && (
-            <div className="trace">
-              <p>{traceSummary(message.trace)}</p>
-              <ul>{traceSteps(message.trace).map((line, i) => <li key={i}>{line}</li>)}</ul>
-            </div>
-          )}
-        </details>
+        )}
+        <div className="reply-actions">
+          <button type="button" className="button quiet" onClick={() => attach({ message, citations: message.citations, session })}>
+            <NotebookPen size={15} aria-hidden /> Add to note
+          </button>
+          <button type="button" className="button quiet" onClick={async () => {
+            await navigator.clipboard.writeText(message.content)
+            setCopied(true)
+            setTimeout(() => setCopied(false), 2000)
+          }}>
+            {copied ? <Check size={15} aria-hidden /> : <Copy size={15} aria-hidden />} {copied ? 'Copied' : 'Copy'}
+          </button>
+          {!listening && <ListenButton onClick={() => setListening(true)} />}
+          <details className="steps">
+            <summary>Steps</summary>
+            <ol>{message.activities.map((a, i) => <li key={i}>{describeStep(a)}</li>)}</ol>
+            {message.trace && (
+              <div className="trace">
+                <p>{traceSummary(message.trace)}</p>
+                <ul>{traceSteps(message.trace).map((line, i) => <li key={i}>{line}</li>)}</ul>
+              </div>
+            )}
+          </details>
+        </div>
+        {listening && <Player messageId={message.id} onClose={() => setListening(false)} />}
       </div>
-      {listening && <Player messageId={message.id} onClose={() => setListening(false)} />}
-    </div>
+    </EvidenceScope>
   )
 }
+
+const backing = ({ citations }: Message) =>
+  `Rests on ${plural(citations.length, 'passage')} from ${plural(new Set(citations.map((c) => c.paper.id)).size, 'paper')}`

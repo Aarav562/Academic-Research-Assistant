@@ -1,21 +1,14 @@
-import { useMemo, useRef, useState } from 'react'
-import { Link as RouterLink, useNavigate, useParams } from 'react-router'
+import { NotebookPen, Telescope, Waypoints } from 'lucide-react'
+import { useState, type CSSProperties } from 'react'
+import { Link as RouterLink, useLocation, useNavigate, useParams } from 'react-router'
 import { Sources } from '../components/Answer'
+import { GraphMap, type ViewProps } from '../components/GraphMap'
 import { ConfirmButton, Notice } from '../components/ui'
 import { errorText, LINK_KINDS, plural, type Link, type LinkKind, type Note } from '../lib/api'
-import { labelWidth, layoutGraph, NODE, type Point } from '../lib/graphLayout'
 import { useActions, useConnectNotes, useLinks, useNotes } from '../lib/queries'
 import { useWorkspace } from '../lib/workspace'
 import { Approaches } from './Approaches'
 import { noteName } from './NotesPage'
-
-const KIND_LABELS: Record<LinkKind, string> = {
-  same_dataset: 'same dataset',
-  compares_methods: 'compares methods',
-  addresses_limitation: 'addresses limitation',
-  supports: 'supports',
-  contradicts: 'contradicts',
-}
 
 const VIEWS = { map: 'Map', list: 'List', approaches: 'Approaches' } as const
 
@@ -29,7 +22,8 @@ export function GraphPage() {
   const navigate = useNavigate()
   const param = useParams().view
   const view = param === 'list' || param === 'approaches' ? param : 'map'
-  const [selected, setSelected] = useState<Selected>({ notes: [] })
+  const { state } = useLocation()
+  const [selected, setSelected] = useState<Selected>(() => ({ notes: (state as { note?: string } | null)?.note ? [state.note] : [] }))
 
   const notes = notesQuery.data ?? []
   const byId = new Map(notes.map((n) => [n.id, n]))
@@ -45,19 +39,19 @@ export function GraphPage() {
     })
   const selectLink = (id: string) => setSelected({ link: id })
 
-  // While links are being added the notes stay put. After that a new map untangles them all at once.
-  const mapKey = connecting.status === 'pending' ? 'connecting' : 'settled'
+  const running = connecting.status === 'pending'
+  const details = view !== 'approaches' && !(notesQuery.isSuccess && !notes.length)
 
   const error = notesQuery.error ?? linksQuery.error
   return (
-    <div className={`page graph-page ${view === 'approaches' ? 'reading' : ''}`}>
+    <div className={`page graph-page ${details ? '' : 'reading'}`}>
       <section className="graph-main" aria-label="Connections between notes">
         <header className="page-header">
           <h1>Graph</h1>
           {view !== 'approaches' && notes.length > 1 && (
-            <button type="button" className="button primary" disabled={connecting.status === 'pending'} onClick={connecting.connect}>Set up connections</button>
+            <button type="button" className={`button primary connect ${running ? 'running' : ''}`} disabled={running} onClick={connecting.connect}><Waypoints size={17} aria-hidden /> Set up connections</button>
           )}
-          <div className="segmented" role="group" aria-label="View">
+          <div className="segmented" role="group" aria-label="View" style={{ '--at': Object.keys(VIEWS).indexOf(view), '--n': 3 } as CSSProperties}>
             {Object.entries(VIEWS).map(([key, label]) => (
               <button key={key} type="button" aria-pressed={view === key} onClick={() => navigate(key === 'map' ? '/graph' : `/graph/${key}`)}>{label}</button>
             ))}
@@ -67,103 +61,62 @@ export function GraphPage() {
         {view === 'approaches' ? <Approaches />
           : error ? <Notice tone="error">{errorText(error)}</Notice>
           : notesQuery.isSuccess && !notes.length ? (
-            <div className="empty-line">
-              <p>No notes to connect yet.</p>
-              <button type="button" className="button" onClick={() => setNoteOpen(true)}>New note</button>
+            <div className="nothing">
+              <span className="card-pile" aria-hidden><i /><i /><i /></span>
+              <h2>No notes to connect yet.</h2>
+              <p>Write two or more, and ARA can link the ones that are related.</p>
+              <button type="button" className="button primary" onClick={() => setNoteOpen(true)}><NotebookPen size={16} aria-hidden /> New note</button>
             </div>
           )
           : !notesQuery.isSuccess || !linksQuery.isSuccess ? null // the layout needs both
-          : view === 'map' ? <GraphMap key={mapKey} notes={notes} links={links} selectedLink={selectedLink} selectedNotes={selectedNotes} onNote={selectNote} onLink={selectLink} />
+          : view === 'map' ? <GraphMap notes={notes} links={links} selectedLink={selectedLink} selectedNotes={selectedNotes} onNote={selectNote} onLink={selectLink}
+              onClear={() => setSelected({ notes: [] })} connecting={running} />
           : <GraphList notes={notes} links={links} byId={byId} selectedLink={selectedLink} selectedNotes={selectedNotes} onNote={selectNote} onLink={selectLink} />}
       </section>
 
-      {view !== 'approaches' && <aside className="inspector" aria-label="Details">
+      {details && <aside className="inspector" aria-label="Details">
         {selectedLink ? <LinkInspector key={selectedLink.id} link={selectedLink} byId={byId} onNote={(id) => selectNote(id, false)} onGone={() => setSelected({ notes: [] })} />
           : selectedNotes.length === 1 ? <NoteInspector key={selectedNotes[0]!.id} note={selectedNotes[0]!} links={links} byId={byId} onLink={selectLink} />
           : selectedNotes.length > 1 ? <SelectionInspector key={selectedNotes.map((n) => n.id).join()} selected={selectedNotes} />
-          : notes.length > 0 && (
-            <p className="detail">
-              {notes.length === 1 ? 'Write a second note to connect this one to.'
-                : links.length ? 'Select a note or a link to see its evidence.'
-                : '“Set up connections” compares your notes and links those that are related.'}
-              {view === 'map' && notes.length > 1 && ' To select several notes, Shift-click them or tick them in the list.'}
-            </p>
-          )}
+          : notes.length > 0 && <Overview notes={notes} links={links} onNote={(id) => selectNote(id, false)} map={view === 'map'} />}
       </aside>}
     </div>
   )
 }
 
-interface ViewProps {
-  notes: Note[]
-  links: Link[]
-  selectedLink?: Link
-  selectedNotes: Note[]
-  onNote: (id: string, add: boolean) => void
-  onLink: (id: string) => void
-}
-
-const onActivate = (action: (shift: boolean) => void) => ({
-  onClick: (e: React.MouseEvent) => action(e.shiftKey || e.ctrlKey || e.metaKey),
-  onKeyDown: (e: React.KeyboardEvent) => {
-    if (e.key !== 'Enter' && e.key !== ' ') return
-    e.preventDefault()
-    action(e.shiftKey)
-  },
-})
-
-function GraphMap({ notes, links, selectedLink, selectedNotes, onNote, onLink }: ViewProps) {
-  // Only a change of the graph's shape moves things; editing a note or a link's reason doesn't.
-  // What moves starts from where it was, so deleting one link doesn't rearrange the rest.
-  const shape = JSON.stringify([
-    notes.map((n) => n.id).sort(),
-    links.map((l) => [l.id, l.source_id, l.target_id, KIND_LABELS[l.kind]]).sort((a, b) => a[0]!.localeCompare(b[0]!)),
-  ])
-  const last = useRef<Map<string, Point>>(undefined)
-  const { positions, width, height } = useMemo(() => {
-    const [ids, edges] = JSON.parse(shape) as [string[], [string, string, string, string][]]
-    const layout = layoutGraph(ids, edges.map(([id, source, target, label]) => ({ id, source, target, label })), last.current)
-    last.current = layout.positions
-    return layout
-  }, [shape])
-
-  const chosen = new Set(selectedLink ? [selectedLink.source_id, selectedLink.target_id] : selectedNotes.map((n) => n.id))
-  const touches = (l: Link) => l === selectedLink || (!selectedLink && (chosen.has(l.source_id) || chosen.has(l.target_id)))
-  const near = new Set([...chosen, ...links.filter(touches).flatMap((l) => [l.source_id, l.target_id])])
-  const dim = (on: boolean) => (chosen.size && !on ? 'dim' : '')
-
+/** What is worth looking at when nothing is selected. */
+function Overview({ notes, links, onNote, map }: { notes: Note[]; links: Link[]; onNote: (id: string) => void; map: boolean }) {
+  const count = (n: Note) => links.filter((l) => l.source_id === n.id || l.target_id === n.id).length
+  const ranked = notes.map((n) => ({ note: n, count: count(n) })).sort((a, b) => b.count - a.count)
+  const hubs = ranked.filter((r) => r.count > 1).slice(0, 4)
+  const alone = ranked.filter((r) => !r.count)
   return (
-    <div className="map">
-      {/* Shrinks to fit, down to the point where labels stop being readable; then it scrolls. */}
-      <svg width={width} height={height} style={{ minWidth: width * 0.75 }} viewBox={`0 0 ${width} ${height}`} role="group" aria-label={`${plural(notes.length, 'note')}, ${plural(links.length, 'link')}`}>
-        {links.map((l) => {
-          const a = positions.get(l.source_id)!
-          const b = positions.get(l.target_id)!
-          const label = positions.get(l.id)!
-          const text = KIND_LABELS[l.kind]
-          return (
-            <g key={l.id} className={`edge ${l === selectedLink ? 'selected' : ''} ${dim(touches(l))}`} role="button" tabIndex={0} aria-pressed={l === selectedLink}
-              aria-label={`${noteName(notes.find((n) => n.id === l.source_id)!)} ${LINK_KINDS[l.kind]} ${noteName(notes.find((n) => n.id === l.target_id)!)}`}
-              {...onActivate(() => onLink(l.id))}>
-              <polyline className="hit" points={`${a.x},${a.y} ${label.x},${label.y} ${b.x},${b.y}`} />
-              <polyline className="line" points={`${a.x},${a.y} ${label.x},${label.y} ${b.x},${b.y}`} />
-              <rect x={label.x - labelWidth(text) / 2} y={label.y - 9} width={labelWidth(text)} height={18} rx={4} />
-              <text x={label.x} y={label.y} dominantBaseline="central" textAnchor="middle">{text}</text>
-            </g>
-          )
-        })}
-        {notes.map((n) => {
-          const p = positions.get(n.id)!
-          return (
-            <g key={n.id} className={`node ${chosen.has(n.id) ? 'selected' : ''} ${dim(near.has(n.id))}`} role="button" tabIndex={0} aria-pressed={chosen.has(n.id)} aria-label={noteName(n)}
-              transform={`translate(${p.x - NODE.width / 2} ${p.y - NODE.height / 2})`} {...onActivate((shift) => onNote(n.id, shift))}>
-              <rect width={NODE.width} height={NODE.height} rx={6} />
-              <foreignObject width={NODE.width} height={NODE.height}><div className="node-label"><span>{noteName(n)}</span></div></foreignObject>
-            </g>
-          )
-        })}
-      </svg>
-    </div>
+    <>
+      <h2>{plural(notes.length, 'note')}, {plural(links.length, 'link')}</h2>
+      <p className="detail">
+        {notes.length === 1 ? 'Write a second note to connect this one to.'
+          : links.length ? 'Select a note or a link to see its evidence.'
+          : '“Set up connections” compares your notes and links those that are related.'}
+      </p>
+      {hubs.length > 0 && (
+        <>
+          <h3>Most connected</h3>
+          <ul className="hubs">
+            {hubs.map(({ note, count }) => (
+              <li key={note.id}><button type="button" onClick={() => onNote(note.id)}><span className="truncate">{noteName(note)}</span><span className="hub-bar" aria-hidden><i style={{ width: `${(count / hubs[0]!.count) * 100}%` }} /></span><span className="detail">{plural(count, 'link')}</span></button></li>
+            ))}
+          </ul>
+        </>
+      )}
+      {links.length > 0 && alone.length > 0 && (
+        <>
+          <h3>Not linked yet</h3>
+          <ul className="plain-list">{alone.slice(0, 5).map(({ note }) => <li key={note.id}><button type="button" className="text-button plain" onClick={() => onNote(note.id)}>{noteName(note)}</button></li>)}</ul>
+          {alone.length > 5 && <p className="detail">and {alone.length - 5} more</p>}
+        </>
+      )}
+      {map && notes.length > 1 && <p className="detail tip">Drag a note to move it, and scroll to zoom. To select several notes, Shift-click them or tick them in the list.</p>}
+    </>
   )
 }
 
@@ -175,7 +128,7 @@ function GraphList({ notes, links, byId, selectedLink, selectedNotes, onNote, on
         <ul>
           {links.map((l) => (
             <li key={l.id}>
-              <button type="button" className="connection" aria-pressed={l === selectedLink} onClick={() => onLink(l.id)}>
+              <button type="button" className="connection" data-kind={l.kind} aria-pressed={l === selectedLink} onClick={() => onLink(l.id)}>
                 <span><strong>{noteName(byId.get(l.source_id)!)}</strong> {LINK_KINDS[l.kind]} <strong>{noteName(byId.get(l.target_id)!)}</strong></span>
                 <span className="detail">{l.reason}</span>
               </button>
@@ -223,7 +176,7 @@ function NoteInspector({ note, links, byId, onLink }: {
             const other = byId.get(outgoing ? l.target_id : l.source_id)!
             return (
               <li key={l.id}>
-                <button type="button" className="connection" onClick={() => onLink(l.id)}>
+                <button type="button" className="connection" data-kind={l.kind} onClick={() => onLink(l.id)}>
                   <span>{outgoing ? <>{LINK_KINDS[l.kind]} <strong>{noteName(other)}</strong></> : <><strong>{noteName(other)}</strong> {LINK_KINDS[l.kind]} this note</>}</span>
                   <span className="detail">{l.reason}</span>
                 </button>
@@ -253,7 +206,7 @@ function ExploreButton({ notes }: { notes: Note[] }) {
     <>
       <button type="button" className="button primary" disabled={explore.isPending || notes.length > 10}
         onClick={() => explore.mutate(notes.map((n) => n.id), { onSuccess: () => navigate('/graph/approaches') })}>
-        Explore research approaches
+        <Telescope size={16} aria-hidden /> Explore research approaches
       </button>
       {explore.isError && <Notice tone="error">{errorText(explore.error)}</Notice>}
       {notes.length > 10 && <p className="detail">Select up to 10 notes.</p>}
@@ -266,6 +219,7 @@ function ConnectStatus({ status, error, progress }: ReturnType<typeof useConnect
   const { compared, linked, remaining } = progress
   return (
     <div className="connect-status">
+      {status === 'pending' && <span className="bar" aria-hidden><i style={{ transform: `scaleX(${compared ? compared / (compared + remaining) : 0.03})` }} /></span>}
       {error ? <Notice tone="error">{errorText(error)}{linked > 0 && ` ${plural(linked, 'link')} added before that.`}</Notice> : (
         <p className="detail" role="status">
           {status === 'pending' ? (
@@ -291,7 +245,7 @@ function LinkInspector({ link, byId, onNote, onGone }: { link: Link; byId: Map<s
     <>
       <h2 className="link-sentence">
         <button type="button" className="text-button" onClick={() => onNote(source.id)}>{noteName(source)}</button>
-        <span>{LINK_KINDS[link.kind]}</span>
+        <span className="kind" data-kind={link.kind}>{LINK_KINDS[link.kind]}</span>
         <button type="button" className="text-button" onClick={() => onNote(target.id)}>{noteName(target)}</button>
       </h2>
       {editing ? (
