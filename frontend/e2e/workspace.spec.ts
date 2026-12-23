@@ -84,18 +84,15 @@ test('from two papers to a research approach with evidence', async ({ page, brow
     await expect(page.getByText('Cost of BERT rankers')).toBeVisible()
   })
 
-  await test.step('accept a suggested link', async () => {
+  await test.step('connect the notes', async () => {
     await open(page, 'Graph')
     await page.getByRole('button', { name: 'List', exact: true }).click()
-    await page.getByRole('button', { name: 'Suggest links' }).click()
-    const suggestion = page.locator('.connection').first()
-    await expect(suggestion).toBeVisible(MODEL)
-    await suggestion.click()
-    await page.getByRole('button', { name: 'Accept' }).click()
-    await expect(page.getByText('Suggested by the model, accepted by you')).toBeVisible()
+    await page.getByRole('button', { name: 'Set up connections' }).click()
+    await expect(page.getByText('1 link added.')).toBeVisible(MODEL)
+    await page.locator('.connection').click()
+    await expect(page.getByText('Linked automatically')).toBeVisible()
     await page.reload()
-    await expect(page.getByRole('heading', { name: 'Links', exact: true })).toBeVisible()
-    await expect(page.getByRole('heading', { name: 'Suggested links' })).toHaveCount(0)
+    await expect(page.locator('.connection')).toHaveCount(1)
   })
 
   await test.step('get an approach and open its evidence', async () => {

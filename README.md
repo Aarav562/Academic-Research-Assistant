@@ -41,9 +41,9 @@ Save an answer or a single passage to a note without leaving the chat. The note 
 
 ### Connect your notes
 
-ARA compares your notes and suggests how they relate, for example "addresses a limitation in" or "uses the same dataset as". Each suggestion comes with a reason and the sources of both notes. Dashed links are suggestions, and you decide whether to accept, edit or dismiss them.
+Press **Set up connections** and ARA compares your notes and links the ones that are related, for example with "addresses a limitation in" or "uses the same dataset as". Each link comes with a reason and the sources of both notes. You can edit or delete any of them, and a deleted link doesn't come back. `llama3.2` gets most links wrong, so set [`RESEARCH_MODEL`](#settings) to a stronger model for this.
 
-![The note graph with one suggested link selected. The panel on the right shows its reason, the buttons Accept, Edit and Dismiss, and the cited passages of both notes](docs/images/graph.webp)
+![The note graph with one link selected, and the button Set up connections above it. The panel on the right shows the link's reason, the buttons Edit and Delete link, and the cited passages of both notes](docs/images/graph.webp)
 
 Select some notes and ARA proposes **research approaches**. Each one has a question, the facts it builds on and a way to test it. A fact either cites a page or says "No passage found in your papers".
 
@@ -91,7 +91,7 @@ pip install -r requirements.txt -c constraints.txt
 ```bash
 ollama pull llama3.2              # answers questions
 ollama pull bge-m3                # searches the papers
-ollama pull qwen3:8b              # optional: much better links and approaches
+ollama pull qwen3:8b              # recommended for links and approaches: set RESEARCH_MODEL=qwen3:8b
 ```
 
 **3. Set up the database**
@@ -174,7 +174,7 @@ Both gains are statistically significant. The gain in answer correctness (57.2% 
 | | `llama3.2` (3B) | `qwen3:8b` |
 |---|---|---|
 | Cited claims that the passage supports | 17 of 19 | not tested |
-| Suggested links that are meaningful | 1 of 8 | **5 of 6** |
+| Links between notes that are meaningful | 1 of 8 | **5 of 6** |
 | Sound research approaches | 3 of 14 | **12 of 18** |
 
 So use a stronger `RESEARCH_MODEL` if you can wait for it: on a 4 GB GPU, a set of approaches took about 5 minutes with `qwen3:8b` and 1 minute with `llama3.2`. Starting from linked notes didn't lead to better approaches than searching the papers alone.
@@ -201,7 +201,7 @@ Run `uvicorn api.main:app --reload`, and `npm run dev` in `frontend/`. The devel
 | Web app (React, TypeScript) | `frontend/` |
 | API (FastAPI), which also serves the built web app | `api/` |
 | Database schema (Postgres, Alembic) | `api/models.py`, `migrations/` |
-| Question answering (LangGraph), suggested links and approaches | `agents/` |
+| Question answering (LangGraph), links and approaches | `agents/` |
 | PDF processing and search (Chroma, BM25, reranker) | `rag/` |
 | Speech | `voice/` |
 | Model server and other settings | `utils/` |
@@ -227,7 +227,7 @@ These tests replace the models with stand-ins. GitHub Actions runs them on every
 <summary><b>End-to-end test with real models</b></summary>
 <br>
 
-It uploads two papers, asks a question, opens the cited page, saves notes, accepts a suggested link, requests an approach, and checks that a second account sees none of it. Start the app first, then:
+It uploads two papers, asks a question, opens the cited page, saves notes, connects them, requests an approach, and checks that a second account sees none of it. Start the app first, then:
 
 ```bash
 python -m eval.download_papers

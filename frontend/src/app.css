@@ -269,6 +269,8 @@ label { font-size: 14px; }
 /* Graph */
 .graph-page { display: grid; grid-template-columns: minmax(0, 1fr) 340px; }
 .graph-main { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.graph-main > :is(.page-header, .connect-status) { flex: none; } /* a long list would squeeze them */
+.connect-status { padding: 10px 16px 0; }
 .inspector { border-left: 1px solid var(--line); background: var(--surface); overflow-y: auto; min-height: 0; padding: 14px 16px 24px; display: flex; flex-direction: column; align-items: stretch; gap: 8px; }
 .graph-page ~ .new-note { right: 360px; }
 .inspector > .button { align-self: flex-start; }
@@ -295,7 +297,6 @@ label { font-size: 14px; }
 .approach h4 { font-size: 13px; font-weight: 600; margin: 0; }
 .facts { display: grid; gap: 4px; padding-left: 1.2em; list-style: disc; }
 .gap { color: var(--ink-2); font-size: 13px; border-bottom: 1px dashed var(--line-strong); }
-.suggest { display: flex; align-items: center; gap: 4px 10px; flex-wrap: wrap; }
 
 .evidence-group + .evidence-group { margin-top: 8px; }
 .connection { width: 100%; display: grid; gap: 1px; text-align: left; font-size: 14px; line-height: 1.45; border: 0; border-radius: var(--radius); background: none; padding: 6px 8px; margin-inline: -8px; width: calc(100% + 16px); }
@@ -314,7 +315,6 @@ label { font-size: 14px; }
 .node-label span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 .edge .line { fill: none; stroke: var(--line-strong); stroke-width: 1.5; }
 .edge .hit { fill: none; stroke: transparent; stroke-width: 16; }
-.edge.suggested .line { stroke-dasharray: 5 5; }
 .edge rect { fill: var(--bg); }
 .edge text { font-size: 12px; fill: var(--ink-2); }
 .edge:hover .line, .edge.selected .line, .edge:focus-visible .line { stroke: var(--ink); stroke-width: 2.5; }

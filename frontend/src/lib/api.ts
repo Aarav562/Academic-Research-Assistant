@@ -104,7 +104,6 @@ export interface Link {
   target_id: string
   kind: LinkKind
   reason: string
-  status: 'suggested' | 'accepted'
   origin: 'manual' | 'ai'
   similarity: number | null
 }

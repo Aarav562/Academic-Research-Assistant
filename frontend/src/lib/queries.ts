@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { skipToken, useMutation, useMutationState, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api, ApiError, type Chat, type ChatSummary, type Exploration, type Link, type LinkKind, type Note, type Paper, type User } from './api'
 
 export const useMe = () =>
@@ -49,6 +49,36 @@ export interface NoteInput {
   session_id?: string | null
   message_id?: string | null
   citation_ids?: string[]
+}
+
+const CONNECT = ['connect-notes']
+
+/**
+ * Links every note to the notes it is related to. Each request compares a few pairs, so that links and
+ * progress show up as it goes. It keeps running while another page of the app is open.
+ */
+export function useConnectNotes() {
+  const client = useQueryClient()
+  const refresh = () => client.invalidateQueries({ queryKey: ['links'] })
+  const { mutate } = useMutation({
+    mutationKey: CONNECT,
+    mutationFn: async () => {
+      const total = { compared: 0, linked: 0, remaining: 0 }
+      client.setQueryData(CONNECT, { ...total })
+      do {
+        const step = await api<typeof total>('links/connect', { method: 'POST' })
+        total.compared += step.compared
+        total.linked += step.linked
+        total.remaining = step.remaining
+        client.setQueryData(CONNECT, { ...total })
+        await refresh()
+      } while (total.remaining)
+    },
+    onError: refresh, // a request that fails halfway may have stored a link
+  })
+  const run = useMutationState({ filters: { mutationKey: CONNECT }, select: (m) => m.state }).at(-1)
+  const { data: progress } = useQuery<{ compared: number; linked: number; remaining: number }>({ queryKey: CONNECT, queryFn: skipToken })
+  return { connect: () => mutate(), status: run?.status, error: run?.error, progress }
 }
 
 /** Writes go through here so that every list showing the changed thing is refreshed. */
@@ -117,18 +147,10 @@ export function useActions() {
       },
       onSuccess: () => refresh('notes'),
     }),
-    createLink: useMutation({
-      mutationFn: (json: { source_id: string; target_id: string; kind: LinkKind; reason: string }) => api<Link>('links', { json }),
-      onSuccess: () => refresh('links'),
-    }),
     updateLink: useMutation({
-      mutationFn: ({ id, ...json }: { id: string; kind?: LinkKind; reason?: string; status?: 'accepted' | 'dismissed' }) =>
+      mutationFn: ({ id, ...json }: { id: string; kind: LinkKind; reason: string }) =>
         api<Link>(`links/${id}`, { method: 'PATCH', json }),
       onSuccess: () => refresh('links'),
-    }),
-    suggestLinks: useMutation({
-      mutationFn: (note_id?: string) => api<{ compared: number; suggested: number }>('links/suggest', { json: { note_id } }),
-      onSettled: () => refresh('links'), // some may be stored even if it fails halfway
     }),
     explore: useMutation({
       mutationFn: (note_ids: string[]) => api<Exploration>('explorations', { json: { note_ids } }),

@@ -1,4 +1,4 @@
-"""Evaluates citations, suggested links and research approaches of the running app.
+"""Evaluates citations, automatic links and research approaches of the running app.
 
     python -m eval.workspace_eval chat         # these three create and use an account of their own
     python -m eval.workspace_eval links --label llama3.2        # the label names the app's RESEARCH_MODEL
@@ -136,7 +136,7 @@ def run_links(app: App, data, label: str) -> None:
     ids = app.fresh_notes(data["notes"])
     keys = {note_id: key for key, note_id in ids.items()}
     compared, started = 0, time.time()
-    while (step := app.call("POST", "links/suggest", json={}))["compared"]:
+    while (step := app.call("POST", "links/connect"))["compared"]:
         compared += step["compared"]
     suggested = [{"source": keys[l["source_id"]], "target": keys[l["target_id"]], "kind": l["kind"], "reason": l["reason"],
                   "similarity": l["similarity"]} for l in app.call("GET", "links")]

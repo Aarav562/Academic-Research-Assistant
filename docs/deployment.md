@@ -50,7 +50,7 @@ Use `/api/health` as the health check. If you change the embedding model, the ap
 
 | What | Where to | When |
 |---|---|---|
-| Questions, notes and the passages found for them | Your chat model's provider | Each question, suggested link or approach, unless the model runs in Ollama |
+| Questions, notes and the passages found for them | Your chat model's provider | Each question, compared pair of notes or set of approaches, unless the model runs in Ollama |
 | The text of an answer | Microsoft's speech service | When someone listens to it |
 | A search query | Tavily, or DuckDuckGo without a key | When a question needs the web |
 

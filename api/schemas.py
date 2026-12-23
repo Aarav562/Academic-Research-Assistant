@@ -89,7 +89,6 @@ class LinkOut(_Out):
     target_id: uuid.UUID
     kind: str
     reason: str
-    status: str
     origin: str
     similarity: Optional[float]
     created_at: datetime

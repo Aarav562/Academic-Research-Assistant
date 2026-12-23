@@ -23,7 +23,7 @@ MESSAGE_STATUSES = ("pending", "complete", "failed")
 #   web, calculation, general   answered without the papers
 EVIDENCE = ("cited", "uncited", "insufficient", "web", "calculation", "general")
 LINK_KINDS = ("same_dataset", "compares_methods", "addresses_limitation", "supports", "contradicts")
-LINK_STATUSES = ("suggested", "accepted", "dismissed")
+LINK_STATUSES = ("suggested", "accepted", "dismissed")  # suggested: from before notes were linked automatically
 
 
 def _one_of(column: str, values) -> str:
@@ -257,7 +257,7 @@ class NoteLink(Base):
     reason: Mapped[str] = mapped_column(Text, default="")
     status: Mapped[str] = mapped_column(String(10), default="accepted")
     origin: Mapped[str] = mapped_column(String(10), default="manual")
-    similarity: Mapped[Optional[float]] = mapped_column(Float)  # of the two notes, for suggested links
+    similarity: Mapped[Optional[float]] = mapped_column(Float)  # of the two notes, for links the model made
     created_at: Mapped[datetime] = _created()
     updated_at: Mapped[datetime] = _updated()
 

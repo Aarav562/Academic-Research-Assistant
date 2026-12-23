@@ -10,8 +10,8 @@ from agents.research import LinkText, NoteText, evidence_queries, gather_evidenc
 from api import library
 from api.citations import check_fact
 from api.db import new_session
+from api.linking import note_name, note_text
 from api.models import Citation, Exploration, Note, NoteLink, Paper
-from api.suggestions import note_name, note_text
 from utils.llm import ModelBusy, check_inference
 
 MAX_LINKED_NOTES = 6

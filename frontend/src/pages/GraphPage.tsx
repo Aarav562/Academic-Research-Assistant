@@ -4,7 +4,7 @@ import { Sources } from '../components/Answer'
 import { ConfirmButton, Notice } from '../components/ui'
 import { errorText, LINK_KINDS, plural, type Link, type LinkKind, type Note } from '../lib/api'
 import { labelWidth, layoutGraph, NODE, type Point } from '../lib/graphLayout'
-import { useActions, useLinks, useNotes } from '../lib/queries'
+import { useActions, useConnectNotes, useLinks, useNotes } from '../lib/queries'
 import { useWorkspace } from '../lib/workspace'
 import { Approaches } from './Approaches'
 import { noteName } from './NotesPage'
@@ -24,6 +24,7 @@ type Selected = { link: string } | { notes: string[] }
 export function GraphPage() {
   const notesQuery = useNotes()
   const linksQuery = useLinks()
+  const connecting = useConnectNotes()
   const { setNoteOpen } = useWorkspace()
   const navigate = useNavigate()
   const param = useParams().view
@@ -43,11 +44,9 @@ export function GraphPage() {
       return { notes: current.includes(id) ? current.filter((x) => x !== id) : [...current, id] }
     })
   const selectLink = (id: string) => setSelected({ link: id })
-  /** After a suggestion is dismissed, on to the next one. */
-  const selectNext = (gone: Link) => {
-    const next = gone.status === 'suggested' && links.find((l) => l.status === 'suggested' && l.id !== gone.id)
-    setSelected(next ? { link: next.id } : { notes: [] })
-  }
+
+  // While links are being added the notes stay put. After that a new map untangles them all at once.
+  const mapKey = connecting.status === 'pending' ? 'connecting' : 'settled'
 
   const error = notesQuery.error ?? linksQuery.error
   return (
@@ -55,12 +54,16 @@ export function GraphPage() {
       <section className="graph-main" aria-label="Connections between notes">
         <header className="page-header">
           <h1>Graph</h1>
+          {view !== 'approaches' && notes.length > 1 && (
+            <button type="button" className="button primary" disabled={connecting.status === 'pending'} onClick={connecting.connect}>Set up connections</button>
+          )}
           <div className="segmented" role="group" aria-label="View">
             {Object.entries(VIEWS).map(([key, label]) => (
               <button key={key} type="button" aria-pressed={view === key} onClick={() => navigate(key === 'map' ? '/graph' : `/graph/${key}`)}>{label}</button>
             ))}
           </div>
         </header>
+        {view !== 'approaches' && <ConnectStatus {...connecting} />}
         {view === 'approaches' ? <Approaches />
           : error ? <Notice tone="error">{errorText(error)}</Notice>
           : notesQuery.isSuccess && !notes.length ? (
@@ -70,19 +73,21 @@ export function GraphPage() {
             </div>
           )
           : !notesQuery.isSuccess || !linksQuery.isSuccess ? null // the layout needs both
-          : view === 'map' ? <GraphMap notes={notes} links={links} selectedLink={selectedLink} selectedNotes={selectedNotes} onNote={selectNote} onLink={selectLink} />
+          : view === 'map' ? <GraphMap key={mapKey} notes={notes} links={links} selectedLink={selectedLink} selectedNotes={selectedNotes} onNote={selectNote} onLink={selectLink} />
           : <GraphList notes={notes} links={links} byId={byId} selectedLink={selectedLink} selectedNotes={selectedNotes} onNote={selectNote} onLink={selectLink} />}
       </section>
 
       {view !== 'approaches' && <aside className="inspector" aria-label="Details">
-        {selectedLink ? <LinkInspector key={selectedLink.id} link={selectedLink} byId={byId} onNote={(id) => selectNote(id, false)} onGone={() => selectNext(selectedLink)} />
-          : selectedNotes.length === 1 ? <NoteInspector key={selectedNotes[0]!.id} note={selectedNotes[0]!} notes={notes} links={links} byId={byId} onLink={selectLink} />
-          : selectedNotes.length > 1 ? <SelectionInspector key={selectedNotes.map((n) => n.id).join()} selected={selectedNotes} notes={notes} onLink={selectLink} />
+        {selectedLink ? <LinkInspector key={selectedLink.id} link={selectedLink} byId={byId} onNote={(id) => selectNote(id, false)} onGone={() => setSelected({ notes: [] })} />
+          : selectedNotes.length === 1 ? <NoteInspector key={selectedNotes[0]!.id} note={selectedNotes[0]!} links={links} byId={byId} onLink={selectLink} />
+          : selectedNotes.length > 1 ? <SelectionInspector key={selectedNotes.map((n) => n.id).join()} selected={selectedNotes} />
           : notes.length > 0 && (
-            <>
-              <p className="detail">{links.length ? 'Select a note or a link to see its evidence.' : 'Select a note to link it to another one.'}{view === 'map' && ' To select several notes, Shift-click them or tick them in the list.'}</p>
-              {notes.length > 1 && <SuggestLinks />}
-            </>
+            <p className="detail">
+              {notes.length === 1 ? 'Write a second note to connect this one to.'
+                : links.length ? 'Select a note or a link to see its evidence.'
+                : '“Set up connections” compares your notes and links those that are related.'}
+              {view === 'map' && notes.length > 1 && ' To select several notes, Shift-click them or tick them in the list.'}
+            </p>
           )}
       </aside>}
     </div>
@@ -108,8 +113,8 @@ const onActivate = (action: (shift: boolean) => void) => ({
 })
 
 function GraphMap({ notes, links, selectedLink, selectedNotes, onNote, onLink }: ViewProps) {
-  // Only a change of the graph's shape moves things; editing a note or accepting a link doesn't.
-  // What moves starts from where it was, so dismissing one suggestion doesn't rearrange the rest.
+  // Only a change of the graph's shape moves things; editing a note or a link's reason doesn't.
+  // What moves starts from where it was, so deleting one link doesn't rearrange the rest.
   const shape = JSON.stringify([
     notes.map((n) => n.id).sort(),
     links.map((l) => [l.id, l.source_id, l.target_id, KIND_LABELS[l.kind]]).sort((a, b) => a[0]!.localeCompare(b[0]!)),
@@ -137,8 +142,8 @@ function GraphMap({ notes, links, selectedLink, selectedNotes, onNote, onLink }:
           const label = positions.get(l.id)!
           const text = KIND_LABELS[l.kind]
           return (
-            <g key={l.id} className={`edge ${l.status} ${l === selectedLink ? 'selected' : ''} ${dim(touches(l))}`} role="button" tabIndex={0} aria-pressed={l === selectedLink}
-              aria-label={`${noteName(notes.find((n) => n.id === l.source_id)!)} ${LINK_KINDS[l.kind]} ${noteName(notes.find((n) => n.id === l.target_id)!)}${l.status === 'suggested' ? ', suggested' : ''}`}
+            <g key={l.id} className={`edge ${l === selectedLink ? 'selected' : ''} ${dim(touches(l))}`} role="button" tabIndex={0} aria-pressed={l === selectedLink}
+              aria-label={`${noteName(notes.find((n) => n.id === l.source_id)!)} ${LINK_KINDS[l.kind]} ${noteName(notes.find((n) => n.id === l.target_id)!)}`}
               {...onActivate(() => onLink(l.id))}>
               <polyline className="hit" points={`${a.x},${a.y} ${label.x},${label.y} ${b.x},${b.y}`} />
               <polyline className="line" points={`${a.x},${a.y} ${label.x},${label.y} ${b.x},${b.y}`} />
@@ -165,23 +170,19 @@ function GraphMap({ notes, links, selectedLink, selectedNotes, onNote, onLink }:
 function GraphList({ notes, links, byId, selectedLink, selectedNotes, onNote, onLink }: ViewProps & { byId: Map<string, Note> }) {
   return (
     <div className="graph-list">
-      {[['Suggested links', links.filter((l) => l.status === 'suggested')], ['Links', links.filter((l) => l.status === 'accepted')]].map(([title, group]) =>
-        group!.length > 0 && (
-          <section key={title as string}>
-            <h2>{title as string}</h2>
-            <ul>
-              {(group as Link[]).map((l) => (
-                <li key={l.id}>
-                  <button type="button" className="connection" aria-pressed={l === selectedLink} onClick={() => onLink(l.id)}>
-                    <span><strong>{noteName(byId.get(l.source_id)!)}</strong> {LINK_KINDS[l.kind]} <strong>{noteName(byId.get(l.target_id)!)}</strong></span>
-                    <span className="detail">{l.reason}</span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </section>
-        ))}
-      {!links.length && <p className="detail">No links yet.</p>}
+      <h2>Links</h2>
+      {links.length ? (
+        <ul>
+          {links.map((l) => (
+            <li key={l.id}>
+              <button type="button" className="connection" aria-pressed={l === selectedLink} onClick={() => onLink(l.id)}>
+                <span><strong>{noteName(byId.get(l.source_id)!)}</strong> {LINK_KINDS[l.kind]} <strong>{noteName(byId.get(l.target_id)!)}</strong></span>
+                <span className="detail">{l.reason}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      ) : <p className="detail">No links yet.</p>}
       <h2>Notes</h2>
       <ul>
         {notes.map((n) => {
@@ -200,8 +201,8 @@ function GraphList({ notes, links, byId, selectedLink, selectedNotes, onNote, on
   )
 }
 
-function NoteInspector({ note, notes, links, byId, onLink }: {
-  note: Note; notes: Note[]; links: Link[]; byId: Map<string, Note>; onLink: (id: string) => void
+function NoteInspector({ note, links, byId, onLink }: {
+  note: Note; links: Link[]; byId: Map<string, Note>; onLink: (id: string) => void
 }) {
   const own = links.filter((l) => l.source_id === note.id || l.target_id === note.id)
   return (
@@ -215,7 +216,7 @@ function NoteInspector({ note, notes, links, byId, onLink }: {
       <h3>Evidence</h3>
       {note.citations.length ? <Sources citations={note.citations} /> : <p className="detail">No sources are attached to this note.</p>}
       <h3>Links</h3>
-      {own.length > 0 && (
+      {own.length ? (
         <ul className="inspector-links">
           {own.map((l) => {
             const outgoing = l.source_id === note.id
@@ -224,27 +225,23 @@ function NoteInspector({ note, notes, links, byId, onLink }: {
               <li key={l.id}>
                 <button type="button" className="connection" onClick={() => onLink(l.id)}>
                   <span>{outgoing ? <>{LINK_KINDS[l.kind]} <strong>{noteName(other)}</strong></> : <><strong>{noteName(other)}</strong> {LINK_KINDS[l.kind]} this note</>}</span>
-                  <span className="detail">{l.status === 'suggested' && 'Suggested. '}{l.reason}</span>
+                  <span className="detail">{l.reason}</span>
                 </button>
               </li>
             )
           })}
         </ul>
-      )}
-      {notes.length > 1 && <SuggestLinks note={note} />}
-      {notes.length > 1 ? <LinkForm source={note} others={notes.filter((n) => n.id !== note.id)} onCreated={onLink} />
-        : <p className="detail">Write a second note to link this one to.</p>}
+      ) : <p className="detail">No links yet.</p>}
     </>
   )
 }
 
-function SelectionInspector({ selected, notes, onLink }: { selected: Note[]; notes: Note[]; onLink: (id: string) => void }) {
+function SelectionInspector({ selected }: { selected: Note[] }) {
   return (
     <>
       <h2>{plural(selected.length, 'note')} selected</h2>
       <ul className="plain-list">{selected.map((n) => <li key={n.id}>{noteName(n)}</li>)}</ul>
       <div className="inspector-actions"><ExploreButton notes={selected} /></div>
-      {selected.length === 2 && <LinkForm source={selected[0]!} others={notes.filter((n) => n.id === selected[1]!.id)} onCreated={onLink} />}
     </>
   )
 }
@@ -264,50 +261,20 @@ function ExploreButton({ notes }: { notes: Note[] }) {
   )
 }
 
-/** Asks the model to compare similar notes: those like one note, or the most similar ones overall. */
-function SuggestLinks({ note }: { note?: Note }) {
-  const { suggestLinks } = useActions()
-  const result = suggestLinks.data
+function ConnectStatus({ status, error, progress }: ReturnType<typeof useConnectNotes>) {
+  if (!status || !progress) return null
+  const { compared, linked, remaining } = progress
   return (
-    <div className="suggest">
-      <button type="button" className="button" disabled={suggestLinks.isPending} onClick={() => suggestLinks.mutate(note?.id)}>Suggest links</button>
-      <p className="detail" role="status">
-        {suggestLinks.isPending ? <span className="working">Comparing similar notes</span>
-          : result && (result.suggested ? `${plural(result.suggested, 'link')} suggested. Dashed lines are suggestions.`
-            : result.compared ? `Compared ${plural(result.compared, 'pair')} of notes and found no link.` : 'No similar notes left to compare.')}
-      </p>
-      {suggestLinks.isError && <Notice tone="error">{errorText(suggestLinks.error)}</Notice>}
+    <div className="connect-status">
+      {error ? <Notice tone="error">{errorText(error)}{linked > 0 && ` ${plural(linked, 'link')} added before that.`}</Notice> : (
+        <p className="detail" role="status">
+          {status === 'pending' ? (
+            <span className="working">{compared ? `Compared ${compared} of ${plural(compared + remaining, 'pair')} of similar notes, ${plural(linked, 'link')} added` : 'Comparing your notes'}</span>
+          ) : linked ? `${plural(linked, 'link')} added. Select one to see its reason.`
+            : compared ? `Compared ${plural(compared, 'pair')} of similar notes and found no new links.` : 'No new links. There are no similar notes left to compare.'}
+        </p>
+      )}
     </div>
-  )
-}
-
-function LinkForm({ source, others, onCreated }: { source: Note; others: Note[]; onCreated: (id: string) => void }) {
-  const { createLink } = useActions()
-  const [target, setTarget] = useState(others.length === 1 ? others[0]!.id : '')
-  const [kind, setKind] = useState<LinkKind>('compares_methods')
-  const [reason, setReason] = useState('')
-  return (
-    <form className="link-form" onSubmit={(e) => {
-      e.preventDefault()
-      createLink.mutate({ source_id: source.id, target_id: target, kind, reason }, { onSuccess: (l) => onCreated(l.id) })
-    }}>
-      <label>This note
-        <select value={kind} onChange={(e) => setKind(e.target.value as LinkKind)}>
-          {Object.entries(LINK_KINDS).map(([k, label]) => <option key={k} value={k}>{label}</option>)}
-        </select>
-      </label>
-      <label>Other note
-        <select required value={target} onChange={(e) => setTarget(e.target.value)}>
-          <option value="" disabled>Choose a note</option>
-          {others.map((n) => <option key={n.id} value={n.id}>{noteName(n)}</option>)}
-        </select>
-      </label>
-      <label>Reason
-        <textarea required rows={2} maxLength={2000} value={reason} onChange={(e) => setReason(e.target.value)} />
-      </label>
-      {createLink.isError && <Notice tone="error">{errorText(createLink.error)}</Notice>}
-      <button type="submit" className="button" disabled={!target || !reason.trim() || createLink.isPending}>Link notes</button>
-    </form>
   )
 }
 
@@ -318,7 +285,6 @@ function LinkInspector({ link, byId, onNote, onGone }: { link: Link; byId: Map<s
   const [reason, setReason] = useState(link.reason)
   const source = byId.get(link.source_id)!
   const target = byId.get(link.target_id)!
-  const suggested = link.status === 'suggested'
   const problem = updateLink.error ?? deleteLink.error
 
   return (
@@ -331,7 +297,7 @@ function LinkInspector({ link, byId, onNote, onGone }: { link: Link; byId: Map<s
       {editing ? (
         <form className="link-form" onSubmit={(e) => {
           e.preventDefault()
-          updateLink.mutate({ id: link.id, kind, reason, status: 'accepted' }, { onSuccess: () => setEditing(false) })
+          updateLink.mutate({ id: link.id, kind, reason }, { onSuccess: () => setEditing(false) })
         }}>
           <label>Relationship
             <select value={kind} onChange={(e) => setKind(e.target.value as LinkKind)}>
@@ -342,7 +308,7 @@ function LinkInspector({ link, byId, onNote, onGone }: { link: Link; byId: Map<s
             <textarea required rows={4} maxLength={2000} autoFocus value={reason} onChange={(e) => setReason(e.target.value)} />
           </label>
           <div className="inspector-actions">
-            <button type="submit" className="button primary" disabled={!reason.trim() || updateLink.isPending}>{suggested ? 'Save and accept' : 'Save'}</button>
+            <button type="submit" className="button primary" disabled={!reason.trim() || updateLink.isPending}>Save</button>
             <button type="button" className="button quiet" onClick={() => setEditing(false)}>Cancel</button>
           </div>
         </form>
@@ -350,12 +316,10 @@ function LinkInspector({ link, byId, onNote, onGone }: { link: Link; byId: Map<s
         <>
           <h3>Reason</h3>
           <p className="inspector-body">{link.reason}</p>
-          <p className="detail">{link.origin === 'manual' ? 'Linked by you' : suggested ? 'Suggested by the model, not accepted yet' : 'Suggested by the model, accepted by you'}</p>
+          <p className="detail">{link.origin === 'manual' ? 'Linked by you' : 'Linked automatically'}</p>
           <div className="inspector-actions">
-            {suggested && <button type="button" className="button primary" disabled={updateLink.isPending} onClick={() => updateLink.mutate({ id: link.id, status: 'accepted' })}>Accept</button>}
             <button type="button" className="button" onClick={() => setEditing(true)}>Edit</button>
-            {suggested ? <button type="button" className="button quiet" onClick={() => updateLink.mutate({ id: link.id, status: 'dismissed' }, { onSuccess: onGone })}>Dismiss</button>
-              : <ConfirmButton label="Delete link" question="Delete this link?" confirm="Delete" onConfirm={() => deleteLink.mutate(link.id, { onSuccess: onGone })} />}
+            <ConfirmButton label="Delete link" question="Delete this link?" confirm="Delete" onConfirm={() => deleteLink.mutate(link.id, { onSuccess: onGone })} />
           </div>
         </>
       )}

@@ -10,10 +10,10 @@ from sqlalchemy.orm import Session, selectinload
 from api import explorations
 from api.auth import current_user
 from api.db import get_db
+from api.linking import note_name
 from api.models import Citation, Exploration, Note, Paper, User
 from api.routes.common import owned
 from api.schemas import ExplorationOut
-from api.suggestions import note_name
 
 router = APIRouter(prefix="/api/explorations", tags=["explorations"])
 

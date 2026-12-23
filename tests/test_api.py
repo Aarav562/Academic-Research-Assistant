@@ -456,7 +456,7 @@ class NoteTest(ApiTest):
         self.ok(new(a, b, kind="related"), 422)
         self.ok(new(a, b, kind="supports"), 201)
         self.ok(self.ann.patch(f"/api/links/{link['id']}", json={"kind": "supports"}), 409)
-        self.ok(self.ann.patch(f"/api/links/{link['id']}", json={"status": "dismissed"}))
+        self.ok(self.ann.delete(f"/api/links/{link['id']}"), 204)
         self.assertEqual([l["kind"] for l in self.ok(self.ann.get("/api/links"))], ["supports"])
         self.assertEqual(self.ok(new(b, a), 201)["id"], link["id"])  # linking by hand revives it
         self.ok(self.ann.delete(f"/api/notes/{a}"), 204)
@@ -485,12 +485,12 @@ class TopicEmbeddings(Embeddings):
         return self.embed_documents([text])[0]
 
 
-class SuggestTest(ApiTest):
+class ConnectTest(ApiTest):
     def setUp(self):
         super().setUp()
         self.compared = []
-        for target, value in (("api.suggestions.get_embedding_function", lambda: TopicEmbeddings()),
-                              ("api.suggestions.classify_link", self.classify)):
+        for target, value in (("api.linking.get_embedding_function", lambda: TopicEmbeddings()),
+                              ("api.linking.classify_link", self.classify)):
             patcher = patch(target, value)
             patcher.start()
             self.addCleanup(patcher.stop)
@@ -503,41 +503,67 @@ class SuggestTest(ApiTest):
     def note(self, title, client=None):
         return self.ok((client or self.ann).post("/api/notes", json={"title": title, "body": "text"}), 201)
 
-    def suggest(self, **body):
-        return tuple(self.ok(self.ann.post("/api/links/suggest", json=body)).values())
+    def connect(self):
+        """(compared, linked, remaining)"""
+        return tuple(self.ok(self.ann.post("/api/links/connect")).values())
 
-    def test_similar_notes_get_suggestions_once(self):
+    def links(self):
+        return self.ok(self.ann.get("/api/links"))
+
+    def test_similar_notes_are_linked_once(self):
         one, two = self.note("Alpha 1"), self.note("Alpha 2")
         self.note("Beta")
         self.note("Alpha stolen", self.user())
         before = [n["updated_at"] for n in self.ok(self.ann.get("/api/notes"))]
-        self.assertEqual(self.suggest(), (1, 1))
+        self.assertEqual(self.connect(), (1, 1, 0))
         self.assertEqual(self.compared, [{"Alpha 1", "Alpha 2"}])
         self.assertEqual([n["updated_at"] for n in self.ok(self.ann.get("/api/notes"))], before)
-        link = self.ok(self.ann.get("/api/links"))[0]
-        self.assertEqual((link["status"], link["origin"], link["reason"], {link["source_id"], link["target_id"]}),
-                         ("suggested", "ai", "Same finding.", {one["id"], two["id"]}))
+        link = self.links()[0]
+        self.assertEqual((link["origin"], link["reason"], {link["source_id"], link["target_id"]}),
+                         ("ai", "Same finding.", {one["id"], two["id"]}))
         self.assertGreater(link["similarity"], 0.9)
-        self.ok(self.ann.patch(f"/api/links/{link['id']}", json={"status": "dismissed"}))
-        self.assertEqual(self.suggest(), (0, 0))  # a dismissed suggestion doesn't come back
+        self.assertEqual(self.connect(), (0, 0, 0))
+        self.assertEqual(len(self.links()), 1)
+
+    def test_a_deleted_link_does_not_come_back(self):
+        one = self.note("Alpha 1")
+        self.note("Alpha 2")
+        self.connect()
+        self.ok(self.ann.delete(f"/api/links/{self.links()[0]['id']}"), 204)
+        self.ok(self.ann.patch(f"/api/notes/{one['id']}", json={"body": "new text"}))
+        self.assertEqual(self.connect(), (0, 0, 0))
+        self.assertEqual(self.links(), [])
+
+    def test_every_similar_pair_is_linked_over_several_requests(self):
+        for i in (1, 2, 4, 5):
+            self.note(f"Alpha {i}")
+        self.assertEqual([self.connect() for _ in range(4)], [(2, 2, 4), (2, 2, 2), (2, 2, 0), (0, 0, 0)])
+        self.assertEqual(len(self.links()), 6)
+
+    def test_open_suggestions_of_an_earlier_version_become_links(self):
+        from api.db import new_session
+        from api.models import NoteLink
+        self.note("Alpha 1"), self.note("Alpha 2")
+        self.connect()
+        with new_session() as db:
+            db.get(NoteLink, uuid.UUID(self.links()[0]["id"])).status = "suggested"
+            db.commit()
+        self.assertEqual(self.links(), [])
+        self.assertEqual(self.connect(), (0, 1, 0))
+        self.assertEqual(len(self.links()), 1)
 
     def test_pairs_without_a_link_are_compared_again_only_after_an_edit(self):
         one = self.note("Alpha 1")
-        three = self.note("Alpha 3")
-        self.assertEqual([self.suggest(), self.suggest()], [(1, 0), (0, 0)])
+        self.note("Alpha 3")
+        self.assertEqual([self.connect(), self.connect()], [(1, 0, 0), (0, 0, 0)])
         self.ok(self.ann.patch(f"/api/notes/{one['id']}", json={"body": "new text"}))
-        self.assertEqual(self.suggest(note_id=three["id"]), (1, 0))
-
-    def test_one_note_can_be_singled_out(self):
-        notes = [self.note(f"Alpha {i}") for i in (1, 2, 4)]
-        self.assertEqual(self.suggest(note_id=notes[0]["id"]), (2, 2))
-        self.assertTrue(all("Alpha 1" in pair for pair in self.compared))
+        self.assertEqual(self.connect(), (1, 0, 0))
 
     def test_model_server_down(self):
         self.note("Alpha 1")
         FakeEmbeddings.down = True
         with patch("api.routes.links.check_inference", return_value=(False, "The model server isn't ready.")):
-            self.assertEqual(self.ok(self.ann.post("/api/links/suggest", json={}), 503)["detail"], "The model server isn't ready.")
+            self.assertEqual(self.ok(self.ann.post("/api/links/connect"), 503)["detail"], "The model server isn't ready.")
 
 
 class ExplorationTest(ApiTest):
@@ -574,7 +600,7 @@ class ExplorationTest(ApiTest):
         link = lambda source, target, kind: self.ok(self.ann.post("/api/links", json={
             "source_id": source, "target_id": target, "kind": kind, "reason": "R"}), 201)["id"]
         link(a, b, "supports")
-        self.ok(self.ann.patch(f"/api/links/{link(a, c, 'contradicts')}", json={"status": "dismissed"}))
+        self.ok(self.ann.delete(f"/api/links/{link(a, c, 'contradicts')}"), 204)
         result = self.explore(a)
 
         self.assertEqual((result["status"], result["error"]), ("complete", None))
@@ -685,7 +711,7 @@ class IsolationTest(ApiTest):
             ("POST", "notes", {"title": "x", "session_id": chat["id"]}), ("POST", "notes", {"title": "x", "message_id": reply["id"]}),
             ("POST", "notes", {"title": "x", "citation_ids": [citation]}),
             ("POST", "links", {"source_id": bobs_note["id"], "target_id": note["id"], "kind": "supports", "reason": "x"}),
-            ("POST", "links/suggest", {"note_id": note["id"]}), ("POST", "explorations", {"note_ids": [note["id"]]}),
+            ("POST", "explorations", {"note_ids": [note["id"]]}),
             ("POST", f"explorations/{exploration['id']}/retry", None), ("DELETE", f"explorations/{exploration['id']}", None),
         ):
             with self.subTest(f"{method} {path}"):

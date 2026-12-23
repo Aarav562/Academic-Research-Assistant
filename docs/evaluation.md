@@ -7,8 +7,8 @@ A small check of what the app shows people: 12 questions, 17 notes with 8 links 
 | | `llama3.2` (3B) | `qwen3:8b` |
 |---|---|---|
 | Cited claims in answers that the passage supports | 17 of 19 | not tested |
-| Suggested links that are meaningful | 1 of 8 | 5 of 6 |
-| Expected links that were suggested | 0 of 8 | 4 of 8 |
+| Links between notes that are meaningful | 1 of 8 | 5 of 6 |
+| Expected links that were found | 0 of 8 | 4 of 8 |
 | Cited facts in approaches that the passage supports | 68 of 71 | 106 of 107 |
 | Sound approaches, from notes and their links | 3 of 14 | 12 of 18 |
 | Sound approaches, from the papers alone | 4 of 17 | 12 of 18 |

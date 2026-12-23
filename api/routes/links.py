@@ -7,7 +7,7 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from api import suggestions
+from api import linking
 from api.auth import current_user
 from api.db import get_db
 from api.models import Note, NoteLink, User
@@ -30,7 +30,6 @@ class LinkIn(BaseModel):
 class LinkPatch(BaseModel):
     kind: Optional[Kind] = None
     reason: Optional[str] = Field(None, min_length=1, max_length=2000)
-    status: Optional[Literal["accepted", "dismissed"]] = None
 
 
 def _commit(db: Session) -> None:
@@ -43,8 +42,7 @@ def _commit(db: Session) -> None:
 
 @router.get("", response_model=List[LinkOut])
 def list_links(user: User = Depends(current_user), db: Session = Depends(get_db)):
-    """Accepted links and open suggestions."""
-    return db.scalars(select(NoteLink).where(NoteLink.owner_id == user.id, NoteLink.status != "dismissed")
+    return db.scalars(select(NoteLink).where(NoteLink.owner_id == user.id, NoteLink.status == "accepted")
                       .order_by(NoteLink.created_at)).all()
 
 
@@ -53,7 +51,7 @@ def create_link(body: LinkIn, user: User = Depends(current_user), db: Session = 
     if body.source_id == body.target_id:
         raise HTTPException(422, "Choose two different notes.")
     pair = [owned(db, Note, note_id, user, "Note").id for note_id in (body.source_id, body.target_id)]
-    # Linking by hand what was only suggested, or was dismissed earlier, revives that row.
+    # Linking by hand what was deleted earlier revives that row.
     link = db.scalar(select(NoteLink).where(
         NoteLink.owner_id == user.id, NoteLink.kind == body.kind, NoteLink.status != "accepted",
         NoteLink.source_id.in_(pair), NoteLink.target_id.in_(pair)))
@@ -66,26 +64,21 @@ def create_link(body: LinkIn, user: User = Depends(current_user), db: Session = 
     return link
 
 
-class SuggestIn(BaseModel):
-    note_id: Optional[uuid.UUID] = None  # only links with this note; otherwise the most similar notes overall
-
-
-class SuggestOut(BaseModel):
+class ConnectOut(BaseModel):
     compared: int
-    suggested: int
+    linked: int
+    remaining: int  # pairs of similar notes still to compare
 
 
-@router.post("/suggest", response_model=SuggestOut)
-def suggest(body: SuggestIn, user: User = Depends(current_user), db: Session = Depends(get_db)):
-    """Compare similar notes and store the links the model proposes. They stay suggestions until accepted."""
-    if body.note_id:
-        owned(db, Note, body.note_id, user, "Note")
+@router.post("/connect", response_model=ConnectOut)
+def connect(user: User = Depends(current_user), db: Session = Depends(get_db)):
+    """Compare a few pairs of similar notes and link those that belong together. Repeat until none remain."""
     try:
-        return suggestions.suggest_links(db, user.id, body.note_id)
+        return linking.connect_notes(db, user.id)
     except ModelBusy as e:
         raise HTTPException(503, str(e))
     except Exception as e:
-        print(f"Suggesting links failed: {type(e).__name__}: {e}")
+        print(f"Connecting notes failed: {type(e).__name__}: {e}")
         ok, problem = check_inference()
         raise HTTPException(500 if ok else 503, "Something went wrong while comparing notes." if ok else problem)
 
@@ -93,7 +86,6 @@ def suggest(body: SuggestIn, user: User = Depends(current_user), db: Session = D
 @router.patch("/{link_id}", response_model=LinkOut)
 def update_link(link_id: uuid.UUID, body: LinkPatch, user: User = Depends(current_user),
                 db: Session = Depends(get_db)):
-    """Edit a link, or accept or dismiss a suggestion."""
     link = owned(db, NoteLink, link_id, user, "Link")
     for field in body.model_fields_set:
         if (value := getattr(body, field)) is not None:
@@ -104,5 +96,6 @@ def update_link(link_id: uuid.UUID, body: LinkPatch, user: User = Depends(curren
 
 @router.delete("/{link_id}", status_code=204)
 def delete_link(link_id: uuid.UUID, user: User = Depends(current_user), db: Session = Depends(get_db)):
-    db.delete(owned(db, NoteLink, link_id, user, "Link"))
+    """Hide the link for good. The row stays, so that connecting the notes again doesn't bring it back."""
+    owned(db, NoteLink, link_id, user, "Link").status = "dismissed"
     db.commit()

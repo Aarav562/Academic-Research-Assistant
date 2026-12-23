@@ -1,7 +1,7 @@
-"""Suggests links between notes: finds similar notes, then asks the model how each pair relates."""
+"""Links notes that belong together: finds similar notes, then asks the model how each pair relates."""
 import hashlib
 import uuid
-from typing import Dict, List, Optional, Sequence, Tuple
+from typing import Dict, List, Sequence, Tuple
 
 import numpy as np
 from sqlalchemy import select, update
@@ -13,7 +13,7 @@ from api.models import Citation, Note, NoteComparison, NoteLink
 from rag.embeddings import get_embedding_function
 from utils import config
 
-MAX_COMPARISONS = 5  # per request; each one is a call to the model
+MAX_COMPARISONS = 2  # per request, so that the page can show how far it is; each one is a call to the model
 
 
 def note_name(note: Note) -> str:
@@ -58,12 +58,15 @@ def _similar_pairs(notes: Sequence[Note], vectors: List[List[float]]) -> List[Tu
     return sorted(pairs, key=lambda p: -p[0])
 
 
-def suggest_links(db: Session, owner_id: uuid.UUID, about: Optional[uuid.UUID] = None) -> Dict[str, int]:
-    """Compare the most similar notes that haven't been compared yet, and store links worth showing.
+def connect_notes(db: Session, owner_id: uuid.UUID) -> Dict[str, int]:
+    """Compare the most similar notes that haven't been compared yet, and link those that belong together.
 
-    ``about`` limits this to pairs with one note. Pairs that are linked already, or whose suggestion
-    was dismissed, are left alone.
+    Pairs that are linked already, or whose link was deleted, are left alone. ``remaining`` says how many
+    pairs are left for the next call.
     """
+    # Links that an earlier version only suggested.
+    found = db.execute(update(NoteLink).where(NoteLink.owner_id == owner_id, NoteLink.status == "suggested")
+                       .values(status="accepted")).rowcount
     notes = [n for n in db.scalars(select(Note).where(Note.owner_id == owner_id).options(
         undefer(Note.embedding), selectinload(Note.citations).selectinload(Citation.paper)))
         if n.title.strip() or n.body.strip()]
@@ -74,22 +77,21 @@ def suggest_links(db: Session, owner_id: uuid.UUID, about: Optional[uuid.UUID] =
                 db.scalars(select(NoteComparison).where(NoteComparison.owner_id == owner_id))}
     db.commit()  # keeps the vectors, and frees the connection while the model is working
 
-    asked = found = 0
+    waiting = []
     for similarity, a, b in _similar_pairs(notes, vectors):
-        if asked == MAX_COMPARISONS:
-            break
         a, b = sorted((a, b), key=lambda n: n.id)
         key = _hash(keys[a.id], keys[b.id])
-        if about and about not in (a.id, b.id) or frozenset((a.id, b.id)) in linked or compared.get((a.id, b.id)) == key:
-            continue
-        asked += 1
+        if frozenset((a.id, b.id)) not in linked and compared.get((a.id, b.id)) != key:
+            waiting.append((similarity, a, b, key))
+    for similarity, a, b, key in waiting[:MAX_COMPARISONS]:
         link = classify_link(note_text(a), note_text(b))
         if link:
             found += len(db.execute(insert(NoteLink).values(
                 id=uuid.uuid4(), owner_id=owner_id, source_id=uuid.UUID(link.source_id), target_id=uuid.UUID(link.target_id),
-                kind=link.kind, reason=link.reason, status="suggested", origin="ai", similarity=round(similarity, 3),
+                kind=link.kind, reason=link.reason, status="accepted", origin="ai", similarity=round(similarity, 3),
             ).on_conflict_do_nothing().returning(NoteLink.id)).all())
         db.execute(insert(NoteComparison).values(first_id=a.id, second_id=b.id, owner_id=owner_id, text_key=key)
                    .on_conflict_do_update(index_elements=["first_id", "second_id"], set_={"text_key": key}))
         db.commit()
-    return {"compared": asked, "suggested": found}
+    done = min(len(waiting), MAX_COMPARISONS)
+    return {"compared": done, "linked": found, "remaining": len(waiting) - done}
