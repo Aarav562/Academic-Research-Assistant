@@ -1,5 +1,5 @@
 import { skipToken, useMutation, useMutationState, useQuery, useQueryClient } from '@tanstack/react-query'
-import { api, ApiError, type Chat, type ChatSummary, type Exploration, type Link, type LinkKind, type Note, type Paper, type User } from './api'
+import { api, ApiError, type Budget, type Chat, type ChatSummary, type Exploration, type Link, type LinkKind, type Note, type Paper, type UsageSummary, type User } from './api'
 
 export const useMe = () =>
   useQuery({ queryKey: ['me'], queryFn: () => api<User>('auth/me'), retry: (n, e) => !('status' in e && e.status === 401) && n < 2, staleTime: Infinity })
@@ -18,6 +18,15 @@ export const usePapers = () =>
     queryKey: ['papers'],
     queryFn: () => api<Paper[]>('papers'),
     refetchInterval: (query) => (query.state.data?.some(isIndexing) ? 1500 : false),
+  })
+
+export const useBudget = () => useQuery({ queryKey: ['usage'], queryFn: () => api<Budget>('usage'), refetchInterval: 60_000 })
+
+/** ``offset`` puts answers on the reader's own days: minutes ahead of UTC. */
+export const useUsageSummary = (days: number) =>
+  useQuery({
+    queryKey: ['usage', 'summary', days],
+    queryFn: () => api<UsageSummary>(`usage/summary?days=${days}&offset=${-new Date().getTimezoneOffset()}`),
   })
 
 export const useChats = () => useQuery({ queryKey: ['chats'], queryFn: () => api<ChatSummary[]>('chats') })
@@ -107,6 +116,7 @@ export function useActions() {
     ask: useMutation({
       mutationFn: ({ id, content }: { id: string; content: string }) => api<Chat>(`chats/${id}/messages`, { json: { content } }),
       onSuccess: storeChat,
+      onSettled: () => refresh('usage'), // a question was spent, or refused for being over the limit
     }),
     retryAnswer: useMutation({
       mutationFn: ({ id, messageId }: { id: string; messageId: string }) =>

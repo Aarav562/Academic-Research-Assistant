@@ -8,9 +8,9 @@ from urllib.parse import urlsplit
 
 import requests
 
-from utils.config import (EMBEDDING_BASE_URL, EMBEDDING_PROVIDER, LLM_API_KEY, LLM_BASE_URL, LLM_MODEL,
-                          LLM_NUM_CTX, LLM_PROVIDER, LLM_RATE_LIMIT_WAIT, OLLAMA_BASE_URL, OLLAMA_KEEP_ALIVE)
-from utils import trace
+from utils.config import (EMBEDDING_BASE_URL, EMBEDDING_PROVIDER, LLM_API_KEY, LLM_BASE_URL, LLM_FALLBACK_MODEL,
+                          LLM_MODEL, LLM_NUM_CTX, LLM_PROVIDER, LLM_RATE_LIMIT_WAIT, OLLAMA_BASE_URL, OLLAMA_KEEP_ALIVE)
+from utils import replay, trace
 from utils.helpers import check_ollama
 from utils.untrusted import messages
 
@@ -134,14 +134,54 @@ class _Traced:
             trace.model_call(self.model, time.monotonic() - started, getattr(self.llm, "waited", 0.0), reply, error)
 
 
+class _Fallback:
+    """Asks a second model when the first one is turned away by a rate limit (LLM_FALLBACK_MODEL).
+
+    Providers count limits per model, so the second one usually still has room. Both calls are in the
+    trace, the first with error ModelBusy. If the second is busy too, the reader is told why the first was.
+    """
+
+    def __init__(self, first: "_Traced", second: "_Traced"):
+        self.first, self.second = first, second
+
+    def __getattr__(self, name):
+        return getattr(self.first, name)
+
+    def invoke(self, prompt):
+        try:
+            return self.first.invoke(prompt)
+        except ModelBusy as busy:
+            print(f"Model {self.first.model} is busy, so {self.second.model} answers instead.")
+            try:
+                return self.second.invoke(prompt)
+            except ModelBusy:
+                raise busy from None
+
+
 def get_llm(temperature: float = 0.2, json_mode: bool = False, schema: Optional[Dict[str, Any]] = None,
             model: Optional[str] = None, patience: Optional[float] = None):
     """Chat model for the configured provider.
 
     ``json_mode`` asks for valid JSON; ``schema`` (a JSON schema) also fixes its shape. ``patience`` is how
     many seconds in all a call may wait out rate limits (default LLM_RATE_LIMIT_WAIT) before ModelBusy.
+    Inside ``utils.replay.cassette`` the replies come from a recording instead.
     """
     model = model or LLM_MODEL
+    recorded = replay.current() is not None
+
+    def build(name: str):
+        client = _client(name, temperature, json_mode, schema, patience)
+        if recorded:
+            client = replay.Replayed(client, name, {"temperature": temperature, "json_mode": json_mode, "schema": schema})
+        return _Traced(client, name)
+
+    llm = build(model)
+    if LLM_PROVIDER == "openai" and LLM_FALLBACK_MODEL and LLM_FALLBACK_MODEL != model and not recorded:
+        llm = _Fallback(llm, build(LLM_FALLBACK_MODEL))
+    return llm
+
+
+def _client(model: str, temperature: float, json_mode: bool, schema: Optional[Dict[str, Any]], patience: Optional[float]):
     if LLM_PROVIDER == "openai":
         from langchain_openai import ChatOpenAI
 
@@ -152,13 +192,12 @@ def get_llm(temperature: float = 0.2, json_mode: bool = False, schema: Optional[
             kwargs["response_format"] = {"type": "json_object"}
         chat = ChatOpenAI(model=model, base_url=LLM_BASE_URL or None, api_key=LLM_API_KEY or "none",
                           temperature=temperature, timeout=120, max_retries=0, model_kwargs=kwargs)
-        return _Traced(_Patient(chat, model, LLM_RATE_LIMIT_WAIT if patience is None else patience), model)
+        return _Patient(chat, model, LLM_RATE_LIMIT_WAIT if patience is None else patience)
 
     from langchain_ollama import ChatOllama
 
-    return _Traced(ChatOllama(model=model, base_url=OLLAMA_BASE_URL, temperature=temperature, num_ctx=LLM_NUM_CTX,
-                              reasoning=False, keep_alive=OLLAMA_KEEP_ALIVE,
-                              format=schema or ("json" if json_mode else None)), model)
+    return ChatOllama(model=model, base_url=OLLAMA_BASE_URL, temperature=temperature, num_ctx=LLM_NUM_CTX,
+                      reasoning=False, keep_alive=OLLAMA_KEEP_ALIVE, format=schema or ("json" if json_mode else None))
 
 
 def parse_json_object(text: str) -> Optional[Dict[str, Any]]:

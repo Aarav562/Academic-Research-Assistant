@@ -49,11 +49,17 @@ OLLAMA_KEEP_ALIVE = int(os.getenv("OLLAMA_KEEP_ALIVE", "1800"))  # seconds a mod
 # OpenAI-compatible servers only. How many seconds a model call may wait out per-minute rate limits before
 # it gives up and the reader is told the model is busy. A daily limit that is used up fails at once.
 LLM_RATE_LIMIT_WAIT = float(os.getenv("LLM_RATE_LIMIT_WAIT", "60"))
+# OpenAI-compatible servers only. A model to ask when the one asked first is turned away by a rate limit.
+# Providers count limits per model, so it usually still has room. Empty: no second model.
+LLM_FALLBACK_MODEL = os.getenv("LLM_FALLBACK_MODEL", "").strip()
 
 # --- Web app ---
 DATABASE_URL = os.getenv("DATABASE_URL", "")
 MAX_UPLOAD_MB = int(os.getenv("MAX_UPLOAD_MB", "50"))
 ALLOW_SIGNUP = _flag("ALLOW_SIGNUP", True)
+# How many questions each account may ask in a day (from midnight UTC). 0: no limit. With a shared API key
+# that has a daily limit, set it so one person can't use up everyone's share.
+DAILY_QUESTION_LIMIT = max(int(os.getenv("DAILY_QUESTION_LIMIT", "0") or 0), 0)
 
 
 # --- RAG pipeline (see eval/results/improvement_report.md for how these were chosen) ---

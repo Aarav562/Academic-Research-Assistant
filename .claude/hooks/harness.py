@@ -22,12 +22,12 @@ STATE_DIR = Path(tempfile.gettempdir()) / "ara-claude-hooks"
 
 # Which test modules cover which part of the code. test_api is slow (over a minute) and needs Postgres.
 TESTS_FOR = {
-    "agents/": ["test_agent", "test_calculator", "test_research"],
+    "agents/": ["test_agent", "test_calculator", "test_research", "test_verify", "test_replay"],
     "api/citations.py": ["test_citations", "test_api"],
     "api/": ["test_api"],
     "migrations/": ["test_api"],
     "rag/": ["test_ingest", "test_llm"],
-    "utils/": ["test_llm", "test_agent"],
+    "utils/": ["test_llm", "test_agent", "test_trace", "test_replay"],
     "voice/": ["test_voice"],
 }
 

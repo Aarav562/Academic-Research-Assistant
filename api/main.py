@@ -16,7 +16,7 @@ from sqlalchemy.orm import Session
 from api import answering, auth, explorations, indexing, library
 from api.db import get_db
 from api.models import User
-from api.routes import chats, explorations as exploration_routes, links, notes, papers, voice
+from api.routes import chats, explorations as exploration_routes, links, notes, papers, usage, voice
 from utils import config
 from utils.llm import check_inference
 from voice import speech_to_text
@@ -39,7 +39,7 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(title="ARA", lifespan=lifespan, docs_url="/api/docs", openapi_url="/api/openapi.json", redoc_url=None)
-for module in (auth, papers, chats, notes, links, exploration_routes, voice):
+for module in (auth, papers, chats, notes, links, exploration_routes, usage, voice):
     app.include_router(module.router)
 
 

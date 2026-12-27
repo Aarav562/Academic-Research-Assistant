@@ -8,8 +8,55 @@ import openai
 import requests
 
 from rag import embeddings
-from utils import helpers, llm
+from utils import helpers, llm, trace
 from utils.untrusted import UNTRUSTED_RULE, untrusted
+
+
+class FallbackTest(unittest.TestCase):
+    """A second model answers when the first one is busy (LLM_FALLBACK_MODEL)."""
+
+    def models(self, busy=(), fallback="big"):
+        answered = []
+
+        def client(name, *args):
+            def invoke(prompt):
+                answered.append(name)
+                if name in busy:
+                    raise llm.ModelBusy(f"{name} is busy.")
+                return types.SimpleNamespace(content=f"from {name}", usage_metadata=None)
+            return types.SimpleNamespace(invoke=invoke)
+
+        patches = [patch.object(llm, "LLM_PROVIDER", "openai"), patch.object(llm, "LLM_FALLBACK_MODEL", fallback),
+                   patch.object(llm, "_client", client)]
+        for p in patches:
+            p.start()
+            self.addCleanup(p.stop)
+        return answered
+
+    def test_the_second_model_answers_when_the_first_is_busy(self):
+        answered = self.models(busy={"small"})
+        with trace.recording() as t:
+            self.assertEqual(llm.get_llm(model="small").invoke("q").content, "from big")
+        self.assertEqual(answered, ["small", "big"])
+        self.assertEqual([(c["model"], c["error"]) for c in t.calls], [("small", "ModelBusy"), ("big", None)])
+
+    def test_the_first_model_answers_when_it_can(self):
+        answered = self.models()
+        self.assertEqual(llm.get_llm(model="small").invoke("q").content, "from small")
+        self.assertEqual(answered, ["small"])
+
+    def test_when_both_are_busy_the_reader_hears_about_the_first(self):
+        self.models(busy={"small", "big"})
+        with self.assertRaisesRegex(llm.ModelBusy, "small is busy"):
+            llm.get_llm(model="small").invoke("q")
+
+    def test_no_second_model_unless_one_is_set_and_it_differs(self):
+        for fallback, model in (("", "small"), ("big", "big")):
+            with self.subTest(fallback=fallback, model=model):
+                answered = self.models(busy={"small", "big"}, fallback=fallback)
+                with self.assertRaises(llm.ModelBusy):
+                    llm.get_llm(model=model).invoke("q")
+                self.assertEqual(answered, [model])
 
 
 class OutsideTextTest(unittest.TestCase):

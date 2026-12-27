@@ -1,5 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { FileText, LogOut, MessageSquare, NotebookPen, Pencil, Plus, Search, Share2, Trash2 } from 'lucide-react'
+import { FileText, Gauge, LogOut, MessageSquare, NotebookPen, Pencil, Plus, Search, Share2, Trash2 } from 'lucide-react'
 import { lazy, Suspense, useEffect, useRef, useState, type CSSProperties } from 'react'
 import { NavLink, Outlet, useLocation, useMatch, useNavigate } from 'react-router'
 import { api, paperName, plural, type ChatSummary, type Paper } from '../lib/api'
@@ -19,6 +19,7 @@ const DESTINATIONS = [
   { to: '/papers', label: 'Papers', Icon: FileText },
   { to: '/notes', label: 'Notes', Icon: NotebookPen },
   { to: '/graph', label: 'Graph', Icon: Share2 },
+  { to: '/usage', label: 'Usage', Icon: Gauge },
 ]
 
 export function ChatList({ onOpen }: { onOpen?: () => void }) {
@@ -159,7 +160,7 @@ export function Shell() {
         <button type="button" className="search-button" aria-label="Search everything" title={`Search everything (${paletteKeys})`} onClick={() => setSearchOpen(true)}>
           <Search size={17} aria-hidden /><span>Search</span><kbd>{paletteKeys}</kbd>
         </button>
-        <ul className="destinations" style={{ '--at': active } as CSSProperties}>
+        <ul className="destinations" style={{ '--at': active, '--n': DESTINATIONS.length } as CSSProperties}>
           {DESTINATIONS.map(({ to, label, Icon }) => (
             <li key={to}>
               <NavLink to={to} title={label}><Icon size={18} aria-hidden /><span>{label}</span>{!!counts[to] && <span className="count" aria-hidden>{counts[to]}</span>}</NavLink>

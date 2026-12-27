@@ -56,6 +56,35 @@ export interface AnswerTrace {
   waited: number
 }
 
+/** Questions asked today. left and limit are null when there is no daily limit. */
+export interface Budget {
+  limit: number | null
+  asked: number
+  left: number | null
+  resets_at: string
+}
+
+/** Figures added up from the traces of this account's answers (api/usage.py). */
+export interface UsageSummary {
+  days: number
+  since: string
+  answers: number
+  failed: number
+  traced: number
+  seconds: { median: number | null; p90: number | null }
+  tokens: { in: number; out: number; per_answer: number | null }
+  model_calls: number
+  waited: { answers: number; seconds: number }
+  fell_back: number
+  steps: { name: string; seconds: number; share: number }[]
+  models: { model: string; calls: number; failed: number; tokens: number }[]
+  checks: { checked: number; flagged: number; unchecked: number; rewritten: number }
+  evidence: Record<string, number>
+  failures: { reason: string; count: number }[]
+  by_day: { date: string; answers: number; failed: number; tokens: number; median_seconds: number | null }[]
+  budget: Budget
+}
+
 /** What checking an answer's citations found before it was saved. */
 export interface AnswerChecks {
   status: 'checked' | 'unchecked'

@@ -153,6 +153,8 @@ Settings live in `.env`. These matter most, and [`.env.example`](.env.example) e
 | `LLM_PROVIDER` | `ollama`, or `openai` for any server with an OpenAI-compatible API |
 | `LLM_BASE_URL`, `LLM_API_KEY`, `LLM_MODEL` | Where the chat model runs. The key stays on the server. |
 | `RESEARCH_MODEL` | The model for links and approaches, if it isn't `LLM_MODEL`. Use one with 8B parameters or more. |
+| `LLM_FALLBACK_MODEL` | A second model on the same server that answers when the first is rate-limited. Off when empty. |
+| `DAILY_QUESTION_LIMIT` | The most questions one account can ask in a day (UTC). `0` means no limit. |
 | `USE_RERANKER` | `false` makes answers faster and saves memory, and ranks passages somewhat worse |
 | `ARA_DATA_DIR` | Where PDFs and the search index are kept |
 | `ALLOW_SIGNUP` | `false` stops new accounts |
@@ -222,6 +224,14 @@ npm run build
 ```
 
 These tests replace the models with stand-ins. GitHub Actions runs them on every push, then builds the production image and starts it.
+
+`tests/test_replay.py` runs whole questions through the agent with replies a real model gave once, saved in `tests/replay/cassette.json`, so a change to a prompt or to the agent's steps shows up without a model server. A changed prompt has no saved reply, and the test says so. To record new replies with the model in `.env`:
+
+```bash
+ARA_RECORD=1 python -m unittest tests.test_replay
+```
+
+Recording keeps the replies the tests used and drops the rest. Check the new replies before committing them.
 
 <details>
 <summary><b>End-to-end test with real models</b></summary>

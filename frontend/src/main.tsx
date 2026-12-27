@@ -16,6 +16,7 @@ import { GraphPage } from './pages/GraphPage'
 import { LoginPage } from './pages/LoginPage'
 import { NotesPage } from './pages/NotesPage'
 import { PapersPage } from './pages/PapersPage'
+import { UsagePage } from './pages/UsagePage'
 
 const signedOut = (error: unknown) => error instanceof ApiError && error.status === 401
 
@@ -46,6 +47,7 @@ function App() {
           <Route path="/notes" element={<NotesPage />} />
           <Route path="/notes/:id" element={<NotesPage />} />
           <Route path="/graph/:view?" element={<GraphPage />} />
+          <Route path="/usage" element={<UsagePage />} />
           <Route path="*" element={<Navigate to="/chat" replace />} />
         </Route>
       </Routes>

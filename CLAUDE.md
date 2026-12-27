@@ -13,7 +13,9 @@ A web app for reading papers: upload PDFs, ask questions answered with citations
 | Database schema | `api/models.py`, `migrations/versions/` (Alembic) |
 | Question answering (LangGraph), links between notes, approaches | `agents/agent.py`, `agents/research.py`, `agents/prompts.py` |
 | PDF processing and search (Chroma, BM25 with RRF, reranker) | `rag/` |
-| Settings and the model server | `utils/config.py`, `utils/llm.py` |
+| Settings and the model server (with the fallback model) | `utils/config.py`, `utils/llm.py` |
+| Daily question limit and the usage page's figures | `api/usage.py`, `api/routes/usage.py`, `frontend/src/pages/UsagePage.tsx` |
+| Recorded model replies for tests | `utils/replay.py`, `tests/test_replay.py`, `tests/replay/` |
 | Speech | `voice/` |
 | Benchmarks and their results | `eval/`, `eval/results/`, `docs/evaluation.md` |
 
@@ -22,12 +24,13 @@ A web app for reading papers: upload PDFs, ask questions answered with citations
 ```bash
 python -m unittest discover -s tests        # all back-end tests, ~70 s; test_api needs DATABASE_URL (uses its own schema)
 python -m unittest tests.test_citations     # one module; test_api alone is ~75 s, the others take seconds
+ARA_RECORD=1 python -m unittest tests.test_replay   # after changing a prompt: records the real model's new replies (uses .env)
 cd frontend && npm test && npm run build    # vitest, then tsc --noEmit and vite build
 uvicorn api.main:app --reload               # API on :8000; `npm run dev` in frontend/ serves :5173 and proxies /api
 alembic upgrade head                        # after pulling a new migration
 ```
 
-Tests replace the models with stand-ins and must pass with no model server running. CI (`.github/workflows/checks.yml`) runs them with no `.env`, so `LLM_PROVIDER` is `ollama` there. With a local `.env` set to `LLM_PROVIDER=openai`, `test_agent.PlannerTest.test_uses_json_mode` fails; run with `LLM_PROVIDER=ollama` to match CI.
+Tests replace the models with stand-ins and must pass with no model server running. `test_replay` plays back replies a real model gave once; a prompt change makes it fail with `MissingRecording` until you record again and check the new replies. CI (`.github/workflows/checks.yml`) runs them with no `.env`, so `LLM_PROVIDER` is `ollama` there. With a local `.env` set to `LLM_PROVIDER=openai`, `test_agent.PlannerTest.test_uses_json_mode` fails; run with `LLM_PROVIDER=ollama` to match CI.
 
 ## Rules
 

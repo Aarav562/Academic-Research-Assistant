@@ -4,6 +4,7 @@ import { byAge } from './dates'
 import { inPlace, labelWidth, layoutGraph, linkCurve, NODE } from './graphLayout'
 import { matches } from './search'
 import { describeStep, progress, traceSteps, traceSummary } from './steps'
+import { budgetLine, duration, outOfQuestions, percent } from './usage'
 import { springStep } from './useSprings'
 import { mergeCitations } from './workspace'
 
@@ -121,4 +122,19 @@ test('a search finds all typed words in any order', () => {
   expect(matches('Dense Passage Retrieval', 'retr dense')).toBe(true)
   expect(matches('Dense Passage Retrieval', 'dense bert')).toBe(false)
   expect(matches('Dense Passage Retrieval', ' ')).toBe(true)
+})
+
+test('the composer says how many questions are left, and when more come', () => {
+  const budget = (left: number | null) => ({ limit: left === null ? null : 5, asked: 0, left, resets_at: '2026-12-28T00:00:00+00:00' })
+  expect(budgetLine(budget(null))).toBeNull()
+  expect(budgetLine(undefined)).toBeNull()
+  expect(budgetLine(budget(3))).toBe('3 questions left today')
+  expect(budgetLine(budget(1))).toBe('1 question left today')
+  expect(budgetLine(budget(0), (iso) => `[${iso}]`)).toBe('No questions left today. You can ask again at [2026-12-28T00:00:00+00:00].')
+  expect([outOfQuestions(budget(0)), outOfQuestions(budget(2)), outOfQuestions(budget(null))]).toEqual([true, false, false])
+})
+
+test('durations and shares read naturally', () => {
+  expect([duration(null), duration(0.84), duration(34.4), duration(125), duration(120)]).toEqual(['–', '0.8 s', '34 s', '2 min 5 s', '2 min'])
+  expect([percent(1, 4), percent(0, 0)]).toEqual(['25%', '–'])
 })

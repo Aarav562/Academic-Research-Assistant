@@ -8,7 +8,7 @@ from sqlalchemy import delete, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, selectinload
 
-from api import answering
+from api import answering, usage
 from api.auth import current_user
 from api.db import get_db
 from api.models import ChatSession, ChatSessionPaper, Citation, Message, Paper, User
@@ -115,6 +115,7 @@ def ask(chat_id: uuid.UUID, body: Question, user: User = Depends(current_user), 
     if not content:
         raise HTTPException(422, "Type a question first.")
     _require_searchable(db, chat)
+    usage.spend(db, user)
     if chat.title == UNTITLED:
         first_line = content.splitlines()[0]
         chat.title = first_line if len(first_line) <= 80 else first_line[:80].rsplit(" ", 1)[0] + "…"

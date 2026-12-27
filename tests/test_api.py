@@ -9,6 +9,7 @@ import time
 import types
 import unittest
 import uuid
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from unittest.mock import patch
 
@@ -705,6 +706,91 @@ class VoiceTest(ApiTest):
         with patch.object(config, "VOICE_ENABLED", False):
             self.assertIsNone(self.ok(self.ann.get("/api/status"))["voices"])
             self.ok(self.send(), 404)
+
+
+class UsageTest(ApiTest):
+    def test_questions_beyond_the_daily_limit_are_refused(self):
+        self.ready(self.ann, "Alpha improves recall.")
+        with patch.object(config, "DAILY_QUESTION_LIMIT", 2):
+            self.assertEqual(self.ok(self.ann.get("/api/usage"))["left"], 2)
+            chat = self.ask(self.ann)
+            self.ask(self.ann, chat_id=chat["id"])
+            refused = self.ann.post(f"/api/chats/{chat['id']}/messages", json={"content": "And now?"})
+            self.assertEqual(refused.status_code, 429, refused.text)
+            self.assertIn("2 questions today", refused.json()["detail"])
+            self.assertEqual(len(self.ok(self.ann.get(f"/api/chats/{chat['id']}"))["messages"]), 4)  # nothing stored
+            budget = self.ok(self.ann.get("/api/usage"))
+            self.assertEqual((budget["limit"], budget["asked"], budget["left"]), (2, 2, 0))
+            self.assertTrue(budget["resets_at"].endswith("T00:00:00+00:00"))
+            self.assertEqual(self.ok(self.user().get("/api/usage"))["left"], 2)  # each account has its own
+
+            with db.new_session() as s:  # questions of earlier days don't count
+                s.execute(text("UPDATE messages SET created_at = created_at - interval '1 day'"))
+                s.commit()
+            self.assertEqual(self.ok(self.ann.get("/api/usage"))["left"], 2)
+            self.ask(self.ann, chat_id=chat["id"])
+
+    def test_no_limit_by_default(self):
+        budget = self.ok(self.ann.get("/api/usage"))
+        self.assertEqual((budget["limit"], budget["left"]), (None, None))
+
+    def test_summary_adds_up_the_traces(self):
+        from api.models import Message
+        owner = uuid.UUID(self.ok(self.ann.get("/api/auth/me"))["id"])
+        chat = uuid.UUID(self.ok(self.ann.post("/api/chats", json={}), 201)["id"])
+
+        def call(model, tokens, error=None, waited=0.0):
+            return {"step": "write", "model": model, "seconds": 1.0, "waited": waited, "tokens_in": tokens,
+                    "tokens_out": 10, "error": error}
+
+        def trace(seconds, calls, search=0.0):
+            return {"seconds": seconds, "steps": [{"name": "tool", "seconds": search}, {"name": "write", "seconds": seconds - search}],
+                    "calls": calls, "searches": [], "model_calls": len(calls), "tokens_in": sum(c["tokens_in"] for c in calls),
+                    "tokens_out": 10 * len(calls), "waited": sum(c["waited"] for c in calls)}
+
+        now = datetime.now(timezone.utc)
+        rows = [
+            dict(status="complete", evidence="cited", trace=trace(10.0, [call("small", 100)], search=8.0),
+                 checks={"status": "checked", "unsupported": [{"sentence": "x"}], "rewritten": True}),
+            dict(status="complete", evidence="cited", trace=trace(30.0, [call("small", 50, "ModelBusy", waited=12.0), call("big", 200)], search=24.0),
+                 checks={"status": "unchecked", "unsupported": []}),
+            dict(status="failed", error="The model provider's daily limit for small is used up."),
+            dict(status="complete", evidence="general", created_at=now - timedelta(days=30)),  # outside the window
+        ]
+        with db.new_session() as s:
+            for r in rows:
+                s.add(Message(owner_id=owner, session_id=chat, role="assistant", **r))
+            s.commit()
+
+        got = self.ok(self.ann.get("/api/usage/summary?days=7"))
+        self.assertEqual((got["answers"], got["failed"], got["traced"]), (3, 1, 2))
+        self.assertEqual(got["seconds"], {"median": 20.0, "p90": 30.0})
+        self.assertEqual(got["tokens"], {"in": 350, "out": 30, "per_answer": 190})
+        self.assertEqual((got["model_calls"], got["fell_back"], got["waited"]), (3, 1, {"answers": 1, "seconds": 12.0}))
+        self.assertEqual([(s["name"], s["share"]) for s in got["steps"]], [("tool", 0.8), ("write", 0.2)])
+        self.assertEqual([(m["model"], m["calls"], m["failed"]) for m in got["models"]], [("small", 2, 1), ("big", 1, 0)])
+        self.assertEqual(got["checks"], {"checked": 1, "flagged": 1, "unchecked": 1, "rewritten": 1})
+        self.assertEqual(got["evidence"], {"cited": 2})
+        self.assertEqual(got["failures"], [{"reason": "The model provider's daily limit for small is used up.", "count": 1}])
+        self.assertEqual(len(got["by_day"]), 7)
+        self.assertEqual(got["by_day"][-1]["answers"], 3)
+        self.assertEqual(self.ok(self.user().get("/api/usage/summary"))["answers"], 0)  # only your own answers
+        self.ok(self.ann.get("/api/usage/summary?days=0"), 422)
+
+    def test_days_follow_the_readers_time_zone(self):
+        from api.models import Message
+        owner = uuid.UUID(self.ok(self.ann.get("/api/auth/me"))["id"])
+        chat = uuid.UUID(self.ok(self.ann.post("/api/chats", json={}), 201)["id"])
+        # 20:00 UTC yesterday is already 01:45 today in Nepal.
+        evening = datetime.now(timezone.utc).replace(hour=20, minute=0, second=0, microsecond=0) - timedelta(days=1)
+        with db.new_session() as s:
+            s.add(Message(owner_id=owner, session_id=chat, role="assistant", status="complete", created_at=evening))
+            s.commit()
+        for offset, minutes in (("", 0), ("&offset=345", 345)):
+            days = self.ok(self.ann.get(f"/api/usage/summary?days=3{offset}"))["by_day"]
+            local = (evening + timedelta(minutes=minutes)).date().isoformat()
+            self.assertEqual([d["date"] for d in days if d["answers"]], [local])
+        self.assertNotEqual(evening.date(), (evening + timedelta(minutes=345)).date())
 
 
 class IsolationTest(ApiTest):

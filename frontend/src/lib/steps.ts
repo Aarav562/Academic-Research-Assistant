@@ -38,7 +38,7 @@ export function progress(steps: string[], papers: number): string {
   return !last || last.includes('Resolved follow-up') ? 'Reading the question' : 'Writing the answer'
 }
 
-const STEP_NAMES: Record<string, string> = {
+export const STEP_NAMES: Record<string, string> = {
   understand: 'Reading the question',
   choose: 'Choosing how to answer',
   tool: 'Searching',

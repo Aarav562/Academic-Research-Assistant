@@ -11,7 +11,8 @@ import { Thinking } from '../components/Thinking'
 import { IconButton, Notice, Panel, useIsMobile } from '../components/ui'
 import { askedAloud, ListenButton, MicButton, Player, RecordingRow, useDictation } from '../components/Voice'
 import { errorText, paperName, plural, type Chat, type Message, type Paper } from '../lib/api'
-import { isIndexing, isPending, useActions, useChat, usePapers, useStatus } from '../lib/queries'
+import { isIndexing, isPending, useActions, useBudget, useChat, usePapers, useStatus } from '../lib/queries'
+import { budgetLine, outOfQuestions } from '../lib/usage'
 import { describeStep, traceSteps, traceSummary } from '../lib/steps'
 import { useWorkspace } from '../lib/workspace'
 
@@ -33,6 +34,7 @@ function Conversation({ id }: { id?: string }) {
   const chat = chatQuery.data
   const { data: papers = [], isSuccess: papersLoaded } = usePapers()
   const { data: status } = useStatus()
+  const { data: budget } = useBudget()
   const { createChat, updateChat, ask } = useActions()
   const { uploads, upload, dismissUpload } = useWorkspace()
   const isMobile = useIsMobile()
@@ -53,7 +55,7 @@ function Conversation({ id }: { id?: string }) {
   const waiting = scope.filter(isIndexing)
   const pending = isPending(chat)
   const sending = ask.isPending || createChat.isPending
-  const canAsk = !!text.trim() && dictation.state === 'idle' && !pending && !sending && !(scope.length && !ready.length) && (!id || !!chat)
+  const canAsk = !!text.trim() && dictation.state === 'idle' && !pending && !sending && !(scope.length && !ready.length) && (!id || !!chat) && !outOfQuestions(budget)
 
   const select = (s: Selection) => (id ? updateChat.mutate({ id, all_papers: s.all_papers, paper_ids: s.paper_ids }) : setUnsaved(s))
   const addFiles = (files: Iterable<File>) =>
@@ -135,6 +137,7 @@ function Conversation({ id }: { id?: string }) {
         {status && !status.inference_ok && <Notice tone="error">{status.problem} Questions and indexing won't work until it's back.</Notice>}
         {failure && <Notice tone="error">{errorText(failure)}</Notice>}
         {dictation.error && <Notice tone="error">{dictation.error}</Notice>}
+        {outOfQuestions(budget) && <Notice>{budgetLine(budget)}</Notice>}
         <form onSubmit={(e) => { e.preventDefault(); if (canAsk) send(text) }}>
           <textarea ref={field} aria-label="Question" rows={1} value={text} placeholder={chat?.messages.length ? 'Ask a follow-up' : 'Ask about your papers'}
             onChange={(e) => { setText(e.target.value); dictation.clearError(); spoken.current &&= !!e.target.value.trim() }}
@@ -143,7 +146,8 @@ function Conversation({ id }: { id?: string }) {
             <AddPdf className="button quiet" onFiles={addFiles} />
             {papers.length > 0 && <PaperPicker papers={papers} selection={selection} onChange={select} />}
             <span className="detail composer-hint">
-              {scope.length > 0 && !ready.length ? 'You can ask once a paper is ready.' : waiting.length > 0 && `${plural(waiting.length, 'paper')} still indexing, not searched yet`}
+              {scope.length > 0 && !ready.length ? 'You can ask once a paper is ready.'
+                : waiting.length > 0 ? `${plural(waiting.length, 'paper')} still indexing, not searched yet` : !outOfQuestions(budget) && budgetLine(budget)}
             </span>
             <MicButton dictation={dictation} disabled={pending || sending} />
             <button type="submit" className="button primary ask" disabled={!canAsk}>Ask <ArrowUp size={16} aria-hidden /></button>
@@ -153,7 +157,7 @@ function Conversation({ id }: { id?: string }) {
       {!id && ready.length > 0 && (
         <ul className="starters column" aria-label="Questions to start with">
           {STARTERS.map(({ question, Icon }) => (
-            <li key={question}><button type="button" disabled={sending} onClick={() => send(question)}><Icon size={18} aria-hidden /> {question}</button></li>
+            <li key={question}><button type="button" disabled={sending || outOfQuestions(budget)} onClick={() => send(question)}><Icon size={18} aria-hidden /> {question}</button></li>
           ))}
         </ul>
       )}
