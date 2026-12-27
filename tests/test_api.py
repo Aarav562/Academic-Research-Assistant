@@ -867,3 +867,39 @@ del ApiTest  # the base class has no tests of its own
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class WarmUpTest(unittest.TestCase):
+    """The models load one after another at startup: on a hard disk, loading them at the same time slows each one down."""
+
+    def setUp(self):
+        self.order = []
+        embeddings = types.SimpleNamespace(embed_query=lambda text: self.order.append("embedding model"))
+        for p in (patch.object(config, "USE_RERANKER", True), patch.object(config, "EMBEDDING_PROVIDER", "ollama"),
+                  patch.object(library, "_cross_encoder", lambda name: self.order.append("reranker")),
+                  patch("rag.vectorstore.get_embedding_function", lambda *a: embeddings),
+                  patch("voice.speech_to_text.warm_up", lambda: self.order.append("speech model"))):
+            p.start()
+            self.addCleanup(p.stop)
+
+    def test_models_load_in_turn(self):
+        from api import main
+
+        with patch.object(config, "VOICE_ENABLED", True):
+            main.warm_up()
+        self.assertEqual(self.order, ["embedding model", "reranker", "speech model"])  # as a question needs them
+
+    def test_a_model_that_fails_to_load_does_not_stop_the_others(self):
+        def ollama_down(text):
+            raise ConnectionError("connection refused")
+
+        down = types.SimpleNamespace(embed_query=ollama_down)
+        with patch("rag.vectorstore.get_embedding_function", lambda *a: down), patch("builtins.print") as printed:
+            library.warm_up()
+        self.assertEqual(self.order, ["reranker"])
+        self.assertIn("embedding model could not be loaded", printed.call_args.args[0])
+
+    def test_an_embedding_server_elsewhere_is_not_called(self):
+        with patch.object(config, "EMBEDDING_PROVIDER", "openai"):
+            library.warm_up()
+        self.assertEqual(self.order, ["reranker"])

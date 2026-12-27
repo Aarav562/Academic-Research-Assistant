@@ -13,7 +13,9 @@ from langchain_chroma import Chroma
 from rag.ingest import build_chunks, index_chunks
 from rag.retriever import Retriever, Scope, _cross_encoder, invalidate_caches
 from rag.settings import app_settings
+from rag import vectorstore
 from rag.vectorstore import collection_name_for, get_vectorstore
+from utils import config
 
 
 def index_key() -> str:
@@ -52,10 +54,23 @@ def passages(owner_id: uuid.UUID, paper_ids: Sequence[uuid.UUID], chunk_ids: Seq
 
 
 def warm_up() -> None:
-    """Load the reranker ahead of the first question; it takes about half a minute."""
+    """Have Ollama load the embedding model, then load the reranker, so the first question doesn't wait.
+
+    One after another, and in the order a question needs them: a question asked meanwhile then waits for
+    the same loads (Ollama and _cross_encoder share them) instead of reading other files at the same time,
+    which slows every load down on a hard disk.
+    """
     settings = app_settings()
+    if config.EMBEDDING_PROVIDER != "openai":  # a server elsewhere has nothing to load here
+        try:
+            vectorstore.get_embedding_function(settings.embedding_model, settings.embed_prefixes).embed_query("warm up")
+        except Exception as e:
+            print(f"The embedding model could not be loaded ahead of the first question: {e}")
     if settings.rerank:
-        _cross_encoder(settings.rerank_model)
+        try:
+            _cross_encoder(settings.rerank_model)
+        except Exception as e:
+            print(f"The reranker could not be loaded ahead of the first question: {e}")
 
 
 def search(owner_id: uuid.UUID, paper_ids: Sequence[uuid.UUID], query: str, top_k: int = None,

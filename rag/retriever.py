@@ -126,8 +126,18 @@ def papers_named_in(query: str, aliases: List[Tuple[str, str]]) -> List[str]:
 
 
 # ------------------------------------------------------------------ reranker
-@lru_cache(maxsize=2)
+_LOAD_LOCK = threading.Lock()
+
+
 def _cross_encoder(model_name: str):
+    """The reranker, loaded once. A question asked while the warm-up is still loading it waits for
+    that copy: loading a second one at the same time took 1.1 GB more memory and slowed both down."""
+    with _LOAD_LOCK:
+        return _load_cross_encoder(model_name)
+
+
+@lru_cache(maxsize=2)
+def _load_cross_encoder(model_name: str):
     from sentence_transformers import CrossEncoder
 
     try:  # use the local copy if already downloaded (avoids Hub round-trips on every start)

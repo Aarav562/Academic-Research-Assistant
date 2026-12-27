@@ -1,11 +1,16 @@
 import tempfile
+import threading
+import time
 import unittest
+from functools import lru_cache
+from unittest.mock import patch
 
 import pymupdf
 from langchain_chroma import Chroma
 from langchain_core.embeddings import Embeddings
 
 from rag.ingest import build_chunks, index_chunks
+from rag import retriever
 from rag.retriever import _tokenize
 from rag.settings import RAGSettings
 
@@ -64,3 +69,26 @@ class KeywordSearchTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class RerankerLoadTest(unittest.TestCase):
+    def test_callers_at_the_same_time_share_one_copy(self):
+        # The warm-up and a first question both ask for the reranker while it is still loading.
+        loads = []
+
+        @lru_cache(maxsize=2)
+        def slow_load(name):
+            loads.append(name)
+            time.sleep(0.3)
+            return object()
+
+        got = []
+        with patch.object(retriever, "_load_cross_encoder", slow_load):
+            callers = [threading.Thread(target=lambda: got.append(retriever._cross_encoder("reranker"))) for _ in range(3)]
+            for c in callers:
+                c.start()
+            for c in callers:
+                c.join()
+        self.assertEqual(loads, ["reranker"])
+        self.assertEqual(len(got), 3)
+        self.assertTrue(got[0] is got[1] is got[2])

@@ -26,14 +26,20 @@ for extension in (".js", ".mjs"):  # Windows may have these registered as text/p
     mimetypes.add_type("text/javascript", extension)
 
 
+def warm_up() -> None:
+    """Load the models before the first question, one after another: on a hard disk, loading them
+    at the same time slows each one down."""
+    library.warm_up()
+    if config.VOICE_ENABLED:
+        speech_to_text.warm_up()
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     answering.recover()
     explorations.recover()
     indexing.start()
-    threading.Thread(target=library.warm_up, name="warm-up", daemon=True).start()
-    if config.VOICE_ENABLED:
-        threading.Thread(target=speech_to_text.warm_up, name="warm-up-speech", daemon=True).start()
+    threading.Thread(target=warm_up, name="warm-up", daemon=True).start()
     yield
     indexing.stop()
 
