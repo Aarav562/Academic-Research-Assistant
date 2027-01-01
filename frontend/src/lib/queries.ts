@@ -33,12 +33,13 @@ export const useChats = () => useQuery({ queryKey: ['chats'], queryFn: () => api
 
 export const isPending = (chat?: Chat) => chat?.messages.at(-1)?.status === 'pending'
 
-export const useChat = (id?: string) =>
+/** While an answer is pending the chat is read every second, or every 15 while its stream is open (lib/draft.ts). */
+export const useChat = (id?: string, streaming = false) =>
   useQuery({
     queryKey: ['chat', id],
     queryFn: () => api<Chat>(`chats/${id}`),
     enabled: !!id,
-    refetchInterval: (query) => (isPending(query.state.data) ? 1000 : false),
+    refetchInterval: (query) => (isPending(query.state.data) ? (streaming ? 15_000 : 1000) : false),
   })
 
 export const useNotes = () => useQuery({ queryKey: ['notes'], queryFn: () => api<Note[]>('notes') })

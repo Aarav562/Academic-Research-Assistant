@@ -1,7 +1,8 @@
 """Answers a question in the background and stores the reply with its citations.
 
 The reply exists as a "pending" message from the start, so closing or reloading the page never
-loses it: the browser just keeps asking for the chat until the message is done.
+loses it: the browser just keeps asking for the chat until the message is done. Meanwhile it can watch
+the steps and the answer being written (api/live.py).
 """
 import re
 import uuid
@@ -12,7 +13,7 @@ from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
 from agents.agent import run_ara_agent
-from api import library
+from api import library, live
 from api.citations import resolve, strip_markers
 from api.db import new_session
 from api.models import ChatSession, ChatSessionPaper, Citation, Message, Paper
@@ -44,6 +45,7 @@ def papers_in_scope(db: Session, chat: ChatSession) -> List[Paper]:
 
 
 def submit(message_id: uuid.UUID) -> None:
+    live.start(message_id)
     _pool.submit(_run, message_id)
 
 
@@ -58,6 +60,8 @@ def _run(message_id: uuid.UUID) -> None:
             ok, problem = check_inference()
             _update_pending(message_id, status="failed", trace=recorded.to_dict(),
                             error="Something went wrong while writing this answer." if ok else problem)
+        finally:
+            live.finish(message_id)  # after the message is saved: watchers then read it from the chat
 
 
 def _update_pending(message_id: uuid.UUID, **values) -> None:
@@ -101,10 +105,14 @@ def answer(message_id: uuid.UUID) -> None:
         owner_id, paper_ids = chat.owner_id, [p.id for p in papers]
         titles = [p.title or p.filename for p in papers]
 
+    def on_activity(steps: List[str]) -> None:
+        live.update(message_id, steps=steps)
+        _update_pending(message_id, activities=steps)  # for pages that read the chat instead of the stream
+
     result = run_ara_agent(
         question, history, library=titles,
         retrieve=lambda query: library.search(owner_id, paper_ids, query),
-        on_activity=lambda steps: _update_pending(message_id, activities=steps))
+        on_activity=on_activity, on_draft=lambda text: live.update(message_id, text=text))
 
     tool, text = result["selected_tool"], result["final_answer"]
     passages = result["retrieved_documents"] if tool == "search_research_papers" else []

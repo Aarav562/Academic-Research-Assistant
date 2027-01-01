@@ -355,6 +355,17 @@ label { font-size: 14px; }
 .arrived .sources li:nth-child(2) { animation-delay: 0.68s; }
 .arrived .sources li:nth-child(n + 3) { animation-delay: 0.76s; }
 @keyframes cite-in { from { opacity: 0; transform: scale(0.3); } }
+/* The answer while it is written: a caret at its end, and numbers that aren't sources yet. */
+.reply.draft { margin-top: 22px; animation: rise 0.3s var(--ease); }
+.draft.writing .prose > :last-child:not(ul, ol)::after,
+.draft.writing .prose > :is(ul, ol):last-child > li:last-child::after {
+  content: ''; display: inline-block; width: 0.45em; height: 1.05em; margin-left: 3px; vertical-align: -0.15em; border-radius: 1px; background: var(--pen); animation: caret 1s steps(1) infinite;
+}
+@keyframes caret { 50% { opacity: 0; } }
+.cite.unchecked { background: var(--line); color: var(--ink-2); }
+/* Its text is already on the page, so only the citations come in when it's checked. */
+.arrived.from-draft .prose > * { animation: none; }
+.arrived.from-draft .prose .cite { animation-delay: 0.1s; }
 .reply-actions { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 4px; margin-left: -10px; }
 .steps { font-size: 14px; color: var(--ink-2); }
 .steps summary { padding: 8px 10px; cursor: pointer; line-height: 1.4; border-radius: var(--radius); font-weight: 550; }

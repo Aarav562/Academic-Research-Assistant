@@ -6,6 +6,7 @@ from unittest.mock import Mock, patch
 import httpx
 import openai
 import requests
+from langchain_core.messages import AIMessageChunk
 
 from rag import embeddings
 from utils import helpers, llm, trace
@@ -181,6 +182,71 @@ class RateLimitTest(unittest.TestCase):
         with patch.multiple(llm, LLM_PROVIDER="openai", LLM_BASE_URL="https://models.example/v1", LLM_API_KEY="k"):
             chat = llm.get_llm(patience=5)
         self.assertEqual((chat.max_retries, chat.patience), (0, 5))
+
+
+def written(*words, usage=None):
+    """A streamed reply, a chunk per word, with the token counts in a last chunk as OpenAI-style servers send them."""
+    chunks = [AIMessageChunk(content=w) for w in words]
+    return chunks + ([AIMessageChunk(content="", usage_metadata=usage)] if usage else [])
+
+
+class StreamTest(unittest.TestCase):
+    """A reply can be read while it is written (stream_into)."""
+
+    def stream(self, llm_, prompt="q"):
+        seen = []
+        with trace.recording() as t, patch.object(llm.time, "sleep"), patch.object(llm.random, "uniform", return_value=0):
+            reply = llm.stream_into(llm_, prompt, seen.append)
+        return reply, seen, t.calls
+
+    def test_the_text_grows_and_the_reply_keeps_its_token_counts(self):
+        usage = {"input_tokens": 10, "output_tokens": 3, "total_tokens": 13}
+        chat = types.SimpleNamespace(stream=lambda prompt: iter(written("Low", "-rank", " adapters.", usage=usage)))
+        reply, seen, calls = self.stream(llm._Traced(llm._Patient(chat, "m", 5), "m"))
+        self.assertEqual(seen, ["Low", "Low-rank", "Low-rank adapters."])
+        self.assertEqual(reply.content, "Low-rank adapters.")
+        self.assertEqual([(c["model"], c["tokens_in"], c["tokens_out"]) for c in calls], [("m", 10, 3)])
+
+    def test_a_rate_limit_is_waited_out_and_the_text_starts_again(self):
+        tries = []
+
+        def stream(prompt):
+            tries.append(prompt)
+            if len(tries) == 1:
+                raise limited(TPM)
+            return iter(written("ok"))
+
+        reply, seen, calls = self.stream(llm._Traced(llm._Patient(types.SimpleNamespace(stream=stream), "m", 30), "m"))
+        self.assertEqual((reply.content, seen, len(tries)), ("ok", ["ok"], 2))
+        self.assertEqual(calls[0]["waited"], 2.3)
+
+    def test_the_second_model_writes_when_the_first_is_busy(self):
+        def client(name, *args):
+            def stream(prompt):
+                if name == "small":
+                    raise limited(RPD)
+                return iter(written("from ", name))
+            return llm._Patient(types.SimpleNamespace(stream=stream), name, 30)
+
+        with patch.multiple(llm, LLM_PROVIDER="openai", LLM_FALLBACK_MODEL="big", _client=client):
+            reply, seen, calls = self.stream(llm.get_llm(model="small"))
+        self.assertEqual((reply.content, seen), ("from big", ["from ", "from big"]))
+        self.assertEqual([(c["model"], c["error"]) for c in calls], [("small", "ModelBusy"), ("big", None)])
+
+    def test_our_instructions_still_go_in_the_system_message(self):
+        sent = []
+        chat = types.SimpleNamespace(stream=lambda prompt: sent.append(prompt) or iter(written("ok")))
+        self.stream(llm._Traced(chat, "m"), f"Be ARA.\n\n{UNTRUSTED_RULE}\n\n{untrusted('A passage.')}")
+        self.assertEqual([role for role, _ in sent[0]], ["system", "human"])
+
+    def test_a_model_that_cannot_stream_gives_its_reply_in_one_piece(self):
+        chat = types.SimpleNamespace(invoke=lambda prompt: types.SimpleNamespace(content="all at once", usage_metadata=None))
+        reply, seen, _ = self.stream(chat)
+        self.assertEqual((reply.content, seen), ("all at once", ["all at once"]))
+
+    def test_usage_is_asked_for_when_streaming(self):
+        with patch.multiple(llm, LLM_PROVIDER="openai", LLM_BASE_URL="https://models.example/v1", LLM_API_KEY="k"):
+            self.assertTrue(llm.get_llm(model="m").stream_usage)
 
 
 class CheckInferenceTest(unittest.TestCase):

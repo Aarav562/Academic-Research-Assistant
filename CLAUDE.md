@@ -9,6 +9,7 @@ A web app for reading papers: upload PDFs, ask questions answered with citations
 | Web app (React 19, TanStack Query, react-router) | `frontend/src/` (`pages/`, `components/`, `lib/api.ts`) |
 | API, which also serves `frontend/dist` | `api/main.py`, `api/routes/` |
 | Background answering and its citations | `api/answering.py`, `api/citations.py` |
+| Answers shown while they're written (server-sent events) | `api/live.py`, `GET /api/chats/{id}/messages/{id}/stream`, `frontend/src/lib/draft.ts` |
 | Checking cited sentences before an answer is saved (`CHECK_ANSWERS`) | `agents/verify.py`, `check_node` in `agents/agent.py` |
 | Database schema | `api/models.py`, `migrations/versions/` (Alembic) |
 | Question answering (LangGraph), links between notes, approaches | `agents/agent.py`, `agents/research.py`, `agents/prompts.py` |

@@ -1,9 +1,10 @@
 import type { Citation } from './api'
 import { citeMarkers } from './citeMarkers'
 import { byAge } from './dates'
+import { applyEvent } from './draft'
 import { inPlace, labelWidth, layoutGraph, linkCurve, NODE } from './graphLayout'
 import { matches } from './search'
-import { describeStep, progress, traceSteps, traceSummary } from './steps'
+import { describeStep, progress, traceSteps, traceSummary, written } from './steps'
 import { budgetLine, duration, outOfQuestions, percent } from './usage'
 import { springStep } from './useSprings'
 import { mergeCitations } from './workspace'
@@ -16,6 +17,22 @@ test('only markers that have a citation become links', () => {
   expect(tree.children[0]!.children).toEqual([
     text('Low rank '), { type: 'link', url: '#cite-1', children: [text('1')] }, text(', see '), text('[12]'), text('.'),
   ])
+})
+
+test('in a draft every marker is marked, as citations are not known yet', () => {
+  const tree: { type: string; children: { type: string; url?: string }[] } = { type: 'paragraph', children: [text('Low rank [1], see [12].')] }
+  citeMarkers({ all: true })(tree)
+  expect(tree.children.filter((n) => n.type === 'link').map((n) => n.url)).toEqual(['#cite-1', '#cite-12'])
+})
+
+test('a draft grows by the words added, and starts again when the text does', () => {
+  let draft = applyEvent({ steps: [], text: '' }, { steps: ['✓ Understood question'] })
+  draft = applyEvent(draft, { text: 'Low' })
+  draft = applyEvent(draft, { more: '-rank [1].' })
+  expect(draft).toEqual({ steps: ['✓ Understood question'], text: 'Low-rank [1].' })
+  expect(applyEvent(draft, { text: 'Again' }).text).toBe('Again')
+  expect(written(['✓ Understood question'])).toBe(false)
+  expect(written(['✓ Understood question', '✓ Generated grounded answer'])).toBe(true)
 })
 
 test('links and code in an answer are left alone', () => {
@@ -39,7 +56,8 @@ test('the waiting line follows the last finished step', () => {
   expect(progress(['Classified task as `search_research_papers`'], 2)).toBe('Searching 2 papers')
   expect(progress(['Classified task as `search_research_papers`', 'Retrieved 6 relevant passages'], 2)).toBe('Writing the answer')
   expect(progress(['Classified task as `search_research_papers`', 'Retrieved 6 relevant passages', '✓ Generated grounded answer'], 2)).toBe('Checking the citations')
-  expect(progress(['Classified task as `direct_llm`', '✓ Generated grounded answer'], 2)).toBe('Writing the answer')
+  expect(progress(['Classified task as `direct_llm`', '✓ Generated grounded answer'], 2)).toBe('Saving the answer')
+  expect(progress(['Classified task as `search_research_papers`', '✓ Generated grounded answer', '✓ Checked citations: 2 of 2 cited statements backed by the papers'], 2)).toBe('Saving the answer')
 })
 
 test('the same passage is attached to a note once', () => {

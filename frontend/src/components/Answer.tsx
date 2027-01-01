@@ -101,6 +101,27 @@ export const CitedText = memo(function CitedText({ text, citations }: { text: st
   )
 })
 
+/** The answer while it is written. Its numbers become sources once the citations are checked. */
+export function DraftText({ text, writing }: { text: string; writing: boolean }) {
+  return (
+    <div className={`reply draft ${writing ? 'writing' : ''}`} aria-busy>
+      <div className="prose">
+        <Markdown
+          remarkPlugins={[remarkGfm, [citeMarkers, { all: true }]]}
+          disallowedElements={['img']}
+          components={{
+            a: ({ href, children }) => href?.startsWith('#cite-')
+              ? <span className="cite unchecked">{children}</span>
+              : <a href={href} target="_blank" rel="noreferrer">{children}</a>,
+          }}
+        >
+          {text}
+        </Markdown>
+      </div>
+    </div>
+  )
+}
+
 /** The passages behind an answer or a note. */
 export function Sources({ citations, onAdd, onRemove }: {
   citations: Citation[]

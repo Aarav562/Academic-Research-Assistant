@@ -1,7 +1,7 @@
 import { ArrowUp, Check, Copy, GitCompareArrows, ListTree, MessagesSquare, NotebookPen, Plus, Search, Telescope, X } from 'lucide-react'
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
-import { CitedText, EvidenceScope, Sources } from '../components/Answer'
+import { CitedText, DraftText, EvidenceScope, Sources } from '../components/Answer'
 import { Cover, CoverRow } from '../components/Cover'
 import { AddPdf, DropVeil, useFileDrop } from '../components/FileDrop'
 import { PaperFan } from '../components/PaperFan'
@@ -13,7 +13,8 @@ import { askedAloud, ListenButton, MicButton, Player, RecordingRow, useDictation
 import { errorText, paperName, plural, type Chat, type Message, type Paper } from '../lib/api'
 import { isIndexing, isPending, useActions, useBudget, useChat, usePapers, useStatus } from '../lib/queries'
 import { budgetLine, outOfQuestions } from '../lib/usage'
-import { describeStep, traceSteps, traceSummary } from '../lib/steps'
+import { type Draft, useDraft } from '../lib/draft'
+import { describeStep, traceSteps, traceSummary, written } from '../lib/steps'
 import { useWorkspace } from '../lib/workspace'
 
 const STARTERS = [
@@ -30,7 +31,8 @@ export function ChatPage() {
 function Conversation({ id }: { id?: string }) {
   const navigate = useNavigate()
   const { hash, state } = useLocation()
-  const chatQuery = useChat(id)
+  const [streaming, setStreaming] = useState(false)
+  const chatQuery = useChat(id, streaming)
   const chat = chatQuery.data
   const { data: papers = [], isSuccess: papersLoaded } = usePapers()
   const { data: status } = useStatus()
@@ -54,6 +56,8 @@ function Conversation({ id }: { id?: string }) {
   const ready = scope.filter((p) => p.status === 'ready')
   const waiting = scope.filter(isIndexing)
   const pending = isPending(chat)
+  const pendingId = pending ? chat?.messages.at(-1)?.id : undefined
+  const draft = useDraft(id, pendingId, setStreaming)
   const sending = ask.isPending || createChat.isPending
   const canAsk = !!text.trim() && dictation.state === 'idle' && !pending && !sending && !(scope.length && !ready.length) && (!id || !!chat) && !outOfQuestions(budget)
 
@@ -128,7 +132,7 @@ function Conversation({ id }: { id?: string }) {
           ))}
           {chat?.messages.map((m) => m.role === 'user'
             ? <h2 key={m.id} id={`m-${m.id}`} className="question">{m.content}</h2>
-            : <Reply key={m.id} message={m} chat={chat} paperCount={ready.length} />)}
+            : <Reply key={m.id} message={m} chat={chat} paperCount={ready.length} draft={m.id === pendingId ? draft : undefined} />)}
         </div>
       </div>
 
@@ -214,7 +218,7 @@ function UploadRows({ papers }: { papers: Paper[] }) {
   )
 }
 
-function Reply({ message, chat, paperCount }: { message: Message; chat: Chat; paperCount: number }) {
+function Reply({ message, chat, paperCount, draft }: { message: Message; chat: Chat; paperCount: number; draft?: Draft }) {
   const { attach } = useWorkspace()
   const { retryAnswer } = useActions()
   const [copied, setCopied] = useState(false)
@@ -223,13 +227,23 @@ function Reply({ message, chat, paperCount }: { message: Message; chat: Chat; pa
   // An answer that comes in while you watch writes itself onto the page. One that was already there doesn't.
   const watched = useRef(false)
   if (message.status === 'pending') watched.current = true
+  // One that was read while it was written only gets its citations marked: its text is already there.
+  const drafted = useRef(false)
+  if (message.status === 'pending' && draft?.text) drafted.current = true
   useEffect(() => {
     if (complete && askedAloud.delete(message.id)) setListening(true)
   }, [complete, message.id])
   const session = { id: chat.id, title: chat.title }
 
   if (message.status === 'pending') {
-    return <Thinking steps={message.activities} papers={paperCount} since={message.created_at} />
+    // The stream has the newest steps; the chat has them too when the stream isn't open.
+    const steps = draft && draft.steps.length >= message.activities.length ? draft.steps : message.activities
+    return (
+      <>
+        <Thinking steps={steps} papers={paperCount} since={message.created_at} />
+        {draft?.text && <DraftText text={draft.text} writing={!written(steps)} />}
+      </>
+    )
   }
   if (message.status === 'failed') {
     return (
@@ -245,7 +259,7 @@ function Reply({ message, chat, paperCount }: { message: Message; chat: Chat; pa
   }
   return (
     <EvidenceScope>
-      <div className={`reply ${watched.current ? 'arrived' : ''}`} id={`m-${message.id}`}>
+      <div className={`reply ${watched.current ? 'arrived' : ''} ${drafted.current ? 'from-draft' : ''}`} id={`m-${message.id}`}>
         <CitedText text={message.content} citations={message.citations} />
         {message.evidence === 'insufficient' && (
           <Notice>{paperCount ? `No answer found in ${paperCount === 1 ? 'this paper' : `these ${paperCount} papers`}. Try rephrasing, or choose other papers.` : 'There are no papers to search yet. Add a PDF and ask again.'}</Notice>

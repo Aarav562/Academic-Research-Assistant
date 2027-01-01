@@ -26,15 +26,19 @@ export function describeStep(step: string): string {
   return step.replace(/^[^\w“"]+/, '').replaceAll('`', '')
 }
 
+/** The answer is written, so what's left is checking it. */
+export const written = (steps: string[]) => steps.some((s) => s.includes('Generated grounded answer'))
+
 /** What is happening right now, judged by the last finished step. */
 export function progress(steps: string[], papers: number): string {
   const last = steps.at(-1) ?? ''
   if (last.includes('`search_research_papers`')) return papers ? `Searching ${plural(papers, 'paper')}` : 'Searching your papers'
   if (last.includes('`web_search`')) return 'Searching the web'
   if (last.includes('`calculator`')) return 'Calculating'
-  if (last.includes('Generated grounded answer') && steps.some((s) => s.includes('`search_research_papers`'))) {
-    return 'Checking the citations'
+  if (last.includes('Generated grounded answer')) {
+    return steps.some((s) => s.includes('`search_research_papers`')) ? 'Checking the citations' : 'Saving the answer'
   }
+  if (last.includes('Checked citations')) return 'Saving the answer'
   return !last || last.includes('Resolved follow-up') ? 'Reading the question' : 'Writing the answer'
 }
 

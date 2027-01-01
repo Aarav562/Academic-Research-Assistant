@@ -113,3 +113,9 @@ class Replayed:
     def invoke(self, prompt):
         c = current()
         return c.reply(prompt, self.options, self.model, lambda: self.llm.invoke(prompt))
+
+    def invoke_streaming(self, prompt, on_text):
+        """A streamed reply has the same text, so the recording of ``invoke`` serves; it arrives in one piece."""
+        reply = self.invoke(prompt)
+        on_text(reply.content)
+        return reply

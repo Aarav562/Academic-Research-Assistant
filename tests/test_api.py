@@ -5,6 +5,7 @@ Only the models are stand-ins. Skipped when DATABASE_URL is not set.
 import io
 import json
 import tempfile
+import threading
 import time
 import types
 import unittest
@@ -20,7 +21,7 @@ from fastapi.testclient import TestClient
 from langchain_core.embeddings import Embeddings
 from sqlalchemy import create_engine, func, select, text
 
-from api import db, indexing, library, storage
+from api import answering, db, indexing, library, live, storage
 from utils import config
 from utils.llm import ModelBusy
 from voice import SpeechError
@@ -333,6 +334,78 @@ class ChatTest(ApiTest):
         self.assertTrue(reply["activities"])
         self.assertEqual([s["name"] for s in reply["trace"]["steps"]], ["understand", "choose", "tool", "write", "check"])
         self.assertEqual([s["query"] for s in reply["trace"]["searches"]], ["What does Alpha improve?"])
+
+    def events(self, client, chat_id, message_id, status=200):
+        """The server-sent events of a reply's stream, as (event, data) pairs."""
+        with client.stream("GET", f"/api/chats/{chat_id}/messages/{message_id}/stream") as response:
+            self.assertEqual(response.status_code, status)
+            if status != 200:
+                return None
+            self.assertTrue(response.headers["content-type"].startswith("text/event-stream"))
+            body = "".join(response.iter_text())
+        out = []
+        for event in body.strip().split("\n\n"):
+            fields = dict(line.split(": ", 1) for line in event.splitlines() if not line.startswith(":"))
+            out.append((fields.get("event", "message"), json.loads(fields["data"])))
+        return out
+
+    def test_a_reply_can_be_watched_while_it_is_written(self):
+        from api.models import Message
+
+        self.ready(self.ann, "Alpha improves recall by ten points.")
+        chat_id = self.ok(self.ann.post("/api/chats", json={}), 201)["id"]
+        with patch.object(answering, "submit", live.start):  # queued, and written below instead of by the model
+            chat = self.ok(self.ann.post(f"/api/chats/{chat_id}/messages", json={"content": "What does Alpha improve?"}), 202)
+        message_id = chat["messages"][-1]["id"]
+
+        def write():
+            for change in ({"steps": ["✓ Understood question"]}, {"text": "Alpha"}, {"text": "Alpha improves recall."}):
+                time.sleep(0.3)
+                live.update(uuid.UUID(message_id), **change)
+            time.sleep(0.3)
+            with db.new_session() as s:
+                message = s.get(Message, uuid.UUID(message_id))
+                message.status, message.content = "complete", "Alpha improves recall."
+                s.commit()
+            live.finish(uuid.UUID(message_id))
+
+        threading.Thread(target=write).start()
+        self.assertEqual(self.events(self.ann, chat_id, message_id), [
+            ("message", {"steps": []}), ("message", {"steps": ["✓ Understood question"]}),
+            ("message", {"text": "Alpha"}), ("message", {"more": " improves recall."}), ("done", {})])
+        self.assertEqual(self.ok(self.ann.get(f"/api/chats/{chat_id}"))["messages"][-1]["content"], "Alpha improves recall.")
+
+    def test_the_answer_is_saved_before_watchers_are_told_it_is_done(self):
+        from api.models import Message
+
+        self.ready(self.ann, "Alpha improves recall by ten points.")
+        drafts, saved_when_done = [], []
+        update, finish = live.update, live.finish
+
+        def record_update(message_id, **change):
+            if change.get("text"):
+                drafts.append(change["text"])
+            update(message_id, **change)
+
+        def record_finish(message_id):
+            with db.new_session() as s:
+                saved_when_done.append(s.get(Message, message_id).status)
+            finish(message_id)
+
+        with patch.object(live, "update", record_update), patch.object(live, "finish", record_finish):
+            chat = self.ask(self.ann)
+        self.assertEqual(saved_when_done, ["complete"])
+        self.assertEqual(drafts[-1], "Alpha improves recall [1].")
+        self.assertEqual(self.events(self.ann, chat["id"], chat["messages"][-1]["id"]), [("done", {})])
+
+    def test_only_the_owner_can_watch_a_reply(self):
+        self.ready(self.ann, "Alpha improves recall by ten points.")
+        chat = self.ask(self.ann)
+        other_chat = self.ok(self.ann.post("/api/chats", json={}), 201)["id"]
+        message_id = chat["messages"][-1]["id"]
+        self.events(self.user(), chat["id"], message_id, status=404)
+        self.events(TestClient(self.app), chat["id"], message_id, status=401)
+        self.events(self.ann, other_chat, message_id, status=404)
 
     def test_unbacked_sentences_are_saved_without_their_citation(self):
         self.ready(self.ann, "Alpha improves recall by ten points.")

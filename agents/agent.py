@@ -11,7 +11,7 @@ from agents.tools import search_research_papers_tool, safe_calculator_tool, web_
 from agents import verify
 from utils.config import CHECK_ANSWERS, CHECK_MODEL, CHECK_RATE_LIMIT_WAIT, PROMPT_STYLE, WEAK_SEARCH_SCORE
 from utils import config, trace
-from utils.llm import ModelBusy, get_llm
+from utils.llm import ModelBusy, get_llm, stream_into
 from utils.untrusted import UNTRUSTED_RULE, untrusted, without_tags
 
 HISTORY_TURNS = 6           # messages of history used for follow-up resolution and answering
@@ -262,10 +262,16 @@ def response_generator_node(state: AgentState) -> Dict[str, Any]:
     style = {"web_search": "web", "direct_llm": "direct", "search_research_papers": PROMPT_STYLE}.get(tool, "baseline")
     prompt = build_answer_prompt(query, retrieved_docs, messages, style=style)
 
-    response = llm.invoke(prompt)
+    on_draft = state.get("on_draft")
+    if on_draft:  # the reader sees the answer while it is written
+        response = stream_into(llm, prompt, lambda text: on_draft(without_tags(text).strip()))
+    else:
+        response = llm.invoke(prompt)
     answer = without_tags(response.content).strip()
     if tool == "search_research_papers" and not retrieved_docs and not _SAYS_NOT_FOUND.search(answer[:300]):
         answer = "I searched your uploaded research papers, but couldn't find enough relevant information on this specific topic.\n\n" + answer
+    if on_draft:
+        on_draft(answer)
 
     return {
         "final_answer": answer,
@@ -324,8 +330,10 @@ ara_agent = build_ara_graph()
 def run_ara_agent(query: str, conversation_history: list,
                   retrieve: Optional[Callable[[str], List[Dict[str, Any]]]] = None,
                   library: Optional[List[str]] = None,
-                  on_activity: Optional[Callable[[List[str]], None]] = None) -> Dict[str, Any]:
-    """Answer ``query``. ``on_activity`` is called with the steps so far after each one."""
+                  on_activity: Optional[Callable[[List[str]], None]] = None,
+                  on_draft: Optional[Callable[[str], None]] = None) -> Dict[str, Any]:
+    """Answer ``query``. ``on_activity`` is called with the steps so far after each one, and ``on_draft`` with
+    the answer so far while it is written. The draft is not the answer: checking the citations comes after."""
     initial_state = {
         "messages": conversation_history,
         "query": query,
@@ -340,6 +348,7 @@ def run_ara_agent(query: str, conversation_history: list,
         "retrieve": retrieve,
         "library": library or [],
         "checks": None,
+        "on_draft": on_draft,
     }
 
     final_state = initial_state

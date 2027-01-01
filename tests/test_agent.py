@@ -3,6 +3,8 @@ import types
 import unittest
 from unittest.mock import patch
 
+from langchain_core.messages import AIMessageChunk
+
 from agents import agent, tools
 from agents.prompts import build_answer_prompt
 from utils.untrusted import messages, without_tags
@@ -104,6 +106,35 @@ class NotFoundTest(unittest.TestCase):
     def test_says_the_papers_dont_cover_it_once(self):
         self.assertEqual(self.answer("I couldn't find this in the uploaded papers."), "I couldn't find this in the uploaded papers.")
         self.assertTrue(self.answer("It is 42.").startswith("I searched your uploaded research papers, but couldn't find"))
+
+
+class DraftTest(unittest.TestCase):
+    """The answer can be watched while it is written (on_draft)."""
+
+    def write(self, words, passages=({"content": "Passage.", "metadata": {}},)):
+        class Streaming:
+            def stream(self, prompt):
+                return iter(AIMessageChunk(content=w) for w in words)
+
+        drafts = []
+        state = {"query": "q", "messages": [], "selected_tool": "search_research_papers",
+                 "retrieved_documents": list(passages), "on_draft": drafts.append}
+        with patch.object(agent, "get_llm", return_value=Streaming()):
+            return agent.response_generator_node(state)["final_answer"], drafts
+
+    def test_drafts_grow_and_end_with_the_answer(self):
+        answer, drafts = self.write(["Low-rank ", "adapters [1]", " help."])
+        self.assertEqual(drafts, ["Low-rank", "Low-rank adapters [1]", "Low-rank adapters [1] help.", "Low-rank adapters [1] help."])
+        self.assertEqual(answer, drafts[-1])
+
+    def test_drafts_leave_out_our_tags(self):
+        _, drafts = self.write(["It is fast ", "【source_text】."])
+        self.assertEqual(drafts[-1], "It is fast.")
+
+    def test_the_last_draft_says_when_the_papers_do_not_cover_it(self):
+        answer, drafts = self.write(["It is 42."], passages=())
+        self.assertTrue(answer.startswith("I searched your uploaded research papers"))
+        self.assertEqual(drafts[-1], answer)
 
 
 class CalculatorNodeTest(unittest.TestCase):

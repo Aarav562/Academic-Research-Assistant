@@ -3,7 +3,7 @@ import json
 import random
 import re
 import time
-from typing import Any, Dict, Optional, Tuple
+from typing import Any, Callable, Dict, Iterable, Optional, Tuple
 from urllib.parse import urlsplit
 
 import requests
@@ -67,6 +67,33 @@ def rate_limit(error: Exception, model: str) -> Tuple[Optional[float], str]:
                             "in time. Try again in a minute.")
 
 
+def _gather(chunks: Iterable[Any], on_text: Callable[[str], None]):
+    """Join a streamed reply into one message, calling ``on_text`` with the text so far as it grows."""
+    from langchain_core.messages import AIMessage
+
+    reply = None
+    for chunk in chunks:
+        reply = chunk if reply is None else reply + chunk
+        if chunk.content:
+            on_text(reply.content)
+    return reply if reply is not None else AIMessage(content="")
+
+
+def stream_into(llm, prompt, on_text: Callable[[str], None]):
+    """``llm.invoke(prompt)``, calling ``on_text`` with the reply's text so far while it is written.
+
+    If the call is tried again (a dropped connection, or another model after a rate limit), the text starts
+    again, so ``on_text`` can be given a shorter text than before. A model that can't stream gets one call.
+    """
+    if hasattr(llm, "invoke_streaming"):
+        return llm.invoke_streaming(prompt, on_text)
+    if hasattr(llm, "stream"):
+        return _gather(llm.stream(prompt), on_text)
+    reply = llm.invoke(prompt)
+    on_text(reply.content)
+    return reply
+
+
 class _Patient:
     """A chat model that waits out short rate limits and retries dropped connections.
 
@@ -88,12 +115,18 @@ class _Patient:
         time.sleep(seconds)
 
     def invoke(self, prompt):
+        return self._retrying(lambda: self.llm.invoke(prompt))
+
+    def invoke_streaming(self, prompt, on_text: Callable[[str], None]):
+        return self._retrying(lambda: _gather(self.llm.stream(prompt), on_text))
+
+    def _retrying(self, call: Callable[[], Any]):
         import openai
 
         deadline, failures, self.waited = time.monotonic() + self.patience, 0, 0.0
         while True:
             try:
-                return self.llm.invoke(prompt)
+                return call()
             except (openai.RateLimitError, openai.APIStatusError) as e:
                 if not isinstance(e, openai.RateLimitError) and e.status_code != 413:
                     if isinstance(e, openai.InternalServerError) and failures < CONNECTION_RETRIES:
@@ -123,9 +156,15 @@ class _Traced:
         return getattr(self.llm, name)
 
     def invoke(self, prompt):
+        return self._traced(lambda: self.llm.invoke(messages(prompt)))
+
+    def invoke_streaming(self, prompt, on_text: Callable[[str], None]):
+        return self._traced(lambda: stream_into(self.llm, messages(prompt), on_text))
+
+    def _traced(self, call: Callable[[], Any]):
         started, reply, error = time.monotonic(), None, None
         try:
-            reply = self.llm.invoke(messages(prompt))
+            reply = call()
             return reply
         except BaseException as e:
             error = e
@@ -148,12 +187,18 @@ class _Fallback:
         return getattr(self.first, name)
 
     def invoke(self, prompt):
+        return self._either(lambda llm: llm.invoke(prompt))
+
+    def invoke_streaming(self, prompt, on_text: Callable[[str], None]):
+        return self._either(lambda llm: llm.invoke_streaming(prompt, on_text))
+
+    def _either(self, call: Callable[[Any], Any]):
         try:
-            return self.first.invoke(prompt)
+            return call(self.first)
         except ModelBusy as busy:
             print(f"Model {self.first.model} is busy, so {self.second.model} answers instead.")
             try:
-                return self.second.invoke(prompt)
+                return call(self.second)
             except ModelBusy:
                 raise busy from None
 
@@ -191,7 +236,7 @@ def _client(model: str, temperature: float, json_mode: bool, schema: Optional[Di
         elif json_mode:
             kwargs["response_format"] = {"type": "json_object"}
         chat = ChatOpenAI(model=model, base_url=LLM_BASE_URL or None, api_key=LLM_API_KEY or "none",
-                          temperature=temperature, timeout=120, max_retries=0, model_kwargs=kwargs)
+                          temperature=temperature, timeout=120, max_retries=0, stream_usage=True, model_kwargs=kwargs)
         return _Patient(chat, model, LLM_RATE_LIMIT_WAIT if patience is None else patience)
 
     from langchain_ollama import ChatOllama

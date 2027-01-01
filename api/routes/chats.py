@@ -2,15 +2,16 @@ import uuid
 from datetime import datetime, timezone
 from typing import List, Optional
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 from sqlalchemy import delete, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, selectinload
 
-from api import answering, usage
+from api import answering, live, usage
 from api.auth import current_user
-from api.db import get_db
+from api.db import get_db, new_session
 from api.models import ChatSession, ChatSessionPaper, Citation, Message, Paper, User
 from api.routes.common import owned
 from api.schemas import ChatOut, ChatSummary, MessageOut
@@ -109,7 +110,7 @@ def delete_chat(chat_id: uuid.UUID, user: User = Depends(current_user), db: Sess
 
 @router.post("/{chat_id}/messages", response_model=ChatOut, status_code=202)
 def ask(chat_id: uuid.UUID, body: Question, user: User = Depends(current_user), db: Session = Depends(get_db)):
-    """Store a question and start answering it. Poll the chat until the reply is no longer pending."""
+    """Store a question and start answering it. Watch the reply's stream, or poll the chat, until it is no longer pending."""
     chat = owned(db, ChatSession, chat_id, user, "Chat")
     content = body.content.strip()
     if not content:
@@ -126,6 +127,26 @@ def ask(chat_id: uuid.UUID, body: Question, user: User = Depends(current_user), 
     _commit_pending(db, chat)
     answering.submit(reply.id)
     return _load(db, chat_id, user)
+
+
+@router.get("/{chat_id}/messages/{message_id}/stream", response_class=StreamingResponse)
+def watch(chat_id: uuid.UUID, message_id: uuid.UUID, request: Request):
+    """The reply being written, as server-sent events (see api/live.py). Read the chat after the "done" event.
+
+    The database session is closed before the stream starts: a stream lasts as long as the answer takes, and
+    each open one holding a database connection would soon use them all up.
+    """
+    with new_session() as db:
+        message = owned(db, Message, message_id, current_user(request, db), "Message")
+        if message.session_id != chat_id:
+            raise HTTPException(404, "Message not found.")
+        pending = message.status == "pending"
+
+    async def nothing_to_watch():
+        yield "event: done\ndata: {}\n\n"
+
+    return StreamingResponse(live.events(message_id) if pending else nothing_to_watch(), media_type="text/event-stream",
+                             headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
 
 
 @router.post("/{chat_id}/messages/{message_id}/retry", response_model=ChatOut, status_code=202)

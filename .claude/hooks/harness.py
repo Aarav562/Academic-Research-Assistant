@@ -24,6 +24,7 @@ STATE_DIR = Path(tempfile.gettempdir()) / "ara-claude-hooks"
 TESTS_FOR = {
     "agents/": ["test_agent", "test_calculator", "test_research", "test_verify", "test_replay"],
     "api/citations.py": ["test_citations", "test_api"],
+    "api/live.py": ["test_live", "test_api"],
     "api/": ["test_api"],
     "migrations/": ["test_api"],
     "rag/": ["test_ingest", "test_llm"],

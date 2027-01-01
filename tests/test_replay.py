@@ -19,7 +19,7 @@ from unittest.mock import patch
 
 from agents import agent, research, verify
 from agents.research import LinkText, NoteText
-from api.citations import check_fact
+from api.citations import check_fact, strip_markers
 from utils import config, replay, trace
 from utils.llm import get_llm
 
@@ -53,9 +53,13 @@ class ReplayTest(unittest.TestCase):
             searched.append(query)
             return json.loads(json.dumps(list(found)))
 
+        drafts = []
         with trace.recording() as t:
-            result = agent.run_ara_agent(question, list(history), retrieve=retrieve, library=LIBRARY)
+            result = agent.run_ara_agent(question, list(history), retrieve=retrieve, library=LIBRARY, on_draft=drafts.append)
         self.assertGreater(len(t.calls), 0)  # replayed calls are traced like real ones
+        # What the reader watched being written is what is kept, unless the check rewrote it. It may drop markers.
+        if result["selected_tool"] != "calculator" and not (result["checks"] or {}).get("rewritten"):
+            self.assertEqual(strip_markers(drafts[-1]), strip_markers(result["final_answer"]))
         return result, searched
 
     def assert_cites(self, answer, count):

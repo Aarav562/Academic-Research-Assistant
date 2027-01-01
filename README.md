@@ -214,6 +214,8 @@ Postgres holds accounts, papers, chats, notes, citations and links. The data fol
 > [!IMPORTANT]
 > Run exactly one API process. Indexing and answering happen in its background threads.
 
+While an answer is written, the page shows it as it comes in. The server sends the steps and the words as server-sent events (`api/live.py`), and the page swaps in the saved answer with its checked citations at the end. The draft is kept in the API process's memory, which is one more reason for a single process. If the stream drops, the page reads the chat every second until the answer is saved.
+
 ### Tests
 
 ```bash
