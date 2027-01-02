@@ -145,8 +145,10 @@ def watch(chat_id: uuid.UUID, message_id: uuid.UUID, request: Request):
     async def nothing_to_watch():
         yield "event: done\ndata: {}\n\n"
 
+    # no-transform keeps a proxy from compressing the stream (Caddy's encode does it otherwise, and some
+    # versions hold small events back until 512 bytes); X-Accel-Buffering does the same for nginx.
     return StreamingResponse(live.events(message_id) if pending else nothing_to_watch(), media_type="text/event-stream",
-                             headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
+                             headers={"Cache-Control": "no-cache, no-transform", "X-Accel-Buffering": "no"})
 
 
 @router.post("/{chat_id}/messages/{message_id}/retry", response_model=ChatOut, status_code=202)

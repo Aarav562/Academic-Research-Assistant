@@ -342,6 +342,7 @@ class ChatTest(ApiTest):
             if status != 200:
                 return None
             self.assertTrue(response.headers["content-type"].startswith("text/event-stream"))
+            self.assertIn("no-transform", response.headers["cache-control"])
             body = "".join(response.iter_text())
         out = []
         for event in body.strip().split("\n\n"):
